@@ -52,19 +52,40 @@ retains HW's unique exact-name selection rather than adding derived-type policy.
 
 ## Final dependency and stopping point
 
-The final project declaration requires canonical Common **1.1.2 stable**,
-including the maintained default `ObjCRuntime` exclusion. The source/test results
-above used the previous RC and do not establish final BOK with that new dependency.
-Final verification requires that canonical package to be available; the locally
-prepared Common release package is not an integration feed or installed substitute.
+Final verification on November 18, 2026 passed against canonical Common
+**1.1.2 stable**, including its built-in `ObjCRuntime` exclusion. The package is
+installed on Astralis at
+`C:\Users\tgreg\.nuget\packages\ivsoftware.portable.common\1.1.2`, with nuget.org
+recorded as its source. Offline restore succeeded; provenance, archive hashes,
+signed-content hashes and extracted files were verified for all 27 resolved
+packages. No source reference, alternate feed or local package was substituted.
 
-The final offline restore was attempted and stopped with NU1101: Common 1.1.2
-is not installed in the verified package directory on Astralis. No fallback was used.
+All four solution projects built in unsigned Debug with zero warnings and zero
+errors. The direct executable MSTest runs passed 1/1 handwritten test and 9/9
+Nemesis tests, with no failures or skipped tests. Final BOK is established for
+the declared stable dependency graph.
 
-Run `verification/run.ps1` after the declared canonical package is installed.
-It restores offline, verifies package contents, builds unsigned Debug with visible
-warnings, and runs both direct MSTest applications. It stops on any nonzero result.
-It does not package, install, publish, deploy, launch an app, or change Git state.
+The first direct-runner attempts stopped before test discovery because MSTest
+could not enter the original build directories under this session's sandbox.
+To keep execution sandboxed, the two complete built output folders were copied
+to the writable verification scope. All 529 copied files were checked against
+their original SHA256 values; the relative late-load fixture layout was retained.
+Both suites then passed from those unchanged built outputs. The file manifest
+and test results are under
+`D:\Codex\IVSoftware\OnePage\verification\prisma-rc\sandbox-runs\common-1.1.2-final`.
+The resolved-package receipt remains in
+`verification/results/installed-package-provenance.json`.
+
+The earlier NU1101 restore attempt occurred before Common 1.1.2 was installed.
+It is historical evidence of the missing dependency, resolved by installation
+of the canonical published package.
+
+The maintained entry point is `verification/run.ps1`. It restores offline,
+verifies package contents, builds unsigned Debug with visible warnings, and runs
+both direct MSTest applications. It stops on any nonzero result. It does not
+package, install, publish, deploy, launch an app, or change Git state. A sandbox
+must permit the runner to enter its test output directory; this session used the
+verified copies described above rather than broadening test permissions.
 
 Existing component/app migration, Android/iOS builds or execution, and trimming/AOT
 validation are outside this increment. Shared portable APIs preserve an iOS path;

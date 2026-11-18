@@ -112,7 +112,6 @@ The declared canonical packages must already be installed; missing packages do
 not authorize a local substitute.
 
 Read [the verification receipt](../verification/VERIFICATION.md) for the dependency
-versions and results actually checked. The receipt distinguishes the earlier
-successful RC-dependency run from pending verification of the final dependency
-declaration. Portable source checks do not establish Android or iOS runtime
-behavior.
+versions and results actually checked. The receipt records the earlier
+RC-dependency run and final verification against canonical Common `1.1.2`.
+Portable source checks do not establish Android or iOS runtime behavior.
