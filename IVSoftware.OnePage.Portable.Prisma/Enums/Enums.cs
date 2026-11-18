@@ -173,3 +173,8 @@ public enum StdOnePageXAttributeName
     /// </summary>
     oproot,
 }
+public enum OnePageFrameworkState
+{
+    ResourcesPending,
+    ResourcesLoaded,
+}

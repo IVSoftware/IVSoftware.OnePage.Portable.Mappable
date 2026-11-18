@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Common;
@@ -63,6 +65,7 @@ public static partial class Framework
     {
         if (e is ActivatePlatformTypeEventArgs activation) ActivatePlatformType?.Invoke(sender, activation);
         if (e is PreviewTypeEventArgs preview) PreviewType?.Invoke(sender, preview);
+        if (e is PropertyChangedEventArgs propertyChanged) PropertyChanged?.Invoke(sender, propertyChanged);
         FrameworkEventRaised?.Invoke(sender, e);
         return e;
     }
@@ -74,6 +77,11 @@ public static partial class Framework
     /// Lets the application refine or veto resolutions from every resolver instance before construction.
     /// </summary>
     public static event EventHandler<PreviewTypeEventArgs>? PreviewType;
+
+    /// <summary>
+    /// Notifies subscribers when a process-wide framework property changes.
+    /// </summary>
+    public static event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
     /// Allocates temporary enum values independently of any presentation owner.
@@ -103,4 +111,24 @@ public static partial class Framework
             foreach (var participant in participants) participant.OnFrameworkAddedXOP(null);
         }
     }
+
+    /// <summary>
+    /// Publishes framework property changes through the existing static event dispatcher.
+    /// </summary>
+    private static void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        RaiseEvent(typeof(Framework), new PropertyChangedEventArgs(propertyName));
+
+    public static OnePageFrameworkState FrameworkState
+    {
+        get => _frameworkState;
+        set
+        {
+            if (!Equals(_frameworkState, value))
+            {
+                _frameworkState = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+    static OnePageFrameworkState _frameworkState = default;
 }
