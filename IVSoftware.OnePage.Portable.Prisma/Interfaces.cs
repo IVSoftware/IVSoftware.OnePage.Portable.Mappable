@@ -45,6 +45,7 @@ public interface IOnePageMappable : INotifyPropertyChanged
 /// <summary>
 /// Owns executable portable behavior independently of the optional platform peer.
 /// </summary>
+[OnePageDerivedType(false)]
 public interface IOnePagePortableContext : IOnePageMappable
 {
     T RaiseEvent<T>(object? sender, T e, Enum? stdEventName) where T : EventArgs;
@@ -64,4 +65,5 @@ public interface IOnePagePortableContext : IOnePageMappable
 /// <summary>
 /// Exposes the platform half of a low-level lateral pair through portable contracts.
 /// </summary>
+[OnePageDerivedType(false)]
 public interface IOnePagePlatformContext : IOnePageMappable { }

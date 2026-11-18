@@ -14,7 +14,7 @@ namespace IVSoftware.OnePage.Portable.Laterals;
 public enum OnePageMappableId { Create }
 
 /// <summary>
-/// Supplies HW's portable identity, late model admission, and optional platform lateral.
+/// Owns portable identity, lookup admission, and the optional platform lateral.
 /// </summary>
 /// <remarks>
 /// A temporary node may yield to an existing canonical node during admission.
@@ -23,34 +23,68 @@ public enum OnePageMappableId { Create }
 public class OnePageMappableImpl : IOnePagePortableContext
 {
     /// <summary>
-    /// Creates a provisional identity and discovers its optional platform counterpart.
+    /// Creates a provisional identity and discovers its platform counterpart when resources permit.
     /// </summary>
     /// <remarks>
-    /// - HW eliminates XOP races by not accepting xop constructor arguments.
-    /// - Late admission can cede a temporary node to an existing canonical node.
+    /// Late admission can cede the temporary node to an existing canonical node.
     /// </remarks>
     public OnePageMappableImpl()
     {
-        var e = Framework.RaiseEvent(this, new ActivatePlatformTypeEventArgs(this));
-        if (e.BestMatch is { } platformType)
+        if (Framework.FrameworkState == OnePageFrameworkState.ResourcesLoaded)
         {
+            localCreatePlatformContext();
+        }
+        OnIdentityInitializing(new InitializingIdentityEventArgs(opid: OPID));
+        OnIdentityInitialized(EventArgs.Empty);
+
+        void localCreatePlatformContext()
+        {
+            var contracts = GetType().GetInterfaces()
+                .Where(type => typeof(IOnePageMappable).IsAssignableFrom(type)
+                    && type.GetCustomAttribute<OnePageDerivedTypeAttribute>(inherit: false)?.Value != false)
+                .ToArray();
+            var mostDerived = contracts.Where(type => !contracts.Any(other => other != type && type.IsAssignableFrom(other)))
+                .ToArray();
+            Type? platformType = null;
+            if (mostDerived.Length == 1)
+            {
+                platformType = Framework.OnePageTypeResolver.ResolveCore(OPID, mostDerived[0],
+                    OnePageLateralPreference.PreferUI, this, discoveryAnchor: GetType());
+                if (platformType is not null && !typeof(IOnePagePlatformContext).IsAssignableFrom(platformType))
+                    platformType = null;
+                var activation = new ActivatePlatformTypeEventArgs(this) { BestMatch = platformType };
+                platformType = Framework.RaiseEvent(this, activation).BestMatch;
+            }
+            else
+            {
+                // Preserve HW's conventional fallback only when no component contract was inferred.
+                var activation = new ActivatePlatformTypeEventArgs(this);
+                if (mostDerived.Length != 0) activation.BestMatch = null;
+                platformType = Framework.RaiseEvent(this, activation).BestMatch;
+            }
+
+            if (platformType is null || Framework.FrameworkState != OnePageFrameworkState.ResourcesLoaded) return;
             if (platformType.IsClass && !platformType.IsAbstract && !platformType.ContainsGenericParameters
                 && typeof(IOnePagePlatformContext).IsAssignableFrom(platformType)
+                && !typeof(IOnePagePortableContext).IsAssignableFrom(platformType)
+                && mostDerived.All(contract => contract.IsAssignableFrom(platformType))
                 && platformType.GetConstructor(new[] { typeof(IOnePagePortableContext) }) is { } constructor)
             {
-                PlatformContext = (IOnePagePlatformContext)constructor.Invoke(new object[] { this });
+                var platform = constructor.Invoke(new object[] { this }) as IOnePagePlatformContext;
+                if (platform is not null)
+                {
+                    PlatformContext = platform;
+                }
+                else
+                {
+                    this.ThrowPolicyException(OnePagePolicy.PlatformTypeMustBeConstructible);
+                }
             }
             else
             {
                 this.ThrowPolicyException(OnePagePolicy.PlatformTypeMustBeConstructible);
             }
         }
-        else
-        {   /* G T K */
-            // NOT an error. A platform component is never required.
-        }
-        OnIdentityInitializing(new InitializingIdentityEventArgs(opid: OPID));
-        OnIdentityInitialized(EventArgs.Empty);
     }
 
     /// <summary>
@@ -143,6 +177,15 @@ public class OnePageMappableImpl : IOnePagePortableContext
     private Enum _opid = OnePageMappableId.Create.Auto();
 
     /// <summary>
+    /// Preserves the established component spelling for the same foundation-owned identity.
+    /// </summary>
+    public Enum OnePageId
+    {
+        get => OPID;
+        set => OPID = value;
+    }
+
+    /// <summary>
     /// Exposes the provisional node until admission selects its canonical node.
     /// </summary>
     public XElement XOP => _xop;
@@ -157,7 +200,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
     /// </summary>
     public XElement PXOP
     {
-        get => _pxop ?? XOP; // Self-parent until joined.
+        get => _pxop ?? XOP.Parent ?? XOP;
         set
         {
             if (value is not null && (ReferenceEquals(value, _pxop) || ReferenceEquals(value, XOP.Parent)))
@@ -166,8 +209,9 @@ public class OnePageMappableImpl : IOnePagePortableContext
             }
             else if (value is not null && !IsImmutable && !value.AncestorsAndSelf().Any(node => ReferenceEquals(node, XOP)))
             {
-                var prospectiveScope = value.AncestorOfType<DualKeyLookup>(includeSelf: true);
-                if (_dkl is null || ReferenceEquals(_dkl, prospectiveScope))
+                var currentScope = DKL;
+                var prospectiveScope = XOP.To<DualKeyLookup>() ?? value.AncestorOfType<DualKeyLookup>(includeSelf: true);
+                if (currentScope is null || ReferenceEquals(currentScope, prospectiveScope))
                 {
                     var oldParent = _pxop;
                     _pxop = value;
@@ -200,6 +244,16 @@ public class OnePageMappableImpl : IOnePagePortableContext
     /// </summary>
     protected virtual void OnParentChanged(EventArgs e)
     {
+        if (XOP.To<DualKeyLookup>() is { } ownedScope)
+        {
+            if (!ReferenceEquals(XOP.Parent, PXOP))
+            {
+                if (XOP.Parent is not null) XOP.Remove();
+                PXOP.Add(XOP);
+            }
+            OnFrameworkAddedXOP(ownedScope);
+            return;
+        }
         var scope = PXOP.AncestorOfType<DualKeyLookup>(includeSelf: true);
         var boundTarget = scope?[OPID];
         var matches = PXOP.Elements().Where(node => Equals(node.ToOPID(), OPID)).ToArray();
@@ -226,13 +280,27 @@ public class OnePageMappableImpl : IOnePagePortableContext
     }
 
     /// <summary>
-    /// Shares the nearest containing XBoundObject lookup after admission.
+    /// Uses this node's owned lookup before the nearest containing lookup.
     /// </summary>
     public DualKeyLookup? DKL
     {
         get
         {
-            if (_dkl is null)
+            if (XOP.To<DualKeyLookup>() is { } ownedScope && !ReferenceEquals(_dkl, ownedScope))
+            {
+                if (_ownsLookup)
+                {
+                    this.ThrowPolicyException(OnePagePolicy.LookupScopeMustRemainImmutable);
+                }
+                else
+                {
+                    if (_dkl is not null && ReferenceEquals(_dkl[OPID], XOP)) _dkl[OPID] = null!;
+                    _dkl = ownedScope;
+                    _ownsLookup = true;
+                    OnPropertyChanged();
+                }
+            }
+            else if (_dkl is null)
             {
                 _dkl = XOP.AncestorOfType<DualKeyLookup>();
                 if (_dkl is not null) OnPropertyChanged();
@@ -241,6 +309,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
         }
     }
     private DualKeyLookup? _dkl;
+    private bool _ownsLookup;
 
     public IOnePagePortableContext PortableContext => this;
 
@@ -252,14 +321,25 @@ public class OnePageMappableImpl : IOnePagePortableContext
         get => _platformContext;
         set
         {
-            if (ReferenceEquals(_platformContext, value))
+            if (value is not null && value.PortableContext is { } owner
+                && (!ReferenceEquals(owner, this) || !ReferenceEquals(value.XOP, XOP)))
+            {
+                this.ThrowPolicyException(OnePagePolicy.LateralsMustShareIdentity);
+            }
+            else if (ReferenceEquals(_platformContext, value) && value is not null)
             {
                 // Benign reentry never duplicates subscriptions.
             }
             else if (value is not null && (value.PortableContext is null || ReferenceEquals(value.PortableContext, this)))
             {
-                var binding = XOP.Attributes().OfType<XBoundAttribute>().SingleOrDefault(attribute =>
-                    ReferenceEquals(attribute.Tag, _platformContext) || ReferenceEquals(attribute.Tag, this));
+                var bindings = XOP.Attributes().OfType<XBoundAttribute>().Where(attribute =>
+                    ReferenceEquals(attribute.Tag, _platformContext) || ReferenceEquals(attribute.Tag, this)).ToArray();
+                if (bindings.Length > 1)
+                {
+                    this.ThrowPolicyException(OnePagePolicy.ModelBindingsMustBeAvailable);
+                    return;
+                }
+                var binding = bindings.SingleOrDefault();
                 if (_platformContext is not null) _platformContext.PropertyChanged -= OnPlatformPropertyChanged;
                 _platformContext = value;
                 _platformContext.PropertyChanged += OnPlatformPropertyChanged;
@@ -320,7 +400,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
     /// </summary>
     public void OnFrameworkAddedXOP(DualKeyLookup? dklScope)
     {
-        var lookup = dklScope ?? DKL;
+        var lookup = DKL ?? dklScope;
         if (lookup is not null)
         {
             if (lookup[OPID] is null || ReferenceEquals(lookup[OPID], XOP))
@@ -334,9 +414,45 @@ public class OnePageMappableImpl : IOnePagePortableContext
         }
     }
 
-    // This needs to be new in platform-derived classes otherwise it recurses into the platform member.
-    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-        OnPropertyChanged(this, new PortablePropertyChangedEventArgs(this, propertyName));
+    /// <summary>
+    /// Binds the portable behavior or its existing platform lateral without duplicating the owner.
+    /// </summary>
+    protected void BindImplementation()
+    {
+        var lookup = DKL;
+        var implementation = XOP.Attribute(nameof(StdOnePageXAttributeName.opimpl)) as XBoundAttribute;
+        if (lookup is not null && (lookup[OPID] is null || ReferenceEquals(lookup[OPID], XOP))
+            && (XOP.Attribute(nameof(StdOnePageXAttributeName.opimpl)) is null
+                || implementation is not null && IsCurrentLateral(implementation.Tag)))
+        {
+            foreach (var attribute in XOP.Attributes().OfType<XBoundAttribute>()
+                .Where(attribute => IsCurrentLateral(attribute.Tag)
+                    && attribute.Name != nameof(StdOnePageXAttributeName.opimpl)).ToArray())
+            {
+                attribute.Remove();
+            }
+            lookup[OPID] = XOP;
+            XOP.SetBoundAttributeValue((object?)PlatformContext ?? this, StdOnePageXAttributeName.opimpl);
+        }
+        else
+        {
+            this.ThrowPolicyException(OnePagePolicy.ModelBindingsMustBeAvailable);
+        }
+
+        bool IsCurrentLateral(object? value) =>
+            ReferenceEquals(value, this) || PlatformContext is { } platform && ReferenceEquals(value, platform);
+    }
+
+    /// <summary>
+    /// Publishes an owned change through the same event used for identity and lateral notifications.
+    /// </summary>
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        OnPropertyChanged(new PortablePropertyChangedEventArgs(this, propertyName));
+
+    /// <summary>
+    /// Preserves the component override point without introducing another notification event.
+    /// </summary>
+    protected virtual void OnPropertyChanged(PropertyChangedEventArgs e) => OnPropertyChanged(this, e);
 
     protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs e) => PropertyChanged?.Invoke(sender, e);
 
