@@ -31,7 +31,7 @@ public sealed class Nemesis_ModelTests
             var canonical = lookup[NemesisChildren.First];
             var identityBinding = canonical.Attribute("opid");
             int count = lookup.Count;
-            var portable = new Nemesis_HeadlessImpl { OnePageId = NemesisChildren.First };
+            var portable = new Nemesis_HeadlessImpl { OPID = NemesisChildren.First };
             var provisional = portable.XOP;
             var payload = new object();
             provisional.SetBoundAttributeValue(payload, "payload", "[payload]");
@@ -75,12 +75,12 @@ public sealed class Nemesis_ModelTests
             var scope = CreateScope("scope");
             var lookup = scope.To<DualKeyLookup>();
             var portable = new Nemesis_HeadlessImpl();
-            var automatic = portable.OnePageId;
+            var automatic = portable.OPID;
             var identityBinding = portable.XOP.Attribute("opid");
             portable.PXOP = scope;
             Assert.AreSame(portable.XOP, lookup[automatic]);
 
-            portable.OnePageId = NemesisIdentity.Home;
+            portable.OPID = NemesisIdentity.Home;
             Assert.IsNull(lookup[automatic]);
             Assert.AreSame(portable.XOP, lookup[NemesisIdentity.Home]);
             Assert.AreEqual(NemesisIdentity.Home, lookup[portable.XOP]);
@@ -88,7 +88,7 @@ public sealed class Nemesis_ModelTests
             Assert.AreEqual(NemesisIdentity.Home, portable.XOP.ToOPID());
 
             // Equal captions and underlying values in different enum types remain distinct identities.
-            var other = new Nemesis_HeadlessImpl { OnePageId = NemesisOtherIdentity.Home };
+            var other = new Nemesis_HeadlessImpl { OPID = NemesisOtherIdentity.Home };
             other.PXOP = scope;
             Assert.AreNotSame(portable.XOP, other.XOP);
             Assert.AreSame(other.XOP, lookup[NemesisOtherIdentity.Home]);
@@ -112,26 +112,26 @@ public sealed class Nemesis_ModelTests
         {
             var scope = CreateScope("scope");
             var lookup = scope.To<DualKeyLookup>();
-            var occupied = new Nemesis_HeadlessImpl { OnePageId = NemesisIdentity.Home };
+            var occupied = new Nemesis_HeadlessImpl { OPID = NemesisIdentity.Home };
             occupied.PXOP = scope;
             var candidate = new Nemesis_HeadlessImpl();
             candidate.PXOP = scope;
-            var automatic = candidate.OnePageId;
+            var automatic = candidate.OPID;
             var identityBinding = candidate.XOP.Attribute("opid");
             string before = scope.ToString();
 
-            Assert.ThrowsExactly<InvalidOperationException>(() => candidate.OnePageId = NemesisIdentity.Home);
+            Assert.ThrowsExactly<InvalidOperationException>(() => candidate.OPID = NemesisIdentity.Home);
             Assert.AreEqual(before, scope.ToString());
-            Assert.AreEqual(automatic, candidate.OnePageId);
+            Assert.AreEqual(automatic, candidate.OPID);
             Assert.AreEqual(automatic, candidate.XOP.ToOPID());
             Assert.AreSame(identityBinding, candidate.XOP.Attribute("opid"));
             Assert.AreSame(candidate.XOP, lookup[automatic]);
             Assert.AreSame(occupied.XOP, lookup[NemesisIdentity.Home]);
             Assert.AreEqual(2, lookup.Count);
 
-            occupied.OnePageId = NemesisIdentity.Home;
+            occupied.OPID = NemesisIdentity.Home;
             occupied.PXOP = scope;
-            Assert.ThrowsExactly<InvalidOperationException>(() => occupied.OnePageId = NemesisIdentity.Other);
+            Assert.ThrowsExactly<InvalidOperationException>(() => occupied.OPID = NemesisIdentity.Other);
             Assert.ThrowsExactly<InvalidOperationException>(() => occupied.PXOP = CreateScope("other"));
             Assert.AreEqual(before, scope.ToString());
         }
@@ -159,7 +159,7 @@ public sealed class Nemesis_ModelTests
             Assert.AreSame(right, portable.PXOP);
             Assert.AreSame(right, node.Parent);
             Assert.AreSame(lookup, portable.DKL);
-            Assert.AreSame(node, lookup![portable.OnePageId]);
+            Assert.AreSame(node, lookup![portable.OPID]);
             Assert.AreEqual(firstBefore, firstScope.ToString());
             Assert.AreEqual(secondBefore, secondScope.ToString());
         }
@@ -171,9 +171,9 @@ public sealed class Nemesis_ModelTests
             var occupiedBranch = new XElement("occupied");
             var attemptedBranch = new XElement("attempted");
             firstScope.Add(occupiedBranch, attemptedBranch);
-            var occupied = new Nemesis_HeadlessImpl { OnePageId = NemesisIdentity.Home };
+            var occupied = new Nemesis_HeadlessImpl { OPID = NemesisIdentity.Home };
             occupied.PXOP = occupiedBranch;
-            var candidate = new Nemesis_HeadlessImpl { OnePageId = NemesisIdentity.Home };
+            var candidate = new Nemesis_HeadlessImpl { OPID = NemesisIdentity.Home };
             var provisional = candidate.XOP;
             int notifications = 0;
             candidate.PropertyChanged += (_, _) => notifications++;
@@ -205,7 +205,7 @@ public sealed class Nemesis_ModelTests
                 .WithBoundOPID(NemesisIdentity.Home);
             scope.Add(canonical);
             lookup[NemesisIdentity.Home] = canonical;
-            var candidate = new Nemesis_HeadlessImpl { OnePageId = NemesisIdentity.Home };
+            var candidate = new Nemesis_HeadlessImpl { OPID = NemesisIdentity.Home };
             candidate.XOP.SetAttributeValue("collision", "source");
             var provisional = candidate.XOP;
             string sourceBefore = provisional.ToString();

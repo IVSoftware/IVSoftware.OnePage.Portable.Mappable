@@ -16,7 +16,7 @@ public interface IOnePageMappable : INotifyPropertyChanged
     /// <summary>
     /// Promotes a temporary identity once and preserves the declared identity thereafter.
     /// </summary>
-    Enum OnePageId { get; set; }
+    Enum OPID { get; set; }
 
     /// <summary>
     /// Exposes the component's current canonical model node.

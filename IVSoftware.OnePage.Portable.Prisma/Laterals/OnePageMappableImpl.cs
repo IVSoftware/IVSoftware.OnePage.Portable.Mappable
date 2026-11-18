@@ -49,7 +49,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
         {   /* G T K */
             // NOT an error. A platform component is never required.
         }
-        OnIdentityInitializing(new InitializingIdentityEventArgs(onePageId: OnePageId));
+        OnIdentityInitializing(new InitializingIdentityEventArgs(opid: OPID));
         OnIdentityInitialized(EventArgs.Empty);
     }
 
@@ -61,7 +61,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
         if (opui is not null)
         {
             PlatformContext = opui;
-            OnIdentityInitializing(new InitializingIdentityEventArgs(onePageId: OnePageId));
+            OnIdentityInitializing(new InitializingIdentityEventArgs(opid: OPID));
             OnIdentityInitialized(EventArgs.Empty);
         }
         else
@@ -76,7 +76,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
     protected virtual void OnIdentityInitializing(InitializingIdentityEventArgs e)
     {
         // {631198BA-B4B9-41CD-B7FC-76939ECF5CD9}
-        OnePageId = e.OnePageId;
+        OPID = e.OPID;
         IdentityInitializing?.Invoke(this, e);
     }
 
@@ -85,7 +85,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
     /// </summary>
     protected virtual void OnIdentityInitialized(EventArgs e)
     {
-        XOP.SetBoundOPID(OnePageId);
+        XOP.SetBoundOPID(OPID);
         if (PlatformContext is null && !XOP.Attributes().OfType<XBoundAttribute>().Any(attribute => ReferenceEquals(attribute.Tag, this)))
         {
             XOP.SetBoundAttributeValue(this, GetType().ToLowerCaseNameFromUpperCaseCharacters());
@@ -99,28 +99,28 @@ public class OnePageMappableImpl : IOnePagePortableContext
     /// <summary>
     /// Promotes the temporary identity once while allowing the same declared value to be reaffirmed.
     /// </summary>
-    public Enum OnePageId
+    public Enum OPID
     {
-        get => _onePageId;
+        get => _opid;
         set
         {
             if (value is not null)
             {
-                if (Equals(_onePageId, value))
+                if (Equals(_opid, value))
                 {
                     // Benign reentry.
                     // Typically, IdentityInitializing affirms the current identity.
                     // {631198BA-B4B9-41CD-B7FC-76939ECF5CD9}
                 }
-                else if (_onePageId.IsAuto())
+                else if (_opid.IsAuto())
                 {
                     var lookup = DKL;
                     if (lookup is null || lookup[value] is null || ReferenceEquals(lookup[value], XOP))
                     {
                         // The attribute validation and replacement rules belong to SetBoundOPID.
                         XOP.SetBoundOPID(value);
-                        if (lookup is not null && ReferenceEquals(lookup[_onePageId], XOP)) lookup[_onePageId] = null!;
-                        _onePageId = value;
+                        if (lookup is not null && ReferenceEquals(lookup[_opid], XOP)) lookup[_opid] = null!;
+                        _opid = value;
                         OnFrameworkAddedXOP(lookup);
                         OnPropertyChanged();
                     }
@@ -140,7 +140,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
             }
         }
     }
-    private Enum _onePageId = OnePageMappableId.Create.Auto();
+    private Enum _opid = OnePageMappableId.Create.Auto();
 
     /// <summary>
     /// Exposes the provisional node until admission selects its canonical node.
@@ -150,7 +150,7 @@ public class OnePageMappableImpl : IOnePagePortableContext
 
     private bool IsImmutable =>
         XOP.Parent is not null && // The actual parent in the model, as opposed to PXOP.
-        !OnePageId.IsAuto();
+        !OPID.IsAuto();
 
     /// <summary>
     /// Admits or merges this component; an unattached component is self-parented.
@@ -201,8 +201,8 @@ public class OnePageMappableImpl : IOnePagePortableContext
     protected virtual void OnParentChanged(EventArgs e)
     {
         var scope = PXOP.AncestorOfType<DualKeyLookup>(includeSelf: true);
-        var boundTarget = scope?[OnePageId];
-        var matches = PXOP.Elements().Where(node => Equals(node.ToOPID(), OnePageId)).ToArray();
+        var boundTarget = scope?[OPID];
+        var matches = PXOP.Elements().Where(node => Equals(node.ToOPID(), OPID)).ToArray();
         if (matches.Length <= 1 && (boundTarget is null || ReferenceEquals(boundTarget, XOP)
             || matches.Any(node => ReferenceEquals(node, boundTarget))))
         {
@@ -323,9 +323,9 @@ public class OnePageMappableImpl : IOnePagePortableContext
         var lookup = dklScope ?? DKL;
         if (lookup is not null)
         {
-            if (lookup[OnePageId] is null || ReferenceEquals(lookup[OnePageId], XOP))
+            if (lookup[OPID] is null || ReferenceEquals(lookup[OPID], XOP))
             {
-                lookup[OnePageId] = XOP;
+                lookup[OPID] = XOP;
             }
             else
             {

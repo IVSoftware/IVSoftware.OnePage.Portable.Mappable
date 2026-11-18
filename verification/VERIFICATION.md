@@ -90,3 +90,16 @@ verified copies described above rather than broadening test permissions.
 Existing component/app migration, Android/iOS builds or execution, and trimming/AOT
 validation are outside this increment. Shared portable APIs preserve an iOS path;
 this source verification does not establish native runtime compatibility.
+## OPID naming follow-up
+
+November 18, 2026. The developer's component contract uses `OPID` and `XOP`.
+The remaining identity event arguments now expose `OPID`; their constructor
+parameter is `opid`, and callers and README examples use the same spelling.
+The handwritten test source and its Subtest format were unchanged.
+
+All four projects rebuilt in unsigned Debug with zero warnings and zero errors.
+The direct MSTest runs passed 1/1 handwritten test and 9/9 Nemesis tests with no
+failures or skipped tests. Execution remained sandboxed using 529 SHA256-verified
+built-output copies under
+`D:\Codex\IVSoftware\OnePage\verification\prisma-rc\sandbox-runs\opid-naming-20261118-1`.
+This follow-up stopped at BOK; no package was generated or published.

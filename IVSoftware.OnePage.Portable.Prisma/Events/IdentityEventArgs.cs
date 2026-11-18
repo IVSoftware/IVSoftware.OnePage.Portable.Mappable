@@ -7,8 +7,8 @@ namespace IVSoftware.OnePage.Portable.Events;
 /// </summary>
 public class InitializingIdentityEventArgs : EventArgs
 {
-    public InitializingIdentityEventArgs(Enum onePageId) => OnePageId = onePageId;
-    public Enum OnePageId { get; set; }
+    public InitializingIdentityEventArgs(Enum opid) => OPID = opid;
+    public Enum OPID { get; set; }
 }
 
 /// <summary>
@@ -16,8 +16,8 @@ public class InitializingIdentityEventArgs : EventArgs
 /// </summary>
 public class CreateComponentEventArgs : EventArgs
 {
-    public CreateComponentEventArgs(Enum opid) => OnePageId = opid;
-    public Enum OnePageId { get; }
+    public CreateComponentEventArgs(Enum opid) => OPID = opid;
+    public Enum OPID { get; }
 }
 
 /// <summary>

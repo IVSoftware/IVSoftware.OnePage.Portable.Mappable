@@ -103,7 +103,7 @@ namespace OnePageExamples.Admission
             XElement graph = typeof(Entries).BuildNestedEnum().WithOPNames();
             DualKeyLookup lookup = graph.To<DualKeyLookup>();
             XElement declared = lookup[Entries.Home];
-            var portable = new OnePageMappableImpl { OnePageId = Entries.Home };
+            var portable = new OnePageMappableImpl { OPID = Entries.Home };
 
             portable.PXOP = graph;
 

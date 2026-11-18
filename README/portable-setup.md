@@ -66,7 +66,7 @@ public static class Program
 {
     public static void Main()
     {
-        var home = new HomeImpl { OnePageId = Pages.Home };
+        var home = new HomeImpl { OPID = Pages.Home };
 
         Console.WriteLine(home.Greeting);
         Console.WriteLine(home.XOP.ToOPID());

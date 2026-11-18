@@ -14,14 +14,14 @@
     <AssemblyName>IVSoftware.OnePage.Portable</AssemblyName>
     <PackageId>IVSoftware.OnePage.Portable</PackageId>
     <Title>IVSoftware.OnePage.Portable</Title>
-    <Description>Portable OnePage identity, XML model ownership, and optional lateral discovery and construction. The low-level Prisma foundation, independent of content decks, managers, navigation policy, and platform controls.</Description>
+    <Description>OPID and XOP identities, Lateral peers, and Framework.Model for the Prisma generation of OnePage.</Description>
     <PackageTags>onepage;portable;netstandard;prisma;xml;opid;lateral;discovery;enum</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git</RepositoryUrl>
     <PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git</PackageProjectUrl>
     <BaseVersion>1.0.0</BaseVersion>
     <VersionPrefix>$(BaseVersion)</VersionPrefix>
-    <VersionSuffix>rc</VersionSuffix>
+    <VersionSuffix>beta</VersionSuffix>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>Thomas C. Gregor</Authors>
     <Owners>IVSoftware LLC</Owners>
@@ -31,7 +31,7 @@
     <PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageReleaseNotes>1.0.0-rc: standalone low-level OnePage Prisma foundation extracted from HelloWorld, with consolidated namespaces, Common-backed type discovery, XBoundObject enum models, canonical Framework.Model, and portable lateral verification. Higher-level consumer migration is a separate increment.</PackageReleaseNotes>
+    <PackageReleaseNotes>1.0.0-beta: standalone low-level OnePage Prisma foundation extracted from POC, with consolidated namespaces, Common-backed type discovery, XBoundObject enum models, canonical Framework.Model, and portable lateral verification. Higher-level consumer migration is a separate increment.</PackageReleaseNotes>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -53,7 +53,8 @@
     <None Include="../README/framework-model.md" Pack="true" PackagePath="README/" />
     <None Include="../README/identity-and-laterals.md" Pack="true" PackagePath="README/" />
     <None Include="../README/composition.md" Pack="true" PackagePath="README/" />
-    <None Update="img/ivs-nuget-logo.8.png" Pack="true" PackagePath="/" />
+    <None Remove="img/ivs-nuget-logo.8.png" />
+    <None Include="img/ivs-nuget-logo.8.png" Pack="true" PackagePath="/" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

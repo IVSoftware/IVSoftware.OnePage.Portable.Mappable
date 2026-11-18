@@ -160,6 +160,6 @@ public sealed class Nemesis_DiscoveryTests
         Assert.AreEqual(platform, portable.PlatformContext.GetType());
         Assert.AreSame(portable, portable.PlatformContext.PortableContext);
         Assert.AreSame(portable.XOP, portable.PlatformContext.XOP);
-        Assert.AreEqual(portable.OnePageId, portable.PlatformContext.OnePageId);
+        Assert.AreEqual(portable.OPID, portable.PlatformContext.OPID);
     }
 }

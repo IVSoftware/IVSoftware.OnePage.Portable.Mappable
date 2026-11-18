@@ -32,8 +32,8 @@ public sealed class Nemesis_LateralTests
             var portable = new Nemesis_HeadlessImpl();
             Assert.AreSame(portable, portable.PortableContext);
             Assert.IsNull(portable.PlatformContext);
-            Assert.IsTrue(portable.OnePageId.IsAuto());
-            Assert.AreEqual(portable.OnePageId, portable.XOP.ToOPID());
+            Assert.IsTrue(portable.OPID.IsAuto());
+            Assert.AreEqual(portable.OPID, portable.XOP.ToOPID());
             Assert.AreSame(portable.XOP, portable.PXOP);
             Assert.IsNull(portable.XOP.Parent);
             Assert.IsNull(portable.DKL);
@@ -69,7 +69,7 @@ public sealed class Nemesis_LateralTests
         void localSubtestDeclaredIdentityLifecycle()
         {
             var portable = new Nemesis_DeclaredImpl();
-            Assert.AreEqual(NemesisIdentity.Home, portable.OnePageId);
+            Assert.AreEqual(NemesisIdentity.Home, portable.OPID);
             Assert.AreEqual(NemesisIdentity.Home, portable.XOP.ToOPID());
             CollectionAssert.AreEqual(new[] { "initializing:Home", "initialized:Home" }, portable.Lifecycle);
         }
@@ -183,7 +183,7 @@ public sealed class Nemesis_LateralTests
         CollectionAssert.AreEqual(new EventArgs[] { inferred, inferredHandled, explicitName, explicitHandled },
             received.Select(pair => pair.Args).ToArray());
         Assert.IsTrue(received.All(pair => ReferenceEquals(pair.Sender, sender)));
-        Assert.AreEqual(NemesisIdentity.Home, inferred.OnePageId);
-        Assert.AreEqual(NemesisIdentity.Other, inferredHandled.OnePageId);
+        Assert.AreEqual(NemesisIdentity.Home, inferred.OPID);
+        Assert.AreEqual(NemesisIdentity.Other, inferredHandled.OPID);
     }
 }

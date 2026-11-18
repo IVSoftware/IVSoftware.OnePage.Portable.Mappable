@@ -13,7 +13,7 @@ deck, manager, native control, or application navigation policy.
 
 | Name | Meaning | Practical consequence |
 | --- | --- | --- |
-| OPID / `OnePageId` | The component's enum-valued OnePage identity. | The declaring enum type is part of identity. Equal names or underlying integers in different enum types remain distinct. |
+| `OPID` | The component's enum-valued OnePage identity. | The declaring enum type is part of identity. Equal names or underlying integers in different enum types remain distinct. |
 | `XOP` | The component's current `XElement` node. | Read this property after admission: a provisional node can yield to an existing canonical node. |
 | `PXOP` | The parent under which the component is admitted. | Assign the intended parent, not the component's own declared node. Before admission, its getter returns `XOP` itself. |
 | `DKL` | The nearest containing `DualKeyLookup`, when available. | It relates enum identities and canonical nodes in both directions. A standalone component can have no lookup. |
@@ -39,7 +39,7 @@ different declared identity violates the identity contract.
 When the configuration already contains the desired identity, use this order:
 
 1. Construct the portable component.
-2. Set `OnePageId` to the declared enum member.
+2. Set `OPID` to the declared enum member.
 3. Find that identity's canonical node in the configuration lookup.
 4. Set `PXOP` to the canonical node's parent.
 5. Read `XOP` again to obtain the admitted canonical node.
@@ -93,7 +93,7 @@ public static class Program
 
         var component = new OnePageMappableImpl
         {
-            OnePageId = ExampleViews.Details
+            OPID = ExampleViews.Details
         };
         var provisional = component.XOP;
 
@@ -102,7 +102,7 @@ public static class Program
         Console.WriteLine(ReferenceEquals(canonical, component.XOP));
         Console.WriteLine(!ReferenceEquals(provisional, component.XOP));
         Console.WriteLine(ReferenceEquals(lookup, component.DKL));
-        Console.WriteLine(Equals(component.OnePageId, lookup[component.XOP]));
+        Console.WriteLine(Equals(component.OPID, lookup[component.XOP]));
         Console.WriteLine(component.PlatformContext is null);
     }
 }
@@ -115,7 +115,7 @@ configuration nor creates components.
 
 `OnePageMappableImpl` also exposes the virtual `OnIdentityInitializing` and
 `OnIdentityInitialized` lifecycle. A specialization can set
-`InitializingIdentityEventArgs.OnePageId` before calling the base initializing
+`InitializingIdentityEventArgs.OPID` before calling the base initializing
 method. These callbacks run during construction; handlers attached after
 construction do not observe that first initialization. The object-initializer
 example avoids requiring a specialization merely to supply an identity.

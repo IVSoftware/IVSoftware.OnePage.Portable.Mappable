@@ -35,7 +35,7 @@ namespace IVSoftware.OnePage.Portable.Prisma.Nemesis.Fixtures
 
         protected override void OnIdentityInitializing(InitializingIdentityEventArgs e)
         {
-            e.OnePageId = NemesisIdentity.Home;
+            e.OPID = NemesisIdentity.Home;
             Lifecycle.Add("initializing:Home");
             base.OnIdentityInitializing(e);
         }
@@ -60,7 +60,7 @@ namespace IVSoftware.OnePage.Portable.Prisma.Nemesis.Fixtures
 
         public IOnePagePortableContext? PortableContext { get; protected set; }
         public IOnePagePlatformContext PlatformContext => this;
-        public Enum OnePageId { get => PortableContext!.OnePageId; set => PortableContext!.OnePageId = value; }
+        public Enum OPID { get => PortableContext!.OPID; set => PortableContext!.OPID = value; }
         public XElement XOP => PortableContext!.XOP;
         public XElement PXOP { get => PortableContext!.PXOP; set => PortableContext!.PXOP = value; }
         public DualKeyLookup? DKL => PortableContext!.DKL;

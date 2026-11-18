@@ -24,7 +24,7 @@ public sealed class Nemesis_LatePeer : IOnePagePlatformContext
     public Nemesis_LatePeer(IOnePagePortableContext portable) => PortableContext = portable;
     public IOnePagePortableContext PortableContext { get; }
     public IOnePagePlatformContext PlatformContext => this;
-    public Enum OnePageId { get => PortableContext.OnePageId; set => PortableContext.OnePageId = value; }
+    public Enum OPID { get => PortableContext.OPID; set => PortableContext.OPID = value; }
     public XElement XOP => PortableContext.XOP;
     public XElement PXOP { get => PortableContext.PXOP; set => PortableContext.PXOP = value; }
     public DualKeyLookup? DKL => PortableContext.DKL;
