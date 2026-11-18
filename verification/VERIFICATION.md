@@ -1,5 +1,99 @@
 # Prisma portable RC verification
 
+## Interface-first resolver and static framework preview
+
+November 18, 2026. Machine: ASTRALIS. The maintained foundation now owns
+`Framework.OnePageTypeResolver`, `OnePageLateralPreference`, preview event
+arguments, and static `Framework.PreviewType` dispatch through `RaiseEvent`.
+The component-level resolver and its duplicate event arguments are removed.
+The foundation's top-level resolver is only an inventory/local-preview adapter
+to the same static implementation. Common remains the inventory/cache owner.
+
+Interface requests consider compatible concrete types without a name restriction,
+reduce inheritance chains, and arbitrate only an unambiguous platform/portable
+lateral pair. Ordered declaration-enum and concrete-anchor hints are supported.
+Every valid request raises the application-wide preview, including zero/one/many
+results, and retains the candidate inventory for inspection. Final selections
+must be concrete, closed and compatible with the requested contract.
+
+Offline restore reused installed packages, and the existing provenance check
+verified all 27 foundation dependencies at `C:\Users\tgreg\.nuget\packages`
+against nuget.org metadata, archives and used files. No package was generated,
+installed into a feed or published. The foundation solution built successfully;
+one existing vocabulary assertion-style warning remains visible. Direct
+executables passed 1/1 handwritten and 18/18 peer tests, including seven new
+resolver tests. The handwritten baseline remains unchanged.
+
+The migrated component verification executable passed 115/115 selected tests.
+`LogTests` were excluded because logging is intentionally disabled. Both ESP
+source graphs passed preflight with the maintained foundation project present.
+The app and bundled service restored from installed packages and achieved
+Windows Debug BOK with the established LDS executable signatures; routine
+assembly strong-name signing and warnings-as-errors were disabled by CLI only.
+
+An opt-in Windows Debug observer verified the actual ESP startup request through
+`OPContentDeck`: `IOnePageStartupSplash` naturally resolved to
+`IVSoftware.Maui.EchoesSyncProxy.Startup.StartupSplash`, static
+`Framework.PreviewType` fired once, and the real splash was retained and attached
+in CardA. The observer did not assign an override. All four native checks passed.
+The constructor snapshot recorded the splash visible; the later screenshot
+verified the starter page after the existing null-hot projection. This does not
+establish the proposed animated splash-to-startup handoff.
+
+Windows RTS succeeded on its first attempt for this increment, leaving app
+process 10964 running. Process IDs describe this run only. Runtime evidence:
+[splash probe](D:/Codex/IVSoftware/EchoesSyncProxy/tmp/resolve-views-recovery/splash-resolution-20261118-191059459.json),
+[RTS receipt](D:/Codex/IVSoftware/EchoesSyncProxy/tmp/resolve-views-recovery/result-20261118-191059459.json).
+Portable test results are under `verification/results/resolver-port-static`;
+component results are in the ESP `tmp/resolve-views-recovery` evidence directory.
+Shared production APIs and mobile constructor-preservation metadata remain;
+Android/iOS builds, trimming and runtime behavior were not verified. No Git state
+changes, remote access, credential changes or data clearing were performed.
+
+## XML vocabulary correction staged for the next version
+
+November 18, 2026. The source correction restores the declaration vocabulary and
+its inline documentation; excluding deck/manager implementation did not authorize
+removing their XML names or member-level summaries.
+
+The baseline is OP HelloWorld's
+`D:\Codex\IVSoftware\OnePage\IVSoftware.OnePage.Portable\IVSoftware.OnePage.Portable\Enums\Enums.cs`.
+All 26 original element names and the original comments, summaries, region and
+remarks are retained in their original order, followed by Components' existing
+`xop` and `mgr` names. The original eight attribute names and their member
+summaries are followed by the five existing Components additions, retaining the
+established thirteen-name printed attribute order. Whitespace-only formatting
+changes remove trailing spaces; the historical comment wording is preserved.
+
+The developer clarified that the established declaration/printed XML order is
+the contract, rather than the shortened beta's incidental underlying integers.
+The source uses that original order without explicit numeric compatibility
+assignments. This restores declarations and documentation only; no deck/manager
+implementation, navigation policy, platform API or dependency is introduced.
+
+The project still declares `1.0.0-beta`. Published package contents and current
+Components/ESP consumption remain unchanged. A future version and coordinated
+consumer update are separate checkpoints; this source preparation does not claim
+package verification or app RTS for the future package. No Git index change or
+publication is part of this work.
+
+Source verification passed on build attempt 1: offline restore, validation of all
+27 installed nuget.org dependencies on ASTRALIS at
+`C:\Users\tgreg\.nuget\packages`, and the unsigned Debug solution build. The
+build reported zero errors and one MSTEST0037 assertion-style warning. The direct
+executable runners passed 1/1 handwritten and 11/11 Nemesis tests, with no failed
+or skipped tests. The handwritten source remains unchanged. The new peer tests
+verify the full vocabulary, the actual printed XML attribute order, recursive
+sorting and retention of bound attributes, objects, nodes and lookup identities.
+
+The maintained `verification/run.ps1` ran inside the sandbox without generating,
+installing or publishing a package. The captured log is
+`verification/results/vocabulary-next-version/source-verification.log`.
+This increment stops at source verification; published-package consumption and
+Android/iOS runtime verification remain outside this staged correction.
+
+## Original verification context
+
 November 18, 2026. Machine: Astralis. Target: standalone .NET Standard 2.0 library.
 The test hosts use .NET 10 and the direct executable MSTest 4.0.2 runner.
 

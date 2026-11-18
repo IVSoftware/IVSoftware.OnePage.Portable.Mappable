@@ -26,7 +26,7 @@ public class OnePageDerivedTypeAttribute : OnePageAttribute
 }
 
 /// <summary>
-/// Prioritizes explicit platform type names before ordinary lateral naming conventions.
+/// Supplies ordered explicit type names for declaration resolution and optional lateral discovery.
 /// </summary>
 [AttributeUsage(AttributeTargets.Enum | AttributeTargets.Class, Inherited = true)]
 public class OnePageDiscoveryHintAttribute : OnePageAttribute

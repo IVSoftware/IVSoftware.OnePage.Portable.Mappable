@@ -12,7 +12,7 @@ namespace IVSoftware.OnePage.Portable;
 /// <summary>
 /// Owns the process-lifetime portable root and low-level lateral activation events.
 /// </summary>
-public static class Framework
+public static partial class Framework
 {
     static Framework() => Model.Changed += OnModelChanged;
 
@@ -62,12 +62,18 @@ public static class Framework
     public static T RaiseEvent<T>(object sender, T e, string? eventName = null) where T : EventArgs
     {
         if (e is ActivatePlatformTypeEventArgs activation) ActivatePlatformType?.Invoke(sender, activation);
+        if (e is PreviewTypeEventArgs preview) PreviewType?.Invoke(sender, preview);
         FrameworkEventRaised?.Invoke(sender, e);
         return e;
     }
 
     public static event EventHandler? FrameworkEventRaised;
     public static event EventHandler<ActivatePlatformTypeEventArgs>? ActivatePlatformType;
+
+    /// <summary>
+    /// Lets the application refine or veto resolutions from every resolver instance before construction.
+    /// </summary>
+    public static event EventHandler<PreviewTypeEventArgs>? PreviewType;
 
     /// <summary>
     /// Allocates temporary enum values independently of any presentation owner.

@@ -5,6 +5,9 @@
     <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
   </PropertyGroup>
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <!-- An explicitly selected consuming solution supplies its existing source-build policy. -->
+  <Import Project="$(SolutionDir)verification/source-consumer.props"
+          Condition="'$(SourceConsumerRoot)' == '' and '$(SolutionDir)' != '' and Exists('$(SolutionDir)verification/source-consumer.props')" />
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
