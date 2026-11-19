@@ -112,6 +112,7 @@ public static partial class Framework
 
         private static Type? SelectMostDerived(Type[] candidates, OnePageLateralPreference preference)
         {
+            // Narrow inheritance within each discovered branch before considering lateral roles.
             var leaves = GetMostDerived(candidates);
             if (leaves.Length == 1) return leaves[0];
             if (leaves.Length != 2) return null;
@@ -127,6 +128,7 @@ public static partial class Framework
                 if (isPlatform) platform = type;
                 else portable = type;
             }
+            // Preference chooses a peer's role; the platform class does not derive from the portable class.
             return platform is not null && portable is not null
                 ? preference == OnePageLateralPreference.PreferUI ? platform : portable
                 : null;
