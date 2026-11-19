@@ -10,7 +10,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable.Prisma.Nemesis.LateLoad.Fixture", "IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\LateLoad.Fixture\IVSoftware.OnePage.Portable.Prisma.Nemesis.LateLoad.Fixture.csproj", "{891A4F39-ABFD-4BB9-8604-29C707E419F4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Clickable.Nemesis.Tests", "..\IVSoftware.OnePage.Components.Portable\verification\Clickable.Nemesis.Tests\Clickable.Nemesis.Tests.csproj", "{CE5A7C11-4F3B-4A80-B73B-5914D69A71D9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable.Prisma.Clickable.Nemesis.Tests", "IVSoftware.OnePage.Portable.Prisma.Clickable.Nemesis.Tests\IVSoftware.OnePage.Portable.Prisma.Clickable.Nemesis.Tests.csproj", "{CE5A7C11-4F3B-4A80-B73B-5914D69A71D9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

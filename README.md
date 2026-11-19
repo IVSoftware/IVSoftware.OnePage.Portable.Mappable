@@ -36,8 +36,10 @@ Glyph presentation and command/sink routing remain with their existing higher-le
 owners. Components' `OPStdImpl` is a compatibility adapter over the canonical
 mappable implementation, not the base of the portable clickable owner.
 
-The six clickable peer checks reference this foundation directly and are included
-in this solution through `Clickable.Nemesis.Tests`. This source relocation prepares
+The six clickable peer checks live in the repository-local
+`IVSoftware.OnePage.Portable.Prisma.Clickable.Nemesis.Tests` project, reference this
+foundation directly, and are included in this solution. No project in this solution
+requires the Components checkout. This source relocation prepares
 the next package version; it does not update or publish the existing beta package.
 
 ## Contract resolution
