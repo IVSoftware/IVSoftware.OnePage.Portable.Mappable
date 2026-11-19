@@ -1,11 +1,23 @@
 using System.ComponentModel;
 using System.Xml.Linq;
+using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable;
 
 public enum MappableEventType { CreateComponent }
+
+/// <summary>
+/// Delivers awaitable input through the same identity on either clickable lateral.
+/// </summary>
+public interface IOnePageClickable : IOnePageMappable
+{
+    /// <summary>
+    /// Preserves the source and native input while the portable owner settles delivery.
+    /// </summary>
+    Task PerformClickableEventAsync(object sender, EventArgs nativeEventArgs, OnePageClickableEventType eventType);
+}
 
 /// <summary>
 /// Shares a component's enum identity, canonical node, and optional lateral contexts.

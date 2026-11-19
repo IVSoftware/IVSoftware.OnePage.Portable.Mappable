@@ -23,6 +23,23 @@ The foundation has no platform UI dependency and permits portable-only use.
 An absent platform lateral is normal. Actual iOS compilation, trimming/AOT, and
 runtime behavior require platform validation beyond this portable increment.
 
+## Portable clickable owner
+
+The maintained portable source owns `OPClickableImpl`, derived directly from
+`OnePageMappableImpl`. It also owns `IOnePageClickable`, the clickable event
+arguments, and the input/completion enums. These types do not depend on Components
+or a platform UI. The established WatchdogTimer supplies the local hold deadline;
+gesture retirement preserves release delivery, long-press click recognition and
+independently owned deferred completion.
+
+Glyph presentation and command/sink routing remain with their existing higher-level
+owners. Components' `OPStdImpl` is a compatibility adapter over the canonical
+mappable implementation, not the base of the portable clickable owner.
+
+The six clickable peer checks reference this foundation directly and are included
+in this solution through `Clickable.Nemesis.Tests`. This source relocation prepares
+the next package version; it does not update or publish the existing beta package.
+
 ## Contract resolution
 
 `Framework.OnePageTypeResolver.Resolve(opid, contractType)` is the canonical
