@@ -1,17 +1,13 @@
-﻿using StdOnePageXElementName = global::IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
-using IVSoftware.OnePage.Portable.Common;
-using IVSoftware.OnePage.Portable.Events;
+﻿using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Xml.Linq;
+using StdOnePageXElementName = global::IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
@@ -331,6 +327,10 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                     }
                     else
                     {
+                        // Locate the original binding while the previous platform reference is available.
+                        // Reuse that XBA when retagging; a second attribute would duplicate the peer.
+                        var xba = XOP.ReverseLookupXBA(this);
+
                         // Forward only the active platform peer's notifications.
                         if (_platformContext is not null)
                         {
@@ -339,7 +339,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                         _platformContext = value;
                         _platformContext.PropertyChanged += OnPlatformPropertyChanged;
 
-                        if (XOP.ReverseLookupXBA(this) is { } xba)
+                        if (xba is not null)
                         {
                             if (!ReferenceEquals(xba.Tag, value))
                             {

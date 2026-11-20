@@ -18,6 +18,53 @@ namespace IVSoftware.OnePage.Portable;
 public static partial class PortableFrameworkExtensions
 {
         /// <summary>
+        /// Finds the first direct binding to the mappable itself or its current platform context.
+        /// </summary>
+        /// <remarks>
+        /// This is the OnePage peer lookup. Match the actual Tag references so an existing
+        /// XBoundAttribute can survive the change from portable-facing to platform-facing.
+        /// Attribute names and assignable types do not establish which component is bound.
+        ///
+        /// Preserve OPHW's first-match rule and attribute order. This method does not
+        /// allocate, cache, retag, traverse other nodes, or enforce a single-match rule.
+        /// Call it before replacing PlatformContext when locating the previous peer's
+        /// binding; afterward that previous reference is no longer part of the search.
+        ///
+        /// The legacy object overload's cached-lateral shortcut and the strict type and
+        /// predicate overloads serve different contracts and are not part of this lookup.
+        /// </remarks>
+        public static XBoundAttribute? ReverseLookupXBA(this XElement @this, IOnePageMappable opm)
+        => @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault(_ =>
+                ReferenceEquals(_.Tag, opm) ||
+                (opm.PlatformContext is not null && ReferenceEquals(_.Tag, opm.PlatformContext)));
+
+        /// <summary>
+        /// Forms a compact lowercase XML label from the uppercase characters of a type's simple name.
+        /// </summary>
+        /// <remarks>
+        /// The defaults retain OnePage and strip a terminal Impl, so ordinary counterpart
+        /// names such as OnePageClickable and OnePageClickableImpl both produce "opc".
+        /// Keeping stripImpl true avoids changing the binding label between portable
+        /// and platform contexts. Prefix and suffix comparisons ignore case ordinally.
+        ///
+        /// Every uppercase character is retained, including consecutive acronym letters.
+        /// Final lowercasing uses the current culture, preserving the OPHW behavior.
+        /// Namespaces, declaring types, and generic arguments do not contribute to the
+        /// label. A generic arity suffix prevents terminal Impl removal from Type.Name.
+        /// Labels can collide or be empty; this helper performs no XML-name validation.
+        /// </remarks>
+        public static string ToLowerCaseNameFromUpperCaseCharacters(this Type @this, bool stripOnePage = false, bool stripImpl = true)
+        {
+            var name = @this.Name;
+            if (stripOnePage && name.StartsWith("onepage", StringComparison.OrdinalIgnoreCase)) name = name.Substring(7);
+            if (stripImpl && name.EndsWith("impl", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
+            return string.Join(
+                string.Empty,
+                name.Where(_ => char.IsUpper(_)))
+            .ToLower();
+        }
+
+        /// <summary>
         /// Returns the bound OnePage identity and its attribute.
         /// </summary>
         public static Enum? ToOPID(this XElement xel, out XBoundAttribute? xba, bool @throw = false)

@@ -46,14 +46,8 @@ namespace IVSoftware.OnePage.Portable
     }
 
     [OnePageDerivedType(false)]
-    public interface IOnePagePortableContext
-    {
-
-    }
+    public interface IOnePagePortableContext : IOnePageMappable { }
 
     [OnePageDerivedType(false)]
-    public interface IOnePagePlatformContext
-    {
-
-    }
+    public interface IOnePagePlatformContext : IOnePageMappable { }
 }
