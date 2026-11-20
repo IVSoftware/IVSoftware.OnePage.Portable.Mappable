@@ -1,5 +1,9 @@
 using System.Reflection;
 using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Enums;
+using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Xml.Linq;
 using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
@@ -9,10 +13,36 @@ using IOnePageMappableOR = IVSoftware.OnePage.Portable.IOnePageMappable;
 namespace IVSoftware.OnePage.Portable;
 
 /// <summary>
-/// Preserves the OPHW resolver's attribute, identity and derived-interface helpers.
+/// Supplies OnePage identity, canonical-node adoption and resolver helpers.
 /// </summary>
-public static class PortableFrameworkExtensions
+public static partial class PortableFrameworkExtensions
 {
+        /// <summary>
+        /// Returns the bound OnePage identity and its attribute.
+        /// </summary>
+        public static Enum? ToOPID(this XElement xel, out XBoundAttribute? xba, bool @throw = false)
+        {
+            xba = xel?.Attribute(nameof(StdOnePageXAttributeName.opid)) as XBoundAttribute;
+            if (xba?.Tag is Enum opid)
+            {
+                return opid;
+            }
+            else
+            {
+                if (@throw)
+                {
+                    xel.ThrowPolicyException(EUDContractPolicy.IdError);
+                }
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Returns the bound OnePage identity without exposing its attribute.
+        /// </summary>
+        public static Enum? ToOPID(this XElement xel, bool @throw = false)
+            => xel.ToOPID(out var _, @throw);
+
         /// <summary>
         /// Set OPID with nullable receiver and immutability 
         /// checks but without fluent semantics.

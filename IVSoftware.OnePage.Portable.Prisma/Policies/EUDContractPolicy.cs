@@ -18,4 +18,8 @@ public enum EUDContractPolicy
     [Description("Illegal attempt to modify an immutable property after initialization.")]
     [PolicyEnforcement(ThrowOrAdvise.ThrowHard)]
     ImmutableViolation,
+
+    [Description("The OnePageId is missing or uninitialized")]
+    [PolicyEnforcement(ThrowOrAdvise.ThrowHard)]
+    IdError,
 }

@@ -127,7 +127,9 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 {
                     if (!Equals(_xop, value))
                     {
-                        _xop = _xop.MergeTo(value);
+                        var merged = _xop.MergeTo(value);
+                        if (!ReferenceEquals(merged, value)) return;
+                        _xop = merged;
                         OnPropertyChanged();
                     }
                     if (_xop.Parent is not null)
@@ -165,8 +167,14 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 {
                     if (!Equals(_pxop, value))
                     {
+                        var previousParent = _pxop;
                         _pxop = value;
-                        OnParentChanged(EventArgs.Empty);  // Adds new or merges existing OPID.
+                        if (!OnParentChanged(EventArgs.Empty)) // Adds new or merges existing OPID.
+                        {
+                            // A handled policy rejection or lookup veto must not announce adoption.
+                            _pxop = previousParent;
+                            return;
+                        }
                         OnPropertyChanged();
                     }
                 }
@@ -174,7 +182,10 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         }
         XElement? _pxop = null;
 
-        protected virtual void OnParentChanged(EventArgs e)
+        /// <summary>
+        /// Adopts the requested parent and reports whether canonical-node admission succeeded.
+        /// </summary>
+        protected virtual bool OnParentChanged(EventArgs e)
         {
             if (PXOP is null)
             {
@@ -186,7 +197,9 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             {
                 if (PXOP.Elements().SingleOrDefault(_ => Equals(_.ToOPID(), OnePageId)) is { } mergeTo)
                 {
-                    _xop = _xop.MergeTo(mergeTo);
+                    var merged = _xop.MergeTo(mergeTo);
+                    if (!ReferenceEquals(merged, mergeTo)) return false;
+                    _xop = merged;
                 }
                 else
                 {
@@ -202,6 +215,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                     Debug.Fail("ADVISORY - First Time validate indexing.");
                 }
             }
+            return true;
         }
 
         /// <summary>
