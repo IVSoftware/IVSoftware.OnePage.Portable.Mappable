@@ -1,5 +1,6 @@
 using System.Reflection;
 using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Xml.Linq;
 using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
 using IOnePageUIOR = IVSoftware.OnePage.Portable.IOnePagePlatformContext;
@@ -126,6 +127,16 @@ public static class PortableFrameworkExtensions
         public static TAttr? GetOnePageAttribute<TAttr>(this Type enumType)
             where TAttr : OnePageAttribute
             => enumType.GetCustomAttribute<TAttr>(inherit: false);
+
+        public static Enum Auto<T>(this T @this, uint? testValue = null) where T : Enum
+        {
+            var autoId = testValue ?? Framework.GetAutoIncrementUINT();
+            T auto = (T)Enum.ToObject(typeof(T), autoId);
+#if DEBUG
+            var cMe = auto.ToFullKey();
+#endif
+            return (T)auto;
+        }
 
         public static bool IsAuto(this object @this)
         {

@@ -1,0 +1,14 @@
+namespace IVSoftware.OnePage.Portable;
+
+public static partial class Framework
+{
+    /// <summary>
+    /// Allocates the next value from OnePage's shared temporary identity sequence.
+    /// </summary>
+    public static uint GetAutoIncrementUINT()
+    {
+        return _autoIncrementIdValue++;
+    }
+
+    static uint _autoIncrementIdValue = 0x10000000;
+}
