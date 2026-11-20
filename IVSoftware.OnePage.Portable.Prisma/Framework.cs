@@ -1,5 +1,6 @@
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Util;
+using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using System.Xml.Linq;
 
@@ -36,8 +37,8 @@ public static partial class Framework
             case XObjectChange.Remove:
                 switch (sender)
                 {
-                    case XElement xel:
-                        _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(xel.Parent);
+                    case XElement xel when xel.Parent is { } parent:
+                        _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(parent);
                         break;
                     case XBoundAttribute xba:
                         _dictRemovedEvents[xba] = new XObjectRemovedEventArgs(xba.Parent);
@@ -73,7 +74,6 @@ public static partial class Framework
         {
             case XElement xel:
                 OnXElementChanged(xel, e);
-                _dictRemovedEvents.Remove(xel);
                 break;
             case XBoundAttribute xba:
                 OnXBoundAttributeChanged(xba, e);
@@ -88,34 +88,39 @@ public static partial class Framework
 
     private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
     {
+        XObjectChangeEventArgs eventArgs = e;
         switch (e.ObjectChange)
         {
             case XObjectChange.Add:
-                foreach (var desc in Model.Descendants())
-                {
-                    foreach (var xba in desc.Attributes().OfType<XBoundAttribute>())
-                    {
-                        if (xba.Tag is IOnePageMappable opm)
-                        {
-                            throw new NotImplementedException("ToDo");
-                            // opm.OnFrameworkAddedXOP(dklScope: dklScope);
-                        }
-                    }
-                }
                 break;
             case XObjectChange.Remove:
-                foreach (var desc in Model.Descendants())
+                if (_dictRemovedEvents.TryTake(xel, out var removed) && removed is not null)
                 {
-                    foreach (var xba in desc.Attributes().OfType<XBoundAttribute>())
+                    eventArgs = removed;
+                }
+                else
+                {
+                    var ex = xel.ThrowHard<NullReferenceException>(
+                        "The former parent captured in Changing is unavailable in Changed. The removal watchdog may have expired.");
+                    if (!ex.Handled)
                     {
-                        if (xba.Tag is IOnePageMappable opm)
-                        {
-                            throw new NotImplementedException("ToDo");
-                            // opm.OnFrameworkRemovedXOP(dklScope: dklScope);
-                        }
+                        return;
                     }
                 }
                 break;
+            default:
+                return;
+        }
+
+        // Snapshot the affected XOPs before subscribers can change the subtree.
+        var affectedXops = xel.DescendantsAndSelf()
+            .Where(node => node.Attributes().OfType<XBoundAttribute>()
+                .Any(attribute => attribute.Tag is IOnePageMappable))
+            .ToArray();
+
+        foreach (var xop in affectedXops)
+        {
+            RaiseEvent(xop, eventArgs);
         }
     }
 

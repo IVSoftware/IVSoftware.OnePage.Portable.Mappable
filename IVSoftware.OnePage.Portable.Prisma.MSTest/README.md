@@ -1,15 +1,8 @@
 # Handwritten portable baseline
 
-`TestClass_Portable.Test_GenXOP` is copied from
-`D:\Codex\IVSoftware\OnePage\IVSoftware.OnePage.HelloWorld\IVSoftware.OnePage.Portable.MSTest\TestClass_Portable.cs`.
-The complete method, its two `subtest` local functions, inline XML expectations,
-assertion messages, and `S U B T E S T S` region are preserved. Unused platform
-imports and the unrelated methods and supporting classes are omitted. The
-original source files remain unchanged.
+`TestClass_Portable` is an empty scaffold for new handwritten Prisma tests.
 
-The comparison helper copies the original `NormalizeResult` implementation from
-`IVSoftware.WinOS.MSTest.Extensions` into this test project, avoiding clipboard and
-Windows Forms dependencies. The test body does not change its comparison rules.
+The scaffold includes a portable `NormalizeResult` helper for snapshot comparisons.
 The project targets .NET 10 and runs through the direct executable MSTest runner.
 
 The following existing suites are intentionally outside this low-level package:
@@ -22,5 +15,4 @@ The following existing suites are intentionally outside this low-level package:
 - Interop sketchpad tests exercise a separate legacy property-exchange fixture,
   rather than the extracted `OnePageMappableImpl`.
 
-These omissions do not establish verification of those higher-level or legacy
-capabilities. New low-level coverage belongs to the separate Nemesis peer suite.
+Nemesis-generated verification belongs in the peer suite with a visible authorship watermark.

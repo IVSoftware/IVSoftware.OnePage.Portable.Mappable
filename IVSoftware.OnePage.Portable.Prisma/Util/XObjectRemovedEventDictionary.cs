@@ -68,6 +68,26 @@ namespace IVSoftware.OnePage.Portable.Util
         }
 
         /// <summary>
+        /// Retrieves and removes a captured event in one operation.
+        /// </summary>
+        /// <remarks>
+        /// Lookup and removal share the watchdog cleanup lock, so expiration
+        /// cannot clear the capture between them. A missing key returns false.
+        /// </remarks>
+        internal bool TryTake(XObject key, out XObjectRemovedEventArgs? args)
+        {
+            lock (_gate)
+            {
+                if (!_entries.TryGetValue(key, out args))
+                {
+                    return false;
+                }
+
+                return _entries.Remove(key);
+            }
+        }
+
+        /// <summary>
         /// Starts a watchdog countdown with a fresh completion token.
         /// </summary>
         private void RestartExpiration()
