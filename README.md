@@ -6,6 +6,9 @@ the assembly, NuGet package, and public namespace are `IVSoftware.OnePage.Portab
 
 Permanent repository home: https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git.
 
+For active development alongside the legacy Hello World ecosystem, see the
+[Hello World source coexistence arrangement](README/hello-world-source-cutover.md).
+
 The package owns `OnePageMappableImpl`, the portable/platform contracts, OPID and
 XOP admission, low-level notifications, optional automatic lateral discovery and
 construction, and the stable canonical `Framework.Model` root. Content decks,
