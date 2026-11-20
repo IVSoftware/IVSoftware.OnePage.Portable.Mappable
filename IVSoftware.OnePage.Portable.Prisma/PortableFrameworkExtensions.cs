@@ -5,6 +5,7 @@ using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
+using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
 using System.Xml.Linq;
 using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
 using IOnePageUIOR = IVSoftware.OnePage.Portable.IOnePagePlatformContext;
@@ -18,17 +19,30 @@ namespace IVSoftware.OnePage.Portable;
 public static partial class PortableFrameworkExtensions
 {
         /// <summary>
-        /// Finds the first direct binding to the mappable itself or its current platform context.
+        /// Bilateral-construction linchpin: finds the existing XBA for the mappable or its platform peer.
         /// </summary>
         /// <remarks>
-        /// This is the OnePage peer lookup. Match the actual Tag references so an existing
-        /// XBoundAttribute can survive the change from portable-facing to platform-facing.
-        /// Attribute names and assignable types do not establish which component is bound.
+        /// BILATERAL CONSTRUCTION: the portable side can construct the platform side, or
+        /// the platform side can construct its portable counterpart. When either path
+        /// encounters an existing peer binding, it must reuse that original XBoundAttribute.
+        /// Its Tag can change from the portable object to the platform object while the
+        /// attribute itself and the retained portable counterpart keep their identities.
+        /// Creating a second binding would split the component's representation in XOP.
+        ///
+        /// This canonical peer lookup recognizes the actual mappable reference and its
+        /// current PlatformContext reference, regardless of which is currently in Tag.
+        /// The shared mappable contract supplies the peer relationship; the role interfaces
+        /// distinguish portable and platform participation. Matching names or assignable
+        /// types alone cannot establish which particular component owns the binding.
         ///
         /// Preserve OPHW's first-match rule and attribute order. This method does not
         /// allocate, cache, retag, traverse other nodes, or enforce a single-match rule.
         /// Call it before replacing PlatformContext when locating the previous peer's
         /// binding; afterward that previous reference is no longer part of the search.
+        ///
+        /// The caller owns peer construction, reciprocal references, and retagging. This
+        /// method supplies the existing binding; it does not itself prevent a caller from
+        /// constructing another portable instance or establish full peer readiness.
         ///
         /// The legacy object overload's cached-lateral shortcut and the strict type and
         /// predicate overloads serve different contracts and are not part of this lookup.
@@ -89,6 +103,69 @@ public static partial class PortableFrameworkExtensions
         /// </summary>
         public static Enum? ToOPID(this XElement xel, bool @throw = false)
             => xel.ToOPID(out var _, @throw);
+
+        /// <summary>
+        /// Binds an OPID fluently while preserving existing identity and auto-alias rules.
+        /// </summary>
+        /// <remarks>
+        /// A null receiver becomes a provisional tbd node. Equal identities are benign;
+        /// an incoming auto ID leaves an existing bound identity authoritative. A declared
+        /// ID can replace an existing auto ID by updating the original XBoundAttribute.
+        /// Different declared identities are rejected through the EUD policy stream.
+        /// A handled rejection returns the existing node without changing its binding.
+        ///
+        /// includeText applies only when creating the initial OPID binding. Identity is
+        /// the bound Enum object, not parsed XML text. Binding uses the existing XML
+        /// helpers and native change events; this method does not create components,
+        /// perform type discovery, merge nodes, or populate a DualKeyLookup.
+        /// </remarks>
+        public static XElement WithBoundOPID(
+            this XElement? @this,
+            Enum opid,
+            bool includeText = false)
+        {
+            @this ??= new XElement(nameof(StdOnePageXElementName.tbd));
+            if (@this.ToOPID(out XBoundAttribute? xba) is { } exists)
+            {
+                if (Equals(opid, exists))
+                {
+                    // This is reentry by design - a way to ensure that
+                    // evolving laterals are assigned the correct opid.
+                }
+                else
+                {
+                    if (opid.IsAuto())
+                    {
+                        // This is a common, supported scenario where a preset type is
+                        // leveraged by using it elsewhere under a unique autogen alias.
+                    }
+                    else if (exists.IsAuto())
+                    {
+                        // This is a common replace scenario e.g. when
+                        // the OnePageId property changes a mutable id.
+                        xba!.Tag = opid;
+                        xba.Value = $"[{opid.ToFullKey()}]";
+                    }
+                    else
+                    {
+                        @this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                        return @this;
+                    }
+                }
+            }
+            else
+            {
+                if (includeText)
+                {
+                    @this.SetAttributeValue(nameof(StdAttributeNameXBoundViewObject.text), opid.ToString());
+                }
+                @this.SetBoundAttributeValue(
+                    opid,
+                    nameof(StdOnePageXAttributeName.opid),
+                    $"[{opid.ToFullKey()}]");
+            }
+            return @this;
+        }
 
         /// <summary>
         /// Set OPID with nullable receiver and immutability 

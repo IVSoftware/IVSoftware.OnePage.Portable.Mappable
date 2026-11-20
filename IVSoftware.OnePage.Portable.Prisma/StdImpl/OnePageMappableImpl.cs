@@ -367,11 +367,25 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             PropertyChanged?.Invoke(sender, new PlatformPropertyChangedEventArgs(e));
         }
 
+        /// <summary>
+        /// Receives component events explicitly dispatched through this instance's RaiseEvent method.
+        /// </summary>
+        /// <remarks>
+        /// This field event only retains subscribers. It has no legacy OR subscription-time
+        /// catch-up or origin-token deferral, and the constructor identity hooks do not raise it.
+        /// Instance dispatch is separate from the static Framework event dispatcher.
+        /// </remarks>
         public event EventHandler? CreateComponent;
 
         /// <summary>
-        /// Fluent event raise.
+        /// Dispatches a recognized component event and returns the original argument instance.
         /// </summary>
+        /// <remarks>
+        /// The event-name discriminator is checked first, then the argument type. Matching
+        /// both invokes the instance event once, preserving the supplied sender and arguments.
+        /// Handled means this dispatch route was recognized, even when it has no subscribers.
+        /// Unknown events return unchanged with handled false; they are not forwarded to Framework.
+        /// </remarks>
         public virtual T RaiseEvent<T>(object? sender, T e, Enum? stdEventName, out bool handled)
             where T : EventArgs
 
