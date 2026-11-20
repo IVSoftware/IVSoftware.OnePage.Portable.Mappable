@@ -6,7 +6,7 @@ using System.Xml.Linq;
 namespace IVSoftware.OnePage.Portable;
 
 /// <summary>
-/// Owns the process-lifetime portable root and low-level lateral activation events.
+/// Maintains the Model for a OnePage application.
 /// </summary>
 public static partial class Framework
 {
@@ -69,9 +69,6 @@ public static partial class Framework
     /// </remarks>
     private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
     {
-        // Gabriel TODO: In the case of remove, the entry needs to come out of the dict
-
-
         switch (sender)
         {
             case XElement xel:
@@ -91,7 +88,6 @@ public static partial class Framework
 
     private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
     {
-        DualKeyLookup? dklScope = null;
         switch (e.ObjectChange)
         {
             case XObjectChange.Add:
@@ -131,6 +127,27 @@ public static partial class Framework
     {
     }
     #endregion G E N E S I S
+
+    /// <summary>
+    /// Receives application-wide broadcasts raised through the framework.
+    /// </summary>
+    public static event EventHandler? FrameworkEventRaised;
+
+    /// <summary>
+    /// Broadcasts arguments with the framework name as sender and returns them after dispatch.
+    /// </summary>
+    public static T RaiseEvent<T>(T args) where T : EventArgs
+        => RaiseEvent(nameof(Framework), args);
+
+    /// <summary>
+    /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
+    /// </summary>
+    public static T RaiseEvent<T>(object sender, T args) where T : EventArgs
+    {
+        FrameworkEventRaised?.Invoke(sender, args);
+        return args;
+    }
+
     public static FrameworkState FrameworkState
     {
         get => _frameworkState;
