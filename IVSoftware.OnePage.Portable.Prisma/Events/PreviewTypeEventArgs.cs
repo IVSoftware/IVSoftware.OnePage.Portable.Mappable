@@ -24,6 +24,12 @@ namespace IVSoftware.OnePage.Portable.Events
         : PreviewTypeEventArgs
         where T : IOnePageMappableOR
     {
+        static PreviewTypeEventArgs()
+        {
+            Framework.RegisterEventHandlers(
+                (typeof(PreviewTypeEventArgs<T>), Framework.OnPreviewType));
+        }
+
         public PreviewTypeEventArgs(Enum opid) 
             : base(opid: opid, basedOn: typeof(T))
         { }
@@ -41,6 +47,7 @@ namespace IVSoftware.OnePage.Portable.Events
             if (opid is null) throw new ArgumentNullException(nameof(opid));
             if (opid is OnePageReserved) throw new InvalidOperationException(opid.ToFullKey());
 
+            OnePageId = opid;
 
             string? common = null;
             
@@ -316,7 +323,10 @@ namespace IVSoftware.OnePage.Portable.Events
             Concrete      = 0x4,
         }
 
-        public Enum? OnePageId => _typeResolve.OnePageId;
+        /// <summary>
+        /// Retains this request's identity even when the cached type proposals are shared.
+        /// </summary>
+        public Enum? OnePageId { get; }
 
         /// <summary>
         ///  Fluent self-raise.

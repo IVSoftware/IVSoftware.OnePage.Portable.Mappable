@@ -7,9 +7,14 @@ public static partial class Framework
     static Framework()
     {
         RegisterEventHandlers(
-            (typeof(PreviewTypeEventArgs),
-                (sender, args) => PreviewType?.Invoke(sender, (PreviewTypeEventArgs)args)));
+            (typeof(PreviewTypeEventArgs), OnPreviewType));
     }
+
+    /// <summary>
+    /// Forwards registered preview argument types through the same static arbitration hook.
+    /// </summary>
+    internal static void OnPreviewType(object? sender, EventArgs args)
+        => PreviewType?.Invoke(sender, (PreviewTypeEventArgs)args);
 
     /// <summary>
     /// Gives the application the final word on the proposed OnePage lateral types.

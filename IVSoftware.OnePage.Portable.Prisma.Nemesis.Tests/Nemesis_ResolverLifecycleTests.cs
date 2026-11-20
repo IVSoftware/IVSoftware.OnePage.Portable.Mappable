@@ -170,6 +170,58 @@ public sealed class Nemesis_ResolverLifecycleTests
     }
 
     [TestMethod]
+    public void ClosedGenericTypesRegisterOnceAndKeepExplicitSenderAndDispatchOrder()
+    {
+        var sender = new object();
+        var trace = new List<string>();
+        var requests = new PreviewTypeEventArgs[]
+        {
+            new PreviewTypeEventArgs<INemesisLifecycleView>(Identity.Generic),
+            new PreviewTypeEventArgs<INemesisLifecycleView>(Identity.Generic),
+            new PreviewTypeEventArgs<INemesisDerivedView>(Identity.Derived),
+        };
+        PreviewTypeEventArgs? current = null;
+        Framework.PreviewType += Preview;
+        Framework.FrameworkEventRaised += Broadcast;
+        try
+        {
+            foreach (var request in requests)
+            {
+                current = request;
+                Assert.AreSame(request, Framework.RaiseEvent(sender, request));
+            }
+
+            string actual = string.Join("\n", trace);
+            string expected = "preview:Generic\nbroadcast:Generic\n"
+                + "preview:Generic\nbroadcast:Generic\n"
+                + "preview:Derived\nbroadcast:Derived";
+            Assert.AreEqual(expected, actual,
+                "Each closed type must reach preview exactly once, including repeated instances of the same type.");
+        }
+        finally
+        {
+            Framework.PreviewType -= Preview;
+            Framework.FrameworkEventRaised -= Broadcast;
+        }
+
+        void Preview(object? actualSender, PreviewTypeEventArgs e)
+        {
+            Assert.AreSame(sender, actualSender);
+            Assert.AreSame(current, e);
+            e.Handled = true;
+            trace.Add($"preview:{e.OnePageId}");
+        }
+
+        void Broadcast(object? actualSender, EventArgs e)
+        {
+            Assert.AreSame(sender, actualSender);
+            Assert.AreSame(current, e);
+            Assert.IsTrue(current!.Handled, "General observers must see the dedicated preview's completed changes.");
+            trace.Add($"broadcast:{current.OnePageId}");
+        }
+    }
+
+    [TestMethod]
     public void RoleAndUnaryRejectionsPreserveProposalsAndPermitACoherentUnaryPair()
     {
         var request = new PreviewTypeEventArgs(Identity.Roles, typeof(NemesisLifecycleViewImpl));

@@ -1,0 +1,11 @@
+MSTest v4.0.2 (UTC 11/11/2025) [win-x64 - .NET 10.0.13]
+
+  In process file artifacts produced:
+    - D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\verification\resolver-results\resolver-patches.trx
+
+Test run summary: Passed! - D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll (net10.0|x64)
+  total: 14
+  failed: 0
+  succeeded: 14
+  skipped: 0
+  duration: 426ms

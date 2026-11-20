@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="486f79a6-2394-4b52-9ab4-b96e08890239" name="tgreg@ASTRALIS 2026-11-20 21:45:36.3288590" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-20T21:45:35.9315868Z" queuing="2026-11-20T21:45:35.9315868Z" start="2026-11-20T21:45:35.9315868Z" finish="2026-11-20T21:45:36.3292674Z" />
+  <TestSettings name="default" id="044ea1d9-93db-4f7a-9630-78b2c21cfe7a">
+    <Deployment runDeploymentRoot="tgreg_ASTRALIS_2026-11-20_21_45_36.3288590" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="e21d821a-a290-4888-bc74-7efadfc8a38d" testId="13ed0b5a-a3f9-8ef1-a933-ab0e6519197b" testName="RaiseEvent_RunsFirstExactHandlerBeforeBroadcast" computerName="ASTRALIS" duration="00:00:00.0111516" startTime="2026-11-20T21:45:36.2313507+00:00" endTime="2026-11-20T21:45:36.2569969+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e21d821a-a290-4888-bc74-7efadfc8a38d" />
+    <UnitTestResult executionId="5c8b0e01-6beb-4a56-911e-f4da1f8958c7" testId="13b7dc17-6170-8f69-97b5-58c77567f9bb" testName="PreviewRunsBeforeBroadcastAndPreservesTheRequestWithoutConstruction" computerName="ASTRALIS" duration="00:00:00.0404247" startTime="2026-11-20T21:45:36.2611773+00:00" endTime="2026-11-20T21:45:36.3017530+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5c8b0e01-6beb-4a56-911e-f4da1f8958c7" />
+    <UnitTestResult executionId="65a0990a-ee0a-4454-83c1-bdf943be4265" testId="1a7c71c8-c541-8bb3-94cd-28046865a03d" testName="NamedIdentityCacheSharesPreviewChangesAndKeepsOtherIdentitiesIndependent" computerName="ASTRALIS" duration="00:00:00.0007217" startTime="2026-11-20T21:45:36.3019299+00:00" endTime="2026-11-20T21:45:36.3030305+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="65a0990a-ee0a-4454-83c1-bdf943be4265" />
+    <UnitTestResult executionId="34709551-b233-405e-a27a-6e117918a0d4" testId="1b936f4e-e71b-87c5-a545-04030814ce32" testName="EachAutoIdentityMustReachPreviewWithItsOwnRequestedOpid" computerName="ASTRALIS" duration="00:00:00.0004978" startTime="2026-11-20T21:45:36.3030835+00:00" endTime="2026-11-20T21:45:36.3036117+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="34709551-b233-405e-a27a-6e117918a0d4" />
+    <UnitTestResult executionId="cc357e19-413c-4d74-ac29-a8a3b2a98b55" testId="1e61035a-6e6f-899e-a6fc-c3112653c258" testName="GenericSelfRaiseMustReachStaticPreviewBeforeGeneralBroadcast" computerName="ASTRALIS" duration="00:00:00.0008080" startTime="2026-11-20T21:45:36.3036583+00:00" endTime="2026-11-20T21:45:36.3044992+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cc357e19-413c-4d74-ac29-a8a3b2a98b55" />
+    <UnitTestResult executionId="88e8c3ec-01b9-4901-a410-2337d5167d4d" testId="131c3961-b2b0-8250-81a1-0d11bc213fc1" testName="RoleAndUnaryRejectionsPreserveProposalsAndPermitACoherentUnaryPair" computerName="ASTRALIS" duration="00:00:00.0024304" startTime="2026-11-20T21:45:36.3045592+00:00" endTime="2026-11-20T21:45:36.3070329+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="88e8c3ec-01b9-4901-a410-2337d5167d4d" />
+    <UnitTestResult executionId="521b06aa-e04d-45f6-b0e1-53cefad3ea46" testId="1df73613-ef84-8898-9772-323b08411d65" testName="InvalidInputsRejectBeforeAnyPreviewOrBroadcast" computerName="ASTRALIS" duration="00:00:00.0013350" startTime="2026-11-20T21:45:36.3070910+00:00" endTime="2026-11-20T21:45:36.3084590+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="521b06aa-e04d-45f6-b0e1-53cefad3ea46" />
+    <UnitTestResult executionId="1569f295-8beb-45d3-8ce6-846c35eaccf2" testId="1b02cb58-e1b5-8667-b72f-b55fa8850dc0" testName="DerivedInterfaceDiscoveryHonorsExplicitOptOut" computerName="ASTRALIS" duration="00:00:00.0002931" startTime="2026-11-20T21:45:36.3085120+00:00" endTime="2026-11-20T21:45:36.3088389+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1569f295-8beb-45d3-8ce6-846c35eaccf2" />
+    <UnitTestResult executionId="f687bcbd-e1b2-4a64-9721-5fb4829f95fd" testId="147c4ea7-13ed-8e7c-bc65-ba71a9e0e376" testName="ConventionalInterfaceAndEitherConcreteLateralResolveTheSamePair" computerName="ASTRALIS" duration="00:00:00.0008199" startTime="2026-11-20T21:45:36.3088842+00:00" endTime="2026-11-20T21:45:36.3097807+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f687bcbd-e1b2-4a64-9721-5fb4829f95fd" />
+    <UnitTestResult executionId="75d41cf7-c578-434b-8ca8-938a62ac15ff" testId="1f6a1d73-e287-8b08-8698-5f04629f3514" testName="OrderedHintsChooseTheFirstAvailableNameIndependentlyForEachRole" computerName="ASTRALIS" duration="00:00:00.0010260" startTime="2026-11-20T21:45:36.3098318+00:00" endTime="2026-11-20T21:45:36.3108883+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="75d41cf7-c578-434b-8ca8-938a62ac15ff" />
+    <UnitTestResult executionId="f80e5a30-ad53-4880-8d0b-f25800d599e6" testId="18302100-119f-80b1-8b43-41cbf97300f5" testName="AHintForOneRoleLeavesTheOtherRoleToTheNamingConvention" computerName="ASTRALIS" duration="00:00:00.0001982" startTime="2026-11-20T21:45:36.3109383+00:00" endTime="2026-11-20T21:45:36.3111625+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f80e5a30-ad53-4880-8d0b-f25800d599e6" />
+    <UnitTestResult executionId="a0c925c0-6024-4934-b70d-82bd44714ee9" testId="1bc4d4b7-6aa9-8f92-8fe0-403329b20851" testName="ConcreteDeclarationAndConcreteCallerAnchorEachOutweighTheSharedInterface" computerName="ASTRALIS" duration="00:00:00.0011060" startTime="2026-11-20T21:45:36.3112018+00:00" endTime="2026-11-20T21:45:36.3123346+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a0c925c0-6024-4934-b70d-82bd44714ee9" />
+    <UnitTestResult executionId="2d514bc9-6e84-43d8-aa1f-f6f1a8e81d75" testId="15d245a8-2943-8b64-ac09-38d41c7100f5" testName="MultipleDeclaredTypesUseTheCallerAnchorRatherThanTheFirstListedType" computerName="ASTRALIS" duration="00:00:00.0003215" startTime="2026-11-20T21:45:36.3123814+00:00" endTime="2026-11-20T21:45:36.3127285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2d514bc9-6e84-43d8-aa1f-f6f1a8e81d75" />
+    <UnitTestResult executionId="e5ff0edd-432a-42f6-92bf-d188e95bbb98" testId="1b873ebf-a576-847e-9919-39810156bfcb" testName="OnePageNameFallsBackToItsOnePageStdFamily" computerName="ASTRALIS" duration="00:00:00.0001866" startTime="2026-11-20T21:45:36.3127691+00:00" endTime="2026-11-20T21:45:36.3137633+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e5ff0edd-432a-42f6-92bf-d188e95bbb98" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RaiseEvent_RunsFirstExactHandlerBeforeBroadcast" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="13ed0b5a-a3f9-8ef1-a933-ab0e6519197b">
+      <Execution id="e21d821a-a290-4888-bc74-7efadfc8a38d" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_RaiseEventTests" name="RaiseEvent_RunsFirstExactHandlerBeforeBroadcast" />
+    </UnitTest>
+    <UnitTest name="PreviewRunsBeforeBroadcastAndPreservesTheRequestWithoutConstruction" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="13b7dc17-6170-8f69-97b5-58c77567f9bb">
+      <Execution id="5c8b0e01-6beb-4a56-911e-f4da1f8958c7" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="PreviewRunsBeforeBroadcastAndPreservesTheRequestWithoutConstruction" />
+    </UnitTest>
+    <UnitTest name="NamedIdentityCacheSharesPreviewChangesAndKeepsOtherIdentitiesIndependent" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1a7c71c8-c541-8bb3-94cd-28046865a03d">
+      <TestCategory>
+        <TestCategoryItem TestCategory="Characterization" />
+      </TestCategory>
+      <Execution id="65a0990a-ee0a-4454-83c1-bdf943be4265" />
+      <Properties>
+        <Property>
+          <Key>Characterization</Key>
+          <Value></Value>
+        </Property>
+      </Properties>
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="NamedIdentityCacheSharesPreviewChangesAndKeepsOtherIdentitiesIndependent" />
+    </UnitTest>
+    <UnitTest name="EachAutoIdentityMustReachPreviewWithItsOwnRequestedOpid" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1b936f4e-e71b-87c5-a545-04030814ce32">
+      <TestCategory>
+        <TestCategoryItem TestCategory="Regression" />
+      </TestCategory>
+      <Execution id="34709551-b233-405e-a27a-6e117918a0d4" />
+      <Properties>
+        <Property>
+          <Key>Regression</Key>
+          <Value></Value>
+        </Property>
+      </Properties>
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="EachAutoIdentityMustReachPreviewWithItsOwnRequestedOpid" />
+    </UnitTest>
+    <UnitTest name="GenericSelfRaiseMustReachStaticPreviewBeforeGeneralBroadcast" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1e61035a-6e6f-899e-a6fc-c3112653c258">
+      <TestCategory>
+        <TestCategoryItem TestCategory="Compatibility" />
+      </TestCategory>
+      <Execution id="cc357e19-413c-4d74-ac29-a8a3b2a98b55" />
+      <Properties>
+        <Property>
+          <Key>Compatibility</Key>
+          <Value></Value>
+        </Property>
+      </Properties>
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="GenericSelfRaiseMustReachStaticPreviewBeforeGeneralBroadcast" />
+    </UnitTest>
+    <UnitTest name="RoleAndUnaryRejectionsPreserveProposalsAndPermitACoherentUnaryPair" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="131c3961-b2b0-8250-81a1-0d11bc213fc1">
+      <Execution id="88e8c3ec-01b9-4901-a410-2337d5167d4d" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="RoleAndUnaryRejectionsPreserveProposalsAndPermitACoherentUnaryPair" />
+    </UnitTest>
+    <UnitTest name="InvalidInputsRejectBeforeAnyPreviewOrBroadcast" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1df73613-ef84-8898-9772-323b08411d65">
+      <Execution id="521b06aa-e04d-45f6-b0e1-53cefad3ea46" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="InvalidInputsRejectBeforeAnyPreviewOrBroadcast" />
+    </UnitTest>
+    <UnitTest name="DerivedInterfaceDiscoveryHonorsExplicitOptOut" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1b02cb58-e1b5-8667-b72f-b55fa8850dc0">
+      <Execution id="1569f295-8beb-45d3-8ce6-846c35eaccf2" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests" name="DerivedInterfaceDiscoveryHonorsExplicitOptOut" />
+    </UnitTest>
+    <UnitTest name="ConventionalInterfaceAndEitherConcreteLateralResolveTheSamePair" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="147c4ea7-13ed-8e7c-bc65-ba71a9e0e376">
+      <Execution id="f687bcbd-e1b2-4a64-9721-5fb4829f95fd" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverSelectionTests" name="ConventionalInterfaceAndEitherConcreteLateralResolveTheSamePair" />
+    </UnitTest>
+    <UnitTest name="OrderedHintsChooseTheFirstAvailableNameIndependentlyForEachRole" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1f6a1d73-e287-8b08-8698-5f04629f3514">
+      <Execution id="75d41cf7-c578-434b-8ca8-938a62ac15ff" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverSelectionTests" name="OrderedHintsChooseTheFirstAvailableNameIndependentlyForEachRole" />
+    </UnitTest>
+    <UnitTest name="AHintForOneRoleLeavesTheOtherRoleToTheNamingConvention" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="18302100-119f-80b1-8b43-41cbf97300f5">
+      <Execution id="f80e5a30-ad53-4880-8d0b-f25800d599e6" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverSelectionTests" name="AHintForOneRoleLeavesTheOtherRoleToTheNamingConvention" />
+    </UnitTest>
+    <UnitTest name="ConcreteDeclarationAndConcreteCallerAnchorEachOutweighTheSharedInterface" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1bc4d4b7-6aa9-8f92-8fe0-403329b20851">
+      <Execution id="a0c925c0-6024-4934-b70d-82bd44714ee9" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverSelectionTests" name="ConcreteDeclarationAndConcreteCallerAnchorEachOutweighTheSharedInterface" />
+    </UnitTest>
+    <UnitTest name="MultipleDeclaredTypesUseTheCallerAnchorRatherThanTheFirstListedType" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="15d245a8-2943-8b64-ac09-38d41c7100f5">
+      <Execution id="2d514bc9-6e84-43d8-aa1f-f6f1a8e81d75" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverSelectionTests" name="MultipleDeclaredTypesUseTheCallerAnchorRatherThanTheFirstListedType" />
+    </UnitTest>
+    <UnitTest name="OnePageNameFallsBackToItsOnePageStdFamily" storage="d:\codex\ivsoftware\quatch\ivsoftware.onepage.portable.prisma\ivsoftware.onepage.portable.prisma.nemesis.tests\bin\debug\net10.0\ivsoftware.onepage.portable.prisma.nemesis.tests.dll" id="1b873ebf-a576-847e-9919-39810156bfcb">
+      <Execution id="e5ff0edd-432a-42f6-92bf-d188e95bbb98" />
+      <TestMethod codeBase="D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll" adapterTypeName="executor://MSTestExtension/4.0.2" className="IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverSelectionTests" name="OnePageNameFallsBackToItsOnePageStdFamily" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="13ed0b5a-a3f9-8ef1-a933-ab0e6519197b" executionId="e21d821a-a290-4888-bc74-7efadfc8a38d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="13b7dc17-6170-8f69-97b5-58c77567f9bb" executionId="5c8b0e01-6beb-4a56-911e-f4da1f8958c7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1a7c71c8-c541-8bb3-94cd-28046865a03d" executionId="65a0990a-ee0a-4454-83c1-bdf943be4265" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1b936f4e-e71b-87c5-a545-04030814ce32" executionId="34709551-b233-405e-a27a-6e117918a0d4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1e61035a-6e6f-899e-a6fc-c3112653c258" executionId="cc357e19-413c-4d74-ac29-a8a3b2a98b55" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="131c3961-b2b0-8250-81a1-0d11bc213fc1" executionId="88e8c3ec-01b9-4901-a410-2337d5167d4d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1df73613-ef84-8898-9772-323b08411d65" executionId="521b06aa-e04d-45f6-b0e1-53cefad3ea46" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1b02cb58-e1b5-8667-b72f-b55fa8850dc0" executionId="1569f295-8beb-45d3-8ce6-846c35eaccf2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="147c4ea7-13ed-8e7c-bc65-ba71a9e0e376" executionId="f687bcbd-e1b2-4a64-9721-5fb4829f95fd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1f6a1d73-e287-8b08-8698-5f04629f3514" executionId="75d41cf7-c578-434b-8ca8-938a62ac15ff" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="18302100-119f-80b1-8b43-41cbf97300f5" executionId="f80e5a30-ad53-4880-8d0b-f25800d599e6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1bc4d4b7-6aa9-8f92-8fe0-403329b20851" executionId="a0c925c0-6024-4934-b70d-82bd44714ee9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="15d245a8-2943-8b64-ac09-38d41c7100f5" executionId="2d514bc9-6e84-43d8-aa1f-f6f1a8e81d75" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1b873ebf-a576-847e-9919-39810156bfcb" executionId="e5ff0edd-432a-42f6-92bf-d188e95bbb98" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="14" executed="14" passed="14" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,15 @@
+D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\Events\PreviewTypeEventArgs.cs(80,75): warning CS8604: Possible null reference argument for parameter 'common' in 'bool localStringHeuristicMatch(string name, string common)'. [D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.csproj]
+D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\Events\PreviewTypeEventArgs.cs(95,67): warning CS8604: Possible null reference argument for parameter 'common' in 'bool localStringHeuristicMatch(string name, string common)'. [D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.csproj]
+  IVSoftware.OnePage.Portable.Prisma -> D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\bin\Debug\netstandard2.0\IVSoftware.OnePage.Portable.dll
+D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\Nemesis_ResolverLifecycleTests.cs(139,27): warning CS0618: 'PreviewTypeEventArgs<Nemesis_ResolverLifecycleFixtures.INemesisLifecycleView>' is obsolete: 'NSAF' [D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.csproj]
+  IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests -> D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll
+
+Build succeeded.
+
+D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\Events\PreviewTypeEventArgs.cs(80,75): warning CS8604: Possible null reference argument for parameter 'common' in 'bool localStringHeuristicMatch(string name, string common)'. [D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.csproj]
+D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\Events\PreviewTypeEventArgs.cs(95,67): warning CS8604: Possible null reference argument for parameter 'common' in 'bool localStringHeuristicMatch(string name, string common)'. [D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.csproj]
+D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\Nemesis_ResolverLifecycleTests.cs(139,27): warning CS0618: 'PreviewTypeEventArgs<Nemesis_ResolverLifecycleFixtures.INemesisLifecycleView>' is obsolete: 'NSAF' [D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.csproj]
+    3 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.43
