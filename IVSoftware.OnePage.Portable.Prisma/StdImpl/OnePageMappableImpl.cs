@@ -1,5 +1,7 @@
 ﻿using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System;
@@ -25,15 +27,19 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// </remarks>
         public OnePageMappableImpl()
         {
-            var e = global::IVSoftware.OnePage.Portable.Framework.RaiseEvent(this, new ActivatePlatformTypeEventArgs(this));
+            var e = Framework.OnePageTypeResolver.Resolve(OnePageId, GetType());
 
-            if (e.BestMatch is not null)
+            if (e.BestUI is not null)
             {
-                if (e.BestMatch.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
+                if (e.BestUI.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
                 {
                     PlatformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
                 }
-                else throw new EUDContractException(EUDExceptionMessageID.OnDemandFailure);
+                else
+                {
+                    this.ThrowPolicyException(EUDContractPolicy.OnDemandFailure);
+                    // A handled failure leaves the component portable-only; identity still initializes below.
+                }
             }
             else
             {   /* G T K */
@@ -102,7 +108,8 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 }
                 else
                 {
-                    throw new EUDContractException(EUDExceptionMessageID.ImmutableViolation);
+                    this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                    return;
                 }
             }
         }
@@ -127,7 +134,11 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                         PXOP = _xop.Parent;
                     }
                 }
-                else throw new EUDContractException(EUDExceptionMessageID.ImmutableViolation);
+                else
+                {
+                    this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                    return;
+                }
             }
         }
         XElement _xop = new XElement(nameof(StdOnePageXElementName.opm));
@@ -146,7 +157,8 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             {
                 if (IsImmutable)
                 {
-                    throw new EUDContractException(EUDExceptionMessageID.ImmutableViolation);
+                    this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                    return;
                 }
                 else
                 {
@@ -222,7 +234,8 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 {
                     if (value is null)
                     {
-                        throw new EUDContractException(EUDExceptionMessageID.ImmutableViolation);
+                        this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                        return;
                     }
                     else
                     {
