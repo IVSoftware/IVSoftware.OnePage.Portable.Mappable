@@ -173,6 +173,12 @@ public enum StdOnePageXAttributeName
     /// </summary>
     oproot,
 }
+
+public enum StdOnePageModalResult
+{
+    OK, Cancel, Apply, Save, Close, Back, Retry, Yes, No
+}
+
 public enum OnePageFrameworkState
 {
     ResourcesPending,
