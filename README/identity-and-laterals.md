@@ -113,12 +113,111 @@ the example. Application composition installs its completed configuration into
 the stable `Framework.Model` root; reading that root alone neither builds a
 configuration nor creates components.
 
-`OnePageMappableImpl` also exposes the virtual `OnIdentityInitializing` and
-`OnIdentityInitialized` lifecycle. A specialization can set
-`InitializingIdentityEventArgs.OPID` before calling the base initializing
-method. These callbacks run during construction; handlers attached after
-construction do not observe that first initialization. The object-initializer
-example avoids requiring a specialization merely to supply an identity.
+## Keep identity reads observational
+
+This section describes the current staged
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageMappableImpl.cs)
+and [InitializingIdentityEventArgs](../IVSoftware.OnePage.Portable.Prisma/Events/InitializingIdentityEventArgs.cs).
+It records the source contract for the almost-literal OPHW migration; the older
+examples and discovery descriptions elsewhere in this guide are not verification
+of that staged implementation.
+
+`OnePageId` must remain a pure read of `_onePageId`:
+
+```csharp
+get => _onePageId;
+```
+
+Reading identity must not allocate a replacement identity, bind an attribute,
+choose a type, construct a counterpart, or raise a notification. The constructor,
+resolver, model inspection, and diagnostic code can all read identity before
+initialization is complete. If a getter silently initializes or promotes it,
+those reads become hidden mutation points, and their order can change the
+construction cascade. A field read makes observation safe without making it a
+second initialization mechanism.
+
+This distinction has direct OPHW history. Commit
+[6d75c14, "inprog Initializing/Initialized events"](https://github.com/IVSoftware/IVSoftware.OnePage.Portable/commit/6d75c144982d4f1c949b5ef6cad0e87c87f25021)
+removed the deck manager's `OnePageId` override that assigned its declared ID
+inside the getter. It moved that assignment into an overridable
+`OnIdentityInitializing` phase and made the base property nonvirtual. The event
+arguments were initially ordinary `EventArgs`; the current typed arguments let
+an override supply an identity explicitly. Preserve that separation when
+porting or specializing the class.
+
+### Construction order and the explicit identity phase
+
+The current source performs these steps on its normal construction paths:
+
+1. Field initialization supplies the automatic identity and provisional `XOP`.
+2. The parameterless constructor performs type resolution and, when selected,
+   constructs and attaches the platform counterpart. The overload accepting a
+   platform counterpart attaches that supplied object directly.
+3. The constructor calls the virtual `OnIdentityInitializing` with the current
+   `OnePageId` in `InitializingIdentityEventArgs.OnePageId`.
+4. The base initializing method assigns `OnePageId = e.OnePageId`, then raises
+   the public `IdentityInitializing` event.
+5. The constructor calls the virtual `OnIdentityInitialized`. Its base method
+   calls `XOP.SetBoundOPID(OnePageId)` through the existing OPID rules, then raises
+   `IdentityInitialized`.
+
+Thus a counterpart can be constructed before the explicit identity phase. These
+virtual calls also occur before the derived constructor body. Neither the
+getter nor the lifecycle names promise that every collaborator is ready, that
+the whole cascade is atomic, or that access from multiple threads is
+synchronized. They identify deliberate points in the existing sequential
+construction flow.
+
+A derived implementation can choose the argument before calling the base
+initializing method:
+
+```csharp
+protected override void OnIdentityInitializing(InitializingIdentityEventArgs e)
+{
+    e.OnePageId = ExampleViews.Details;
+    base.OnIdentityInitializing(e);
+}
+```
+
+It can also call the base first and then assign `OnePageId` explicitly, as the
+OPHW deck manager does. That ordering is observably different: the public
+`IdentityInitializing` event has already run when the later setter runs.
+Assignments remain subject to the existing setter and OPID rules in either
+case.
+
+The setter owns the side effects: an allowed change stores the new enum, invokes
+`SetBoundOPID`, and raises property notification. Reaffirming the stored value
+is benign. The getter owns none of that work. Existing bound-identity and alias
+rules still apply; this invariant does not impose a new universal equality
+between the field and every previously bound or merged `XOP` identity.
+
+The public initializing event currently observes the argument **after** the
+base method applies it. Editing only `e.OnePageId` in an event handler does not
+cause the base method to apply that edit again. A handler can make an explicit
+allowed property assignment, but the argument is not a deferred commit token.
+Subscriptions attached after construction do not receive a replay of either
+initial identity event.
+
+### Observations for future verification
+
+These are verification targets derived from the source contract, not checks
+executed for this documentation change:
+
+- Repeated identity reads, with no intervening assignment, return the stored
+  enum without XML changes, property notifications, lifecycle events, another
+  automatic ID allocation, or counterpart construction.
+- Both constructor paths reach the two identity phases in the documented order;
+  an attached counterpart is already available to the initializing override.
+  A normal portable-only construction still reaches both phases.
+- A fresh component whose override chooses a declared argument before the base
+  call exposes that choice to `IdentityInitializing` and receives its initial
+  bound OPID through the existing binding rules.
+- A post-base assignment has its distinct notification order. Changing only the
+  public event argument is not reapplied, and a late subscription receives no
+  initialization replay.
+- Identity assignment still follows the existing benign-reentry, immutability,
+  and alias behavior. A read-only observation must not be what triggers any of
+  those decisions.
 
 ## Portable and platform counterparts
 

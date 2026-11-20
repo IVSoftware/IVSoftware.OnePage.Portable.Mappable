@@ -15,10 +15,30 @@ using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
+    /// <summary>
+    /// Coordinates OnePage identity and bindings through explicit construction and admission steps.
+    /// </summary>
+    /// <remarks>
+    /// Reading OnePageId must remain a field read. An earlier Hello World specialization
+    /// assigned identity from its getter, allowing an incidental read during construction
+    /// to bind an OPID and raise notifications. The initializing hook gives derived classes
+    /// an explicit place for those decisions and their observable side effects instead.
+    ///
+    /// Both constructors establish the optional platform context, call the virtual
+    /// OnIdentityInitializing hook, and then call OnIdentityInitialized. These calls
+    /// occur inside this base constructor, before the derived constructor body runs.
+    /// Derived overrides control this phase; they cannot assume later constructor work
+    /// has already completed. Binding and notifications can occur during the phase.
+    ///
+    /// Identity initialization and canonical XOP admission are separate steps. A component
+    /// starts with a provisional node and an auto ID; later admission can transfer its
+    /// live bindings to an existing canonical node under the existing merge rules.
+    /// See README/identity-and-laterals.md for the construction-order contract and history.
+    /// </remarks>
     public class OnePageMappableImpl : IOnePagePortableContext
     {
         /// <summary>
-        /// ALL CTors result in XOP == PXOP == Default
+        /// Discovers an optional platform peer, then runs the overridable identity phases.
         /// </summary>
         /// <remarks>
         /// - OPQ eliminates the XOP race conditions by NOT ALLOWING xop args in CTors.
@@ -50,6 +70,13 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             OnIdentityInitialized(EventArgs.Empty);
         }
 
+        /// <summary>
+        /// Associates the supplied platform peer before running the overridable identity phases.
+        /// </summary>
+        /// <remarks>
+        /// This construction direction skips platform discovery and does not construct
+        /// another platform peer. The identity hooks still run inside this constructor.
+        /// </remarks>
         public OnePageMappableImpl(IOnePagePlatformContext opui)
         {
             PlatformContext = opui;
@@ -58,9 +85,21 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         }
 
         /// <summary>
-        /// This provides an opportunity to preload OPID
-        /// and custom manage the provisioning of XBAs.
+        /// Lets a derived class preload its OPID and arrange bound collaborators at an explicit phase.
         /// </summary>
+        /// <remarks>
+        /// Set e.OnePageId before calling base to supply the identity consumed by this
+        /// implementation. This base step assigns the component property, which can
+        /// bind the OPID and notify, and then raises IdentityInitializing.
+        ///
+        /// A derived override can also deliberately assign OnePageId after base returns,
+        /// as the legacy ContentDeckManager does. Its choice then occurs after the base
+        /// event but before the constructor advances to OnIdentityInitialized.
+        ///
+        /// Changes to e.OnePageId after this base assignment are not automatically
+        /// consumed again. Keep initialization out of the OnePageId getter; do not make
+        /// a property read responsible for entering this phase or provisioning an XBA.
+        /// </remarks>
         protected virtual void OnIdentityInitializing(InitializingIdentityEventArgs e)
         {
             // {631198BA-B4B9-41CD-B7FC-76939ECF5CD9}
@@ -69,18 +108,55 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         }
 
         /// <summary>
-        /// This provides an opportunity to preload OPID
-        /// and custom manage the provisioning of XBAs.
+        /// Ensures the chosen OPID is bound under the existing identity rules before notifying completion.
         /// </summary>
+        /// <remarks>
+        /// This is called after the initializing override returns. It is not the first
+        /// possible binding: both PlatformContext and the OnePageId setter can bind earlier.
+        /// Completion describes this base identity step, not derived-constructor completion,
+        /// full platform readiness, or admission into the canonical model.
+        /// </remarks>
         protected virtual void OnIdentityInitialized(EventArgs e)
         {
             XOP.SetBoundOPID(OnePageId);
             IdentityInitialized?.Invoke(this, EventArgs.Empty);
         }
+
+        /// <summary>
+        /// Reports the base initializing step after it has applied the supplied identity proposal.
+        /// </summary>
+        /// <remarks>
+        /// Raised during construction. Ordinary subscriptions made after construction
+        /// cannot observe that first raise. Editing the event argument alone does not
+        /// change the identity already applied by this base step.
+        /// </remarks>
         public event EventHandler<InitializingIdentityEventArgs>? IdentityInitializing;
+
+        /// <summary>
+        /// Reports completion of the base identity-binding step during construction.
+        /// </summary>
+        /// <remarks>
+        /// The derived constructor body has not run yet. This notification does not
+        /// establish full object readiness or completion of canonical model admission.
+        /// </remarks>
         public event EventHandler? IdentityInitialized;
+
+        /// <summary>
+        /// Reads the stored OPID without side effects; writes perform the explicit identity transition.
+        /// </summary>
+        /// <remarks>
+        /// Getter invariant: no auto-ID allocation, discovery, XML binding, registration,
+        /// or notification. Constructor callbacks and property observers can read identity
+        /// while construction is in progress; that observation must not initialize anything.
+        ///
+        /// Reaffirming the current value is benign. While the stored ID is auto, the setter
+        /// can replace it, apply the existing bound-OPID rules, and raise PropertyChanged.
+        /// A different value after a declared ID has been selected is a policy violation.
+        /// Keep these mutations in the setter and initialization hooks, never the getter.
+        /// </remarks>
         public Enum OnePageId
         {
+            // A read is observation only. Do not restore lazy identity initialization here.
             get => _onePageId;
             set
             {
@@ -114,6 +190,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 }
             }
         }
+        // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = OnePageMappableId.Create.Auto();
 
 
