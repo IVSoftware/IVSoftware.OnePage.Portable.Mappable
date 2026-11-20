@@ -1,0 +1,30 @@
+MSTest v4.0.2 (UTC 11/11/2025) [win-x64 - .NET 10.0.13]
+failed EachAutoIdentityMustReachPreviewWithItsOwnRequestedOpid (46ms)
+  Assert.AreEqual failed. Expected:<268435714>. Actual:<268435713>. 'expected' expression: 'secondId', 'actual' expression: 'second.OnePageId'. A shared type proposal must not replace the second request's OnePage identity with the first request's identity.
+    at Microsoft.VisualStudio.TestTools.UnitTesting.Assert.ThrowAssertAreEqualFailed(Object expected, Object actual, String userMessage) in /_/src/TestFramework/TestFramework/Assertions/Assert.AreEqual.cs:665
+    at Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual[T](T expected, T actual, IEqualityComparer`1 comparer, String message, String expectedExpression, String actualExpression) in /_/src/TestFramework/TestFramework/Assertions/Assert.AreEqual.cs:492
+    at Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual[T](T expected, T actual, String message, String expectedExpression, String actualExpression) in /_/src/TestFramework/TestFramework/Assertions/Assert.AreEqual.cs:405
+    at IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests.EachAutoIdentityMustReachPreviewWithItsOwnRequestedOpid() in D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\Nemesis_ResolverLifecycleTests.cs:122
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+failed GenericSelfRaiseMustReachStaticPreviewBeforeGeneralBroadcast (1ms)
+  Assert.AreEqual failed. Expected string length 17 but was 9. 'expected' expression: 'expected', 'actual' expression: 'actual'. The public self-raising generic wrapper should expose the same application arbitration point.
+  Expected: "preview␊broadcast"
+  But was:  "broadcast"
+  -----------^
+    at Microsoft.VisualStudio.TestTools.UnitTesting.Assert.ThrowAssertAreEqualFailed(Object expected, Object actual, String userMessage) in /_/src/TestFramework/TestFramework/Assertions/Assert.AreEqual.cs:665
+    at Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual[T](T expected, T actual, IEqualityComparer`1 comparer, String message, String expectedExpression, String actualExpression) in /_/src/TestFramework/TestFramework/Assertions/Assert.AreEqual.cs:492
+    at Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual[T](T expected, T actual, String message, String expectedExpression, String actualExpression) in /_/src/TestFramework/TestFramework/Assertions/Assert.AreEqual.cs:405
+    at IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_ResolverLifecycleTests.GenericSelfRaiseMustReachStaticPreviewBeforeGeneralBroadcast() in D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\Nemesis_ResolverLifecycleTests.cs:148
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  In process file artifacts produced:
+    - D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\verification\resolver-results\resolver.trx
+
+Test run summary: Failed! - D:\Codex\IVSoftware\Quatch\IVSoftware.OnePage.Portable.Prisma\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.dll (net10.0|x64)
+  total: 14
+  failed: 2
+  succeeded: 12
+  skipped: 0
+  duration: 1s 060ms

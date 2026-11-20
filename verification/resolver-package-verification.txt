@@ -1,0 +1,1192 @@
+X.509 certificate chain validation will use the default trust store selected by .NET for code signing.
+X.509 certificate chain validation will use the default trust store selected by .NET for timestamping.
+
+Verifying Microsoft.TestPlatform.ObjectModel.18.0.1
+Content hash: qT/mwMcLF9BieRkzOBPL2qCopl8hQu6A1P7JWAoj/FMu5i9vds/7cjbJ/LLtaiwWevWLAeD5v5wjQJ/l6jvhWQ==
+C:\Users\tgreg\.nuget\packages\microsoft.testplatform.objectmodel\18.0.1\microsoft.testplatform.objectmodel.18.0.1.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/7/2025 7:22:19 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, vstest
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 2:50:43 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.TestPlatform.ObjectModel.18.0.1'.
+
+Verifying Newtonsoft.Json.13.0.3
+Content hash: HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ==
+C:\Users\tgreg\.nuget\packages\newtonsoft.json\13.0.3\newtonsoft.json.13.0.3.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Json.NET (.NET Foundation), O=Json.NET (.NET Foundation), L=Redmond, S=Washington, C=US, SERIALNUMBER=603 389 068, OID.1.3.6.1.4.1.311.60.2.1.2=Washington, OID.1.3.6.1.4.1.311.60.2.1.3=US, OID.2.5.4.15=Private Organization
+  SHA1 hash: 667E87438D93824A8042D1E7C934BDD7F519C44E
+  SHA256 hash: D60F9A9BD35829CCF4684D4B1E0B62EB3D982FCD55159F337348BB18EA25B8A7
+  Issued by: CN=.NET Foundation Projects Code Signing CA2, O=.NET Foundation, C=US
+  Valid from: 8/12/2021 6:00:00 PM to 10/29/2024 5:59:59 PM
+Timestamp: 3/8/2023 12:09:56 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2022 - 2, O=DigiCert, C=US
+  SHA1 hash: F387224D8633829235A994BCBD8F96E9FE1C7C73
+  SHA256 hash: C7F4E1BE32288920ABE2263ABE1AC4FC4FE6781C2D64D04C807557A023B5B6FA
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/20/2022 6:00:00 PM to 11/21/2033 4:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: dotnetfoundation, jamesnk, newtonsoft
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: 68FC37CCC293766A607DBC26A26DF371B0249328
+  SHA256 hash: 5A2901D6ADA3D18260B9C6DFE2133C95D74B9EEF6AE0E5DC334C8454D1477DF4
+  Issued by: CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US
+  Valid from: 2/15/2021 5:00:00 PM to 5/15/2024 5:59:59 PM
+Timestamp: 3/8/2023 12:43:22 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2022 - 2, O=DigiCert, C=US
+  SHA1 hash: F387224D8633829235A994BCBD8F96E9FE1C7C73
+  SHA256 hash: C7F4E1BE32288920ABE2263ABE1AC4FC4FE6781C2D64D04C807557A023B5B6FA
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/20/2022 6:00:00 PM to 11/21/2033 4:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Newtonsoft.Json.13.0.3'.
+
+Verifying IVSoftware.Portable.WatchdogTimer.2.0.0-rc
+Content hash: mWWjq4CtUvk7EYCAxSN8iGtOWYpZMMXHG66ssRSpZ8s1XbPJFcJ5j7QkWExmN/nhyzl/PLzi8la27WqmHxqq8A==
+C:\Users\tgreg\.nuget\packages\ivsoftware.portable.watchdogtimer\2.0.0-rc\ivsoftware.portable.watchdogtimer.2.0.0-rc.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: IVSoftware
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 3/15/2026 5:55:40 AM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'IVSoftware.Portable.WatchdogTimer.2.0.0-rc'.
+
+Verifying IVSoftware.Portable.Common.1.1.2
+Content hash: 4gbN8KlcOjNIjI9COR+CGDzGoRpsVwFqrlj6D2RNYbPnlri3JwbOy2OzvgCAvB/JrcFClxBPa2kvMEYElTXJ5g==
+C:\Users\tgreg\.nuget\packages\ivsoftware.portable.common\1.1.2\ivsoftware.portable.common.1.1.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: IVSoftware
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/18/2026 6:58:48 AM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: 51D9ABDA034973D84F4266ACA48248E6B369C439
+  SHA256 hash: 2DA09DA7F4131F9FE72DB6C5E6E9C9656755AF043F1EA742CC0D2120E141EBFC
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 8/4/2026 6:00:00 PM to 11/4/2037 4:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'IVSoftware.Portable.Common.1.1.2'.
+
+Verifying IVSoftware.Portable.Xml.Linq.XBoundObject.2.1.1-beta
+Content hash: A2iRs3SaFCKlRDFaGyGp7+xz83Wwd+S/V5Xxo4mRF7Nqd+QI4cNA7WvyOSJAhmrx2N5f7fgbdrJMILneguOaaA==
+C:\Users\tgreg\.nuget\packages\ivsoftware.portable.xml.linq.xboundobject\2.1.1-beta\ivsoftware.portable.xml.linq.xboundobject.2.1.1-beta.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: IVSoftware
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 10/23/2026 4:41:57 PM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: 51D9ABDA034973D84F4266ACA48248E6B369C439
+  SHA256 hash: 2DA09DA7F4131F9FE72DB6C5E6E9C9656755AF043F1EA742CC0D2120E141EBFC
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 8/4/2026 6:00:00 PM to 11/4/2037 4:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'IVSoftware.Portable.Xml.Linq.XBoundObject.2.1.1-beta'.
+
+Verifying Microsoft.CodeCoverage.18.0.1
+Content hash: O+utSr97NAJowIQT/OVp3Lh9QgW/wALVTP4RG1m2AfFP4IyJmJz0ZBmFJUsRQiAPgq6IRC0t8AAzsiPIsaUDEA==
+C:\Users\tgreg\.nuget\packages\microsoft.codecoverage\18.0.1\microsoft.codecoverage.18.0.1.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/7/2025 7:20:04 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework, vstest
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 2:48:52 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.CodeCoverage.18.0.1'.
+
+Verifying IVSoftware.Portable.Disposable.2.0.0
+Content hash: 2QKPaEwZggsFVV9/1O2lxda7ngRiurhy+Lgr6E13OqG64fifnOnI/PACq7MFKaLo9lCb4xvScHxvCYOWyVPOPw==
+C:\Users\tgreg\.nuget\packages\ivsoftware.portable.disposable\2.0.0\ivsoftware.portable.disposable.2.0.0.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: IVSoftware
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/16/2025 12:32:08 PM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'IVSoftware.Portable.Disposable.2.0.0'.
+
+Verifying Microsoft.ApplicationInsights.2.23.0
+Content hash: nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw==
+C:\Users\tgreg\.nuget\packages\microsoft.applicationinsights\2.23.0\microsoft.applicationinsights.2.23.0.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 2/18/2025 4:39:51 PM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2024, O=DigiCert, C=US
+  SHA1 hash: DBD385EE62DBD23E7BE4F67148508724D5865B45
+  SHA256 hash: 76769FA8F2632F1F430B3A2330AED65675FED773DB05D665B9059398438F9ADB
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/25/2024 6:00:00 PM to 11/25/2035 4:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: AppInsightsSdk, Microsoft
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 2/19/2025 3:31:48 PM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2024, O=DigiCert, C=US
+  SHA1 hash: DBD385EE62DBD23E7BE4F67148508724D5865B45
+  SHA256 hash: 76769FA8F2632F1F430B3A2330AED65675FED773DB05D665B9059398438F9ADB
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/25/2024 6:00:00 PM to 11/25/2035 4:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.ApplicationInsights.2.23.0'.
+
+Verifying Microsoft.Extensions.DependencyModel.6.0.2
+Content hash: HS5YsudCGSVoCVdsYJ5FAO9vx0z04qSAXgVzpDJSQ1/w/X9q8hrQVGU2p+Yfui+2KcXLL+Zjc0SX3yJWtBmYiw==
+C:\Users\tgreg\.nuget\packages\microsoft.extensions.dependencymodel\6.0.2\microsoft.extensions.dependencymodel.6.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 10/25/2024 9:29:01 PM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2024, O=DigiCert, C=US
+  SHA1 hash: DBD385EE62DBD23E7BE4F67148508724D5865B45
+  SHA256 hash: 76769FA8F2632F1F430B3A2330AED65675FED773DB05D665B9059398438F9ADB
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/25/2024 6:00:00 PM to 11/25/2035 4:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: aspnet, dotnetframework, Microsoft
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/12/2024 11:12:22 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2024, O=DigiCert, C=US
+  SHA1 hash: DBD385EE62DBD23E7BE4F67148508724D5865B45
+  SHA256 hash: 76769FA8F2632F1F430B3A2330AED65675FED773DB05D665B9059398438F9ADB
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/25/2024 6:00:00 PM to 11/25/2035 4:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Extensions.DependencyModel.6.0.2'.
+
+Verifying Microsoft.DiaSymReader.2.0.0
+Content hash: QcZrCETsBJqy/vQpFtJc+jSXQ0K5sucQ6NUFbTNVHD4vfZZOwjZ/3sBzczkC4DityhD3AVO/+K/+9ioLs1AgRA==
+C:\Users\tgreg\.nuget\packages\microsoft.diasymreader\2.0.0\microsoft.diasymreader.2.0.0.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: A6E18D21B507879FC7F9C392A5CE355936E3AD2C
+  SHA256 hash: AA12DA22A49BCE7D5C1AE64CC1F3D892F150DA76140F210ABD2CBFFCA2C18A27
+  Issued by: CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US
+  Valid from: 9/29/2020 6:00:00 PM to 10/5/2023 6:00:00 AM
+Timestamp: 4/28/2023 1:33:12 PM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2022 - 2, O=DigiCert, C=US
+  SHA1 hash: F387224D8633829235A994BCBD8F96E9FE1C7C73
+  SHA256 hash: C7F4E1BE32288920ABE2263ABE1AC4FC4FE6781C2D64D04C807557A023B5B6FA
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/20/2022 6:00:00 PM to 11/21/2033 4:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, RoslynTeam
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: 68FC37CCC293766A607DBC26A26DF371B0249328
+  SHA256 hash: 5A2901D6ADA3D18260B9C6DFE2133C95D74B9EEF6AE0E5DC334C8454D1477DF4
+  Issued by: CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US
+  Valid from: 2/15/2021 5:00:00 PM to 5/15/2024 5:59:59 PM
+Timestamp: 4/28/2023 3:22:49 PM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert Timestamp 2022 - 2, O=DigiCert, C=US
+  SHA1 hash: F387224D8633829235A994BCBD8F96E9FE1C7C73
+  SHA256 hash: C7F4E1BE32288920ABE2263ABE1AC4FC4FE6781C2D64D04C807557A023B5B6FA
+  Issued by: CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA, O="DigiCert, Inc.", C=US
+  Valid from: 9/20/2022 6:00:00 PM to 11/21/2033 4:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.DiaSymReader.2.0.0'.
+
+Verifying Microsoft.Testing.Extensions.TrxReport.2.0.2
+Content hash: 6Tz2wZTNH/3hiskarOM5X9JaHV0QpIdIvEiLv6BJeJvtPS6AY+S47rg4K+czGSjQTkIgu5kT9SgZOwbfdhDD9Q==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.extensions.trxreport\2.0.2\microsoft.testing.extensions.trxreport.2.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:07 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:50:31 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Extensions.TrxReport.2.0.2'.
+
+Verifying Microsoft.Testing.Platform.2.0.2
+Content hash: 43NCOTEENtdc9fmlzX9KHQR14AZEYek5r4jOJlWPhTyV1+aYAQYl4x773nYXU5TKxV6+rMuniJ7wcj9C9qrP1A==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.platform\2.0.2\microsoft.testing.platform.2.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:25 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:50:29 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Platform.2.0.2'.
+
+Verifying Microsoft.Testing.Extensions.TrxReport.Abstractions.2.0.2
+Content hash: MrHYdPZ1CiyYp5bfjzNSghfVwl/I9osMazcZMAbwZY0BhR32i70YLf4zSXECvU2qt2PvDdrjYpGRgBscFbjDpw==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.extensions.trxreport.abstractions\2.0.2\microsoft.testing.extensions.trxreport.abstractions.2.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:04 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:50:12 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Extensions.TrxReport.Abstractions.2.0.2'.
+
+Verifying Microsoft.Testing.Extensions.VSTestBridge.2.0.2
+Content hash: 6WSUZyv71NmF1bhFWpNht2bskVWL/5Lcu9qxDUnnboYRiujh9w4swn/cPSbVCSGXwyMq9uKRlI9zZ+ReBO8e+Q==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.extensions.vstestbridge\2.0.2\microsoft.testing.extensions.vstestbridge.2.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:04 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:51:16 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Extensions.VSTestBridge.2.0.2'.
+
+Verifying Microsoft.TestPlatform.AdapterUtilities.18.0.1
+Content hash: gXIugDKnACB8p93+9dFnMdE7vvs0ZrjjDltdGC4VylbKK7gPegWYASGjryVkIDvFr56Ulx4UDIKsB71qYHJBWg==
+C:\Users\tgreg\.nuget\packages\microsoft.testplatform.adapterutilities\18.0.1\microsoft.testplatform.adapterutilities.18.0.1.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/7/2025 7:21:14 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, vstest
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 2:50:58 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.TestPlatform.AdapterUtilities.18.0.1'.
+
+Verifying Microsoft.Testing.Extensions.CodeCoverage.18.1.0
+Content hash: FJUCocHSPSjbeoGE/OojOhVUXwDng3VdNlwqzif9hMS2eFcG0f8RdjLM537aBsjP7zLHvGnWXbnUnc61v/EFCA==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.extensions.codecoverage\18.1.0\microsoft.testing.extensions.codecoverage.18.1.0.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 10/3/2025 9:07:43 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 10/7/2025 12:08:30 PM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Extensions.CodeCoverage.18.1.0'.
+
+Verifying Microsoft.Testing.Platform.MSBuild.2.0.2
+Content hash: 2zKkQKaUoaKgb/3AekboWOdLMh4upCo1nLWQnjGzp8r9YjiNOZRrzTsJQ3A4U03AcbH0evlIvFDKYSUqmTVuug==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.platform.msbuild\2.0.2\microsoft.testing.platform.msbuild.2.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:07 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:51:24 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Platform.MSBuild.2.0.2'.
+
+Verifying Microsoft.NETCore.Platforms.1.1.0
+Content hash: kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A==
+C:\Users\tgreg\.nuget\packages\microsoft.netcore.platforms\1.1.0\microsoft.netcore.platforms.1.1.0.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: dotnetframework, Microsoft
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: 8FB6D7FCF7AD49EB774446EFE778B33365BB7BFB
+  SHA256 hash: 0E5F38F57DC1BCC806D8494F4F90FBCEDD988B46760709CBEEC6F4219AA6157D
+  Issued by: CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US
+  Valid from: 4/9/2018 6:00:00 PM to 4/14/2021 6:00:00 AM
+Timestamp: 12/17/2018 5:10:38 PM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=Symantec SHA256 TimeStamping Signer - G3, OU=Symantec Trust Network, O=Symantec Corporation, C=US
+  SHA1 hash: A9A4121063D71D48E8529A4681DE803E3E7954B0
+  SHA256 hash: C474CE76007D02394E0DA5E4DE7C14C680F9E282013CFEF653EF5DB71FDF61F8
+  Issued by: CN=Symantec SHA256 TimeStamping CA, OU=Symantec Trust Network, O=Symantec Corporation, C=US
+  Valid from: 12/22/2017 5:00:00 PM to 3/22/2029 5:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.NETCore.Platforms.1.1.0'.
+
+Verifying Microsoft.Testing.Extensions.Telemetry.2.0.2
+Content hash: H580BvHyuADoWzlH9zRk5fqVyGucm6mhph+k40CQc9O4ie+Buxa4Pk9Q92BEClqIICqi25J7fuMII9qFYYgKtw==
+C:\Users\tgreg\.nuget\packages\microsoft.testing.extensions.telemetry\2.0.2\microsoft.testing.extensions.telemetry.2.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:13 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:51:36 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.Testing.Extensions.Telemetry.2.0.2'.
+
+Verifying IVSoftware.Portable.Threading.2.0.0
+Content hash: r5fJvydXe05GrCWaShpsHcUDAGfCA8MKanNWEEea+4Mwln3EotycmKegRI9vAGDa8aAg2MLtxwPkP0pRRiTD2Q==
+C:\Users\tgreg\.nuget\packages\ivsoftware.portable.threading\2.0.0\ivsoftware.portable.threading.2.0.0.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: IVSoftware
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 5/28/2026 1:34:09 PM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'IVSoftware.Portable.Threading.2.0.0'.
+
+Verifying MSTest.TestAdapter.4.0.2
+Content hash: AHyUqtL2GUB5Of0LRvYtz1DvNHIP7KBItI1uX4Cfvgv3Vbdc1ZaCGCN2Zac/bz0S8pQpmnf7xn5K4zrL25NERg==
+C:\Users\tgreg\.nuget\packages\mstest.testadapter\4.0.2\mstest.testadapter.4.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:14:54 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:50:24 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'MSTest.TestAdapter.4.0.2'.
+
+Verifying Microsoft.TestPlatform.TestHost.18.0.1
+Content hash: uDJKAEjFTaa2wHdWlfo6ektyoh+WD4/Eesrwb4FpBFKsLGehhACVnwwTI4qD3FrIlIEPlxdXg3SyrYRIcO+RRQ==
+C:\Users\tgreg\.nuget\packages\microsoft.testplatform.testhost\18.0.1\microsoft.testplatform.testhost.18.0.1.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/7/2025 7:21:48 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, vstest
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 2:51:34 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.TestPlatform.TestHost.18.0.1'.
+
+Verifying NETStandard.Library.2.0.3
+Content hash: st47PosZSHrjECdjeIzZQbzivYBJFv6P2nv4cj2ypdI204DO+vZ7l5raGMiX4eXMJ53RfOIg+/s4DHVZ54Nu2A==
+C:\Users\tgreg\.nuget\packages\netstandard.library\2.0.3\netstandard.library.2.0.3.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: dotnetframework, Microsoft
+Verifying the repository primary signature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: 8FB6D7FCF7AD49EB774446EFE778B33365BB7BFB
+  SHA256 hash: 0E5F38F57DC1BCC806D8494F4F90FBCEDD988B46760709CBEEC6F4219AA6157D
+  Issued by: CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US
+  Valid from: 4/9/2018 6:00:00 PM to 4/14/2021 6:00:00 AM
+Timestamp: 12/17/2018 4:17:04 PM
+Verifying repository primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=Symantec SHA256 TimeStamping Signer - G3, OU=Symantec Trust Network, O=Symantec Corporation, C=US
+  SHA1 hash: A9A4121063D71D48E8529A4681DE803E3E7954B0
+  SHA256 hash: C474CE76007D02394E0DA5E4DE7C14C680F9E282013CFEF653EF5DB71FDF61F8
+  Issued by: CN=Symantec SHA256 TimeStamping CA, OU=Symantec Trust Network, O=Symantec Corporation, C=US
+  Valid from: 12/22/2017 5:00:00 PM to 3/22/2029 5:59:59 PM
+
+Finished with 0 errors and 4 warnings.
+warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'NETStandard.Library.2.0.3'.
+
+Verifying MSTest.4.0.2
+Content hash: 8kSG2Rad6oFJQvqlw8eubMNFCLsB7dNq/z5wHHWDhibz30ajGBS+td2IzCAfN/1zS+SFOOjO7Wda0VM+qUTeWA==
+C:\Users\tgreg\.nuget\packages\mstest\4.0.2\mstest.4.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:08:28 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:50:21 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'MSTest.4.0.2'.
+
+Verifying MSTest.TestFramework.4.0.2
+Content hash: ANLNvVh13tfi4ou0Xu0bZ5J83brlLufxMVVp1feUm99cWtfEn8i8PH4kskD0HSp1bFl8goZiHoCwd+fu/0L2hA==
+C:\Users\tgreg\.nuget\packages\mstest.testframework\4.0.2\mstest.testframework.4.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:15:25 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:50:31 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'MSTest.TestFramework.4.0.2'.
+
+Verifying Microsoft.NET.Test.Sdk.18.0.1
+Content hash: WNpu6vI2rA0pXY4r7NKxCN16XRWl5uHu6qjuyVLoDo6oYEggIQefrMjkRuibQHm/NslIUNCcKftvoWAN80MSAg==
+C:\Users\tgreg\.nuget\packages\microsoft.net.test.sdk\18.0.1\microsoft.net.test.sdk.18.0.1.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/7/2025 7:17:39 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, vstest
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 2:50:13 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'Microsoft.NET.Test.Sdk.18.0.1'.
+
+Verifying MSTest.Analyzers.4.0.2
+Content hash: 83PHm/97WR6XuciUicakLXSPDFubMsphUHxQHgkUfHcF8rOjpnlKSjRazhuvcGeqy2co8ZudUNbTM+u5e5Ujow==
+C:\Users\tgreg\.nuget\packages\mstest.analyzers\4.0.2\mstest.analyzers.4.0.2.nupkg
+Signature Hash Algorithm: SHA256
+
+Signature type: Author
+Verifying the author primary signature with certificate: 
+  Subject Name: CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+  SHA1 hash: F25C45D17C53D4E0D1DC9FB9DFD0731FCF904B77
+  SHA256 hash: 566A31882BE208BE4422F7CFD66ED09F5D4524A5994F50CCC8B05EC0528C1353
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 7/26/2023 6:00:00 PM to 10/17/2026 5:59:59 PM
+Timestamp: 11/11/2025 6:14:52 AM
+Verifying author primary signature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Signature type: Repository
+Service index: https://api.nuget.org/v3/index.json
+Owners: Microsoft, MSTestFramework
+Verifying the repository countersignature with certificate: 
+  Subject Name: CN=NuGet.org Repository by Microsoft, O=NuGet.org Repository by Microsoft, L=Redmond, S=Washington, C=US
+  SHA1 hash: C72FE7739A9EECB8EC1E4F596DB3BB74039B1DE2
+  SHA256 hash: 1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D
+  Issued by: CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 2/22/2024 5:00:00 PM to 5/18/2027 5:59:59 PM
+Timestamp: 11/11/2025 6:51:13 AM
+Verifying repository countersignature's timestamp with timestamping service certificate: 
+  Subject Name: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2025 1, O="DigiCert, Inc.", C=US
+  SHA1 hash: DD6230AC860A2D306BDA38B16879523007FB417E
+  SHA256 hash: 4AA03FA22CD75C84C55C938F828E676B9CAECAB33FE36D269AA334F146110A33
+  Issued by: CN=DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1, O="DigiCert, Inc.", C=US
+  Valid from: 6/3/2025 6:00:00 PM to 9/3/2036 5:59:59 PM
+
+Finished with 0 errors and 8 warnings.
+warn : NU3018: The author primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The author primary signature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The author primary signature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3018: The repository countersignature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3018: The repository countersignature found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.
+warn : NU3028: The repository countersignature's timestamp found a chain building issue: RevocationStatusUnknown: The revocation function was unable to check revocation for the certificate.
+
+Successfully verified package 'MSTest.Analyzers.4.0.2'.
