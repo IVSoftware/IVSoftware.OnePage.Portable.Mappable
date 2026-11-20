@@ -1,10 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Threading;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Common;
-using IVSoftware.OnePage.Portable.Enums;
-using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
@@ -16,109 +12,87 @@ namespace IVSoftware.OnePage.Portable;
 /// </summary>
 public static partial class Framework
 {
-    static Framework() => Model.Changed += OnModelChanged;
-
-    /// <summary>
-    /// Returns the same root before configuration, during presentation, and across sleep and resume.
-    /// </summary>
-    public static XElement Model { get; } = new XElement("model");
-
-    /// <summary>
-    /// Installs the graph built by XBoundObject while retaining the published root and actual bound nodes.
-    /// </summary>
-    public static void CopyModel(XElement configuration)
+    public static XElement Model
     {
-        lock (_configurationGate)
+        get
         {
-            if (ReferenceEquals(configuration, Model))
+            if (_model is null)
             {
-                // The canonical root is already the configured destination.
+                _model = new XElement("model");
+                _model.Changed += OnXObjectChanged;
             }
-            else if (!_configured && configuration is not null
-                && configuration.To<Type>() is { IsEnum: true } && configuration.Has<DualKeyLookup>()
-                && configuration.Attributes().All(attribute => Model.Attribute(attribute.Name) is null))
-            {
-                foreach (var attribute in configuration.Attributes().ToArray())
-                {
-                    attribute.Remove();
-                    Model.Add(attribute);
-                }
-                foreach (var node in configuration.Nodes().ToArray())
-                {
-                    node.Remove();
-                    Model.Add(node);
-                }
-                _configured = true;
-            }
-            else
-            {
-                typeof(Framework).ThrowPolicyException(OnePagePolicy.ConfigurationMustBeCompleteAndUnique);
-            }
+            return _model;
         }
     }
-    private static readonly object _configurationGate = new object();
-    private static bool _configured;
+    static XElement? _model = null;
 
-    public static T RaiseEvent<T>(T e, string? eventName = null) where T : EventArgs => RaiseEvent(nameof(Framework), e, eventName);
 
-    public static T RaiseEvent<T>(object sender, T e, string? eventName = null) where T : EventArgs
+
+
+    #region G E N E S I S
+    /// <summary>
+    /// OnePage GENESIS Hooks triggered e.g. when portable implementations come
+    /// online in the XML framework model. Philosophically: The XObject.Changed signalling is the
+    /// deck's heartbeat; anything that is dynamically added, removed, or modified can be intercepted
+    /// in one of the two Changed methods. 
+    /// - One aspect is the automatic promotion to full UI visibility, typically informed by
+    ///   runtime types declared via attributes on OnePageId members.
+    /// - It can also be an ideal detection point for setting visual themes (which are non-declarative
+    ///   in nature) in response to components that are essentially sending push notifications.
+    /// </summary>
+    /// <remarks>
+    /// As a gentle reminder, Framework.Model is a static, standard issue XElement and
+    /// the Changed and Changing events are all part of the System.Xml.Linq namespace. In
+    /// other words, the handlers themselves are ordinary citizens where OnePage gains leverage.
+    /// </remarks>
+    private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
     {
-        if (e is ActivatePlatformTypeEventArgs activation) ActivatePlatformType?.Invoke(sender, activation);
-        if (e is PreviewTypeEventArgs preview) PreviewType?.Invoke(sender, preview);
-        if (e is PropertyChangedEventArgs propertyChanged) PropertyChanged?.Invoke(sender, propertyChanged);
-        FrameworkEventRaised?.Invoke(sender, e);
-        return e;
-    }
-
-    public static event EventHandler? FrameworkEventRaised;
-    public static event EventHandler<ActivatePlatformTypeEventArgs>? ActivatePlatformType;
-
-    /// <summary>
-    /// Lets the application refine or veto resolutions from every resolver instance before construction.
-    /// </summary>
-    public static event EventHandler<PreviewTypeEventArgs>? PreviewType;
-
-    /// <summary>
-    /// Notifies subscribers when a process-wide framework property changes.
-    /// </summary>
-    public static event PropertyChangedEventHandler? PropertyChanged;
-
-    /// <summary>
-    /// Allocates temporary enum values independently of any presentation owner.
-    /// </summary>
-    public static uint GetAutoIncrementUINT() => unchecked((uint)(Interlocked.Increment(ref _autoIncrementIdValue) - 1));
-    private static int _autoIncrementIdValue = 0x10000000;
-
-    public static OnePageAutoIncrementId GetAutoIncrementOPID() => (OnePageAutoIncrementId)GetAutoIncrementUINT();
-    public static XElement XOPInvalid() => new XElement("invalid", "OBJECT IS INITIALIZING");
-    public static XElement XOPAuto(Enum? stdName = null) => new XElement(stdName?.ToString() ?? "tbd").WithBoundOPID(GetAutoIncrementOPID());
-    public static XElement XOPAuto(Type type) => new XElement(type.ToLowerCaseNameFromUpperCaseCharacters()).WithBoundOPID(GetAutoIncrementOPID());
-
-    private static void OnModelChanged(object? sender, XObjectChangeEventArgs e)
-    {
-        if (e.ObjectChange == XObjectChange.Add)
+        switch (sender)
         {
-            IEnumerable<IOnePageMappable> participants = Array.Empty<IOnePageMappable>();
-            if (sender is XElement element)
-            {
-                participants = element.DescendantsAndSelf().SelectMany(node => node.Attributes().OfType<XBoundAttribute>())
-                    .Select(attribute => attribute.Tag).OfType<IOnePageMappable>().ToArray();
-            }
-            else if (sender is XBoundAttribute { Tag: IOnePageMappable boundParticipant })
-            {
-                participants = new[] { boundParticipant };
-            }
-            foreach (var participant in participants) participant.OnFrameworkAddedXOP(null);
+            case XElement xel:
+                OnXElementChanged(xel, e);
+                break;
+            case XBoundAttribute xba:
+                OnXBoundAttributeChanged(xba, e);
+                break;
+            case XAttribute xattr:
+                OnXAttributeChanged(xattr, e);
+                break;
         }
     }
 
-    /// <summary>
-    /// Publishes framework property changes through the existing static event dispatcher.
-    /// </summary>
-    private static void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-        RaiseEvent(typeof(Framework), new PropertyChangedEventArgs(propertyName));
+    private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
+    {
+        DualKeyLookup? dklScope = null;
+        switch (e.ObjectChange)
+        {
+            case XObjectChange.Add:
+                foreach (var desc in Model.Descendants())
+                {
+                    foreach (var xba in desc.Attributes().OfType<XBoundAttribute>())
+                    {
+                        if (xba.Tag is IOnePageMappable opm)
+                        {
+                            opm.OnFrameworkAddedXOP(dklScope: dklScope);
+                        }
+                    }
+                }
+                break;
+            case XObjectChange.Remove:
+                throw new NotImplementedException("ToDo");
+                break;
+        }
+    }
 
-    public static OnePageFrameworkState FrameworkState
+    private static void OnXBoundAttributeChanged(XBoundAttribute xba, XObjectChangeEventArgs e)
+    {
+    }
+
+    private static void OnXAttributeChanged(XAttribute xattr, XObjectChangeEventArgs e)
+    {
+    }
+    #endregion G E N E S I S
+    public static FrameworkState FrameworkState
     {
         get => _frameworkState;
         set
@@ -126,9 +100,9 @@ public static partial class Framework
             if (!Equals(_frameworkState, value))
             {
                 _frameworkState = value;
-                OnPropertyChanged();
+                // OnPropertyChanged();
             }
         }
     }
-    static OnePageFrameworkState _frameworkState = default;
+    static FrameworkState _frameworkState = default;
 }

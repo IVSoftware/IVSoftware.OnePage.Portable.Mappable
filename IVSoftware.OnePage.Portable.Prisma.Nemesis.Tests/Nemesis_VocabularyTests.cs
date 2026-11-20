@@ -1,5 +1,4 @@
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.Prisma.Nemesis.Fixtures;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;

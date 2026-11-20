@@ -1,81 +1,58 @@
+
+using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Enums;
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.Portable.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable;
-
-public enum MappableEventType { CreateComponent }
-
-/// <summary>
-/// Delivers awaitable input through the same identity on either clickable lateral.
-/// </summary>
-public interface IOnePageClickable : IOnePageMappable
+namespace IVSoftware.OnePage.Portable
 {
     /// <summary>
-    /// Preserves the source and native input while the portable owner settles delivery.
+    /// Declares a OnePage Framework object that participates in the global XElement model,
+    /// gaining direct access to hierarchical context, identity, visibility, and cross-object interaction.
+    /// Once within the framework root, all objects become mutually addressable.
     /// </summary>
-    Task PerformClickableEventAsync(object sender, EventArgs nativeEventArgs, OnePageClickableEventType eventType);
+    [OnePageDerivedType(false)]
+    public interface IOnePageMappable : INotifyPropertyChanged
+    {
+        /// <summary>
+        /// Identity of a mappable object — treated as immutable once validation conditions are met.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated IDs remain mutable until replaced.  
+        /// An ID is considered immutable when: XOP.Parent is not null && !OnePageId.IsAuto().
+        /// </remarks>
+        Enum OnePageId { get; set; }
+
+        /// <summary>
+        /// The XElement that contains OnePage identity information
+        /// and often features multiple XBoundAttributes that expose
+        /// related interfaces for the common OnePageID.
+        /// </summary>
+        XElement XOP { get; }
+
+        /// <summary>
+        /// - get: Returns XOP.Parent ?? XOP 
+        /// - set: Adds unique OnePageId to parent or merges with existing.
+        /// </summary>
+        XElement PXOP { get; set; }
+
+        /// <summary>
+        /// O(1) Navigation with cached access to the XBound opid attribute.
+        /// </summary>
+        DualKeyLookup? DKL { get; }
+        void OnFrameworkAddedXOP(DualKeyLookup? dklScope);
+        IOnePagePortableContext? PortableContext { get; }
+        IOnePagePlatformContext? PlatformContext { get; }
+    }
+
+    [OnePageDerivedType(false)]
+    public interface IOnePagePortableContext
+    {
+
+    }
+
+    [OnePageDerivedType(false)]
+    public interface IOnePagePlatformContext
+    {
+
+    }
 }
-
-/// <summary>
-/// Shares a component's enum identity, canonical node, and optional lateral contexts.
-/// </summary>
-[OnePageDerivedType(false)]
-public interface IOnePageMappable : INotifyPropertyChanged
-{
-    /// <summary>
-    /// Promotes a temporary identity once and preserves the declared identity thereafter.
-    /// </summary>
-    Enum OPID { get; set; }
-
-    /// <summary>
-    /// Exposes the component's current canonical model node.
-    /// </summary>
-    XElement XOP { get; }
-
-    /// <summary>
-    /// Admits or merges the component beneath its parent; an unattached component returns itself.
-    /// </summary>
-    XElement PXOP { get; set; }
-
-    /// <summary>
-    /// Shares the nearest containing lookup after admission.
-    /// </summary>
-    DualKeyLookup? DKL { get; }
-
-    /// <summary>
-    /// Completes low-level lookup registration when the component joins the model.
-    /// </summary>
-    void OnFrameworkAddedXOP(DualKeyLookup? dklScope);
-
-    IOnePagePortableContext? PortableContext { get; }
-    IOnePagePlatformContext? PlatformContext { get; }
-}
-
-/// <summary>
-/// Owns executable portable behavior independently of the optional platform peer.
-/// </summary>
-[OnePageDerivedType(false)]
-public interface IOnePagePortableContext : IOnePageMappable
-{
-    T RaiseEvent<T>(object? sender, T e, Enum? stdEventName) where T : EventArgs;
-    T RaiseEvent<T>(object? sender, T e) where T : EventArgs;
-    T RaiseEvent<T>(object? sender, T e, out bool handled) where T : EventArgs;
-    T RaiseEvent<T>(object? sender, T e, Enum? stdEventName, out bool handled) where T : EventArgs;
-
-    /// <summary>
-    /// Attaches a platform peer without consuming the application's binding context.
-    /// </summary>
-    new IOnePagePlatformContext? PlatformContext { get; set; }
-
-    event EventHandler<InitializingIdentityEventArgs>? IdentityInitializing;
-    event EventHandler? IdentityInitialized;
-}
-
-/// <summary>
-/// Exposes the platform half of a low-level lateral pair through portable contracts.
-/// </summary>
-[OnePageDerivedType(false)]
-public interface IOnePagePlatformContext : IOnePageMappable { }

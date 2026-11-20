@@ -37,7 +37,7 @@ public sealed class Nemesis_ClickableTests
         var source = new object();
         var nativePress = new EventArgs();
         var trace = new List<string>();
-        var delivered = new List<OnePageClickableEventArgs>();
+        var delivered = new List<ClickableEventArgs>();
         clickable.ClickableEventHandler = input =>
         {
             delivered.Add(input);
@@ -152,7 +152,7 @@ public sealed class Nemesis_ClickableTests
         var clickable = CreateClickable(dispatcher.Dispatch);
         var available = true;
         var releaseWork = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        OnePageClickableEventArgs? accepted = null;
+        ClickableEventArgs? accepted = null;
         Task? execution = null;
         var longPresses = 0;
         clickable.InputEligibility = () => available;
@@ -209,8 +209,8 @@ public sealed class Nemesis_ClickableTests
         var originalSource = new object();
         var forwardingSource = new object();
         var native = new EventArgs();
-        OnePageClickableEventArgs? outer = null;
-        OnePageClickableEventArgs? inner = null;
+        ClickableEventArgs? outer = null;
+        ClickableEventArgs? inner = null;
         Task? forwarding = null;
         lateral.ClickableEventHandler = input =>
         {
@@ -245,7 +245,7 @@ public sealed class Nemesis_ClickableTests
         Assert.AreEqual(OnePageClickableCompletion.Completed, outer.Outcome);
         Assert.AreEqual(OnePageClickableCompletion.Completed, inner.Outcome);
 
-        async Task ForwardAsync(OnePageClickableEventArgs input)
+        async Task ForwardAsync(ClickableEventArgs input)
         {
             await lateral.PerformClickableEventAsync(forwardingSource, input, OnePageClickableEventType.Clicked);
             input.Complete();
@@ -282,10 +282,10 @@ public sealed class Nemesis_ClickableTests
         LongPressedDelay = TimeSpan.FromMilliseconds(120),
     };
 
-    private static string Snapshot(OPClickableImpl clickable, OnePageClickableEventArgs input) =>
+    private static string Snapshot(OPClickableImpl clickable, ClickableEventArgs input) =>
         $"{input.EventType}: pressed={clickable.IsPressed}, recognized={clickable.IsLongPressDetected}, inputLong={input.IsLongPress}";
 
-    private static async Task CompleteWorkAsync(OnePageClickableEventArgs input, Task release)
+    private static async Task CompleteWorkAsync(ClickableEventArgs input, Task release)
     {
         await release;
         input.Complete();

@@ -1,5 +1,3 @@
-using IVSoftware.OnePage.Portable;
-using IVSoftware.OnePage.Portable.Enums;
 using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.MSTest
