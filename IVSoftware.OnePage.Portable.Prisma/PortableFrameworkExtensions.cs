@@ -1,5 +1,6 @@
 using System.Reflection;
 using IVSoftware.OnePage.Portable.Attributes;
+using System.Xml.Linq;
 using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
 using IOnePageUIOR = IVSoftware.OnePage.Portable.IOnePagePlatformContext;
 using IOnePageMappableOR = IVSoftware.OnePage.Portable.IOnePageMappable;
@@ -11,6 +12,19 @@ namespace IVSoftware.OnePage.Portable;
 /// </summary>
 public static class PortableFrameworkExtensions
 {
+        /// <summary>
+        /// Set OPID with nullable receiver and immutability 
+        /// checks but without fluent semantics.
+        /// </summary>
+        public static void SetBoundOPID(
+            this XElement? @this,
+            Enum opid,
+            bool includeText = false)
+        {
+            if (@this is null) throw new ArgumentException(nameof(@this));
+            @this.WithBoundOPID(opid, includeText);
+        }
+
         /// <summary>
         /// Returns the most-derived IOnePageMappable interface type for this instance.
         /// </summary>

@@ -1,4 +1,5 @@
-﻿using IVSoftware.OnePage.Portable.Common;
+﻿using StdOnePageXElementName = global::IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
+using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
