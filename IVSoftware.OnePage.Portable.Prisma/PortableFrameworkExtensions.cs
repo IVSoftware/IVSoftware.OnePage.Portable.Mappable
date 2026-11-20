@@ -1,15 +1,132 @@
 using System.Reflection;
-using System.Threading;
-using System.Xml.Linq;
-using IVSoftware.Portable.Common.Exceptions;
-using IVSoftware.Portable.Xml.Linq;
-using IVSoftware.Portable.Xml.Linq.XBoundObject;
+using IVSoftware.OnePage.Portable.Attributes;
+using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
+using IOnePageUIOR = IVSoftware.OnePage.Portable.IOnePagePlatformContext;
+using IOnePageMappableOR = IVSoftware.OnePage.Portable.IOnePageMappable;
 
 namespace IVSoftware.OnePage.Portable;
 
 /// <summary>
-/// Preserves the HW identity and canonical-node operations without presentation ownership.
+/// Preserves the OPHW resolver's attribute, identity and derived-interface helpers.
 /// </summary>
 public static class PortableFrameworkExtensions
 {
+        /// <summary>
+        /// Returns the most-derived IOnePageMappable interface type for this instance.
+        /// </summary>
+        /// <param name="throw">If true, throws when no valid interface is found.</param>
+        /// <returns>The derived interface type, or null.</returns>
+        public static Type? GetDerivedIMappable(
+            this IOnePageMappableOR @this,
+            params Type[] subclassOf)
+            => @this.GetDerivedIMappable(false, subclassOf);
+        public static Type? GetDerivedIMappable(
+            this IOnePageMappableOR @this,
+            bool @throw,
+            params Type[] subclassOf)
+            => @this.GetType().GetDerivedIMappable(@throw, subclassOf);
+        public static Type? GetDerivedIMappable(
+            this Type? @this,
+            params Type[] subclassOf)
+            => @this.GetDerivedIMappable(false, subclassOf);
+        public static Type? GetDerivedIMappable(
+            this Type? @this,
+            bool @throw,
+            params Type[] subclassOf)
+        {
+            if (@this is null)
+            {
+                return null;
+            }
+            else
+            {
+                // Cache all the derived-only IOnePageMappable interfaces in the domain
+                if (!_visited.Any())
+                {
+                    foreach (var dtype in global::IVSoftware.Portable.Common.Common.TypeCache.Values
+                        .Where(_ =>
+                            _.IsInterface &&
+                            _.IsAssignableTo(typeof(IOnePageMappableOR)) &&
+                            _.GetCustomAttribute<OnePageDerivedTypeAttribute>()?.Value != false &&
+                            !_.IsGenericType))
+                    {
+                        _visited.Add(dtype);
+                    }
+                }
+
+                List<Type> aspirants =
+                    _visited
+                    .Where(_ =>
+                        @this.IsInterface
+                        ? _.IsAssignableTo(@this)
+                        : _.IsAssignableFrom(@this))
+                    .ToList();
+
+                aspirants.Sort((a, b) =>
+                    (Equals(a, b))
+                    ? 0
+                    : a.IsAssignableFrom(b)
+                        ? 1 : -1);
+
+                var actual = string.Join(Environment.NewLine, aspirants.Select(_ => _.FullName));
+
+                if (subclassOf.Length == 0)
+                {
+                    subclassOf = [typeof(IOnePageImpl), typeof(IOnePageUIOR)];
+                }
+
+                aspirants = aspirants
+                .Where(sub =>
+                    !subclassOf.Any(super =>
+                        Equals(super, sub) || sub.IsAssignableFrom(super)))
+                .ToList();
+
+                var first = aspirants.FirstOrDefault();
+                return
+                    first is not null
+                    ? first
+                    : @throw
+                    ? throw new InvalidOperationException()
+                    : null;
+            }
+        }
+        private static HashSet<Type> _visited = new();
+
+        /// <summary>
+        /// - Retrieves a OnePage attribute applied to an Enum member, or null if not found.
+        /// - Throws if multiple attributes of type TAttr are applied to the same Enum member.
+        /// - To retrieve intentional multiple attributes, call GetOnePageAttributes() instead.
+        /// </summary>
+        public static TAttr? GetOnePageAttribute<TAttr>(this Enum opid)
+            where TAttr : OnePageAttribute
+            => opid
+                .GetType()
+                .GetField(opid.ToString())
+                ?.GetCustomAttributes<TAttr>()
+                .SingleOrDefault();
+
+        /// <summary>
+        /// Retrieves a OnePage attribute applied to a type, typically an Enum type used in OnePage configuration.
+        /// Returns null if the attribute is not found.
+        /// </summary>
+        public static TAttr? GetOnePageAttribute<TAttr>(this Type enumType)
+            where TAttr : OnePageAttribute
+            => enumType.GetCustomAttribute<TAttr>(inherit: false);
+
+        public static bool IsAuto(this object @this)
+        {
+            if (@this is Enum value)
+            {
+                // True if we CAN'T parse it.
+                return uint.TryParse(value.ToString(), out var _);
+            }
+            return false;
+        }
+
+
+    /// <summary>
+    /// Supplies the Type.IsAssignableTo operation for the .NET Standard 2.0 target.
+    /// </summary>
+    internal static bool IsAssignableTo(this Type type, Type? target)
+        => target?.IsAssignableFrom(type) ?? false;
 }
