@@ -2,6 +2,7 @@ using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Util;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
+using System.ComponentModel;
 using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable;
@@ -28,8 +29,14 @@ public static partial class Framework
 
 
     #region G E N E S I S
+    /// <summary>
+    /// Holds former parents by XML object until the change is handled or the watchdog expires.
+    /// </summary>
     static XObjectRemovedEventDictionary _dictRemovedEvents = new();
 
+    /// <summary>
+    /// Captures an XML object's parent before removal detaches it from the model.
+    /// </summary>
     private static void OnXObjectChanging(object? sender, XObjectChangeEventArgs e)
     {
         switch (e.ObjectChange)
@@ -86,6 +93,14 @@ public static partial class Framework
         }
     }
 
+    /// <summary>
+    /// Broadcasts model membership changes for mapped XOPs in the affected subtree.
+    /// </summary>
+    /// <remarks>
+    /// Each affected XOP is the sender of its own notification.
+    /// Removal notifications share the former parent captured for the subtree root.
+    /// A handled framework exception allows removal to be reported without that parent.
+    /// </remarks>
     private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
     {
         XObjectChangeEventArgs eventArgs = e;
@@ -124,10 +139,24 @@ public static partial class Framework
         }
     }
 
+    /// <summary>
+    /// Receives XML changes scoped to a bound attribute.
+    /// </summary>
+    /// <remarks>
+    /// Reserved for framework behavior on bound-attribute changes.
+    /// Callers can observe object binding through XBoundAttribute.ObjectBound.
+    /// </remarks>
     private static void OnXBoundAttributeChanged(XBoundAttribute xba, XObjectChangeEventArgs e)
     {
     }
 
+    /// <summary>
+    /// Receives XML changes scoped to an ordinary attribute.
+    /// </summary>
+    /// <remarks>
+    /// Reserved for framework behavior on ordinary attribute changes.
+    /// The dispatcher routes bound attributes through OnXBoundAttributeChanged.
+    /// </remarks>
     private static void OnXAttributeChanged(XAttribute xattr, XObjectChangeEventArgs e)
     {
     }
@@ -139,13 +168,13 @@ public static partial class Framework
     public static event EventHandler? FrameworkEventRaised;
 
     /// <summary>
-    /// Broadcasts arguments with the framework name as sender and returns them after dispatch.
+    /// Fluently broadcast arguments with the framework name as sender and returns them after dispatch.
     /// </summary>
     public static T RaiseEvent<T>(T args) where T : EventArgs
         => RaiseEvent(nameof(Framework), args);
 
     /// <summary>
-    /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
+    /// Fluently broadcast arguments synchronously and returns the same instance after subscribers run.
     /// </summary>
     public static T RaiseEvent<T>(object sender, T args) where T : EventArgs
     {
@@ -161,7 +190,7 @@ public static partial class Framework
             if (!Equals(_frameworkState, value))
             {
                 _frameworkState = value;
-                // OnPropertyChanged();
+                RaiseEvent(new PropertyChangedEventArgs(nameof(FrameworkState)));
             }
         }
     }
