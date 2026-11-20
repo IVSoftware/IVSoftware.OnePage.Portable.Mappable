@@ -162,6 +162,41 @@ public static partial class Framework
     }
     #endregion G E N E S I S
 
+    private static readonly object _eventHandlerGate = new();
+    private static volatile (Type ArgumentType, EventHandler Handler)[] _dedicatedEventHandlers = [];
+
+    /// <summary>
+    /// Registers an ordered group of dedicated framework event handlers.
+    /// </summary>
+    /// <remarks>
+    /// Registrations last for the application process. The first handler registered
+    /// for the exact runtime argument type runs before FrameworkEventRaised.
+    /// </remarks>
+    public static void RegisterEventHandlers(params (Type ArgumentType, EventHandler Handler)[] handlers)
+    {
+        if (handlers is null)
+        {
+            throw new ArgumentNullException(nameof(handlers));
+        }
+
+        foreach (var (argumentType, handler) in handlers)
+        {
+            if (argumentType is null || !typeof(EventArgs).IsAssignableFrom(argumentType) || handler is null)
+            {
+                throw new ArgumentException("Each registration requires an EventArgs type and a handler.", nameof(handlers));
+            }
+        }
+
+        lock (_eventHandlerGate)
+        {
+            var registrations = _dedicatedEventHandlers;
+            var previousCount = registrations.Length;
+            Array.Resize(ref registrations, previousCount + handlers.Length);
+            handlers.CopyTo(registrations, previousCount);
+            _dedicatedEventHandlers = registrations;
+        }
+    }
+
     /// <summary>
     /// Receives application-wide broadcasts raised through the framework.
     /// </summary>
@@ -174,10 +209,23 @@ public static partial class Framework
         => RaiseEvent(nameof(Framework), args);
 
     /// <summary>
-    /// Fluently broadcast arguments synchronously and returns the same instance after subscribers run.
+    /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
     /// </summary>
+    /// <remarks>
+    /// The dedicated handler can update the arguments before general subscribers receive them.
+    /// </remarks>
     public static T RaiseEvent<T>(object sender, T args) where T : EventArgs
     {
+        var argumentType = args.GetType();
+        foreach (var (registeredType, handler) in _dedicatedEventHandlers)
+        {
+            if (registeredType == argumentType)
+            {
+                handler(sender, args);
+                break;
+            }
+        }
+
         FrameworkEventRaised?.Invoke(sender, args);
         return args;
     }
