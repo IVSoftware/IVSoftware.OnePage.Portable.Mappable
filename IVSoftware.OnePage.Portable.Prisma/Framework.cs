@@ -1,9 +1,7 @@
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Xml.Linq;
-using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Util;
 using IVSoftware.Portable.Xml.Linq;
-using IVSoftware.Portable.Xml.Linq.XBoundObject;
+using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable;
 
@@ -19,6 +17,7 @@ public static partial class Framework
             if (_model is null)
             {
                 _model = new XElement("model");
+                _model.Changing += OnXObjectChanging;
                 _model.Changed += OnXObjectChanged;
             }
             return _model;
@@ -27,9 +26,32 @@ public static partial class Framework
     static XElement? _model = null;
 
 
-
-
     #region G E N E S I S
+    static XObjectRemovedEventDictionary _dictRemovedEvents = new();
+
+    private static void OnXObjectChanging(object? sender, XObjectChangeEventArgs e)
+    {
+        switch (e.ObjectChange)
+        {
+            case XObjectChange.Remove:
+                switch (sender)
+                {
+                    case XElement xel:
+                        _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(xel.Parent);
+                        break;
+                    case XBoundAttribute xba:
+                        _dictRemovedEvents[xba] = new XObjectRemovedEventArgs(xba.Parent);
+                        break;
+                    case XAttribute xattr:
+                        _dictRemovedEvents[xattr] = new XObjectRemovedEventArgs(xattr.Parent);
+                        break;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
     /// <summary>
     /// OnePage GENESIS Hooks triggered e.g. when portable implementations come
     /// online in the XML framework model. Philosophically: The XObject.Changed signalling is the
@@ -47,16 +69,22 @@ public static partial class Framework
     /// </remarks>
     private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
     {
+        // Gabriel TODO: In the case of remove, the entry needs to come out of the dict
+
+
         switch (sender)
         {
             case XElement xel:
                 OnXElementChanged(xel, e);
+                _dictRemovedEvents.Remove(xel);
                 break;
             case XBoundAttribute xba:
                 OnXBoundAttributeChanged(xba, e);
+                _dictRemovedEvents.Remove(xba);
                 break;
             case XAttribute xattr:
                 OnXAttributeChanged(xattr, e);
+                _dictRemovedEvents.Remove(xattr);
                 break;
         }
     }
@@ -73,13 +101,24 @@ public static partial class Framework
                     {
                         if (xba.Tag is IOnePageMappable opm)
                         {
-                            opm.OnFrameworkAddedXOP(dklScope: dklScope);
+                            throw new NotImplementedException("ToDo");
+                            // opm.OnFrameworkAddedXOP(dklScope: dklScope);
                         }
                     }
                 }
                 break;
             case XObjectChange.Remove:
-                throw new NotImplementedException("ToDo");
+                foreach (var desc in Model.Descendants())
+                {
+                    foreach (var xba in desc.Attributes().OfType<XBoundAttribute>())
+                    {
+                        if (xba.Tag is IOnePageMappable opm)
+                        {
+                            throw new NotImplementedException("ToDo");
+                            // opm.OnFrameworkRemovedXOP(dklScope: dklScope);
+                        }
+                    }
+                }
                 break;
         }
     }

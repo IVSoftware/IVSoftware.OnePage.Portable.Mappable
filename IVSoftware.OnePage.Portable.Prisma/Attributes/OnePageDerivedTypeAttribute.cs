@@ -1,11 +1,9 @@
-namespace IVSoftware.OnePage.Portable
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace IVSoftware.OnePage.Portable.Attributes
 {
-
-    /// <summary>
-    /// Identifies metadata interpreted by the portable OnePage foundation.
-    /// </summary>
-    public abstract class OnePageAttribute : Attribute { }
-
     /// <summary>
     /// Used mainly to disqualify a given interface as a candidate 
     /// for DType (derived IOnePageMappable), e.g. interfaces like

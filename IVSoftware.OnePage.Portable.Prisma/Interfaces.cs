@@ -1,4 +1,5 @@
 
+using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Xml.Linq;
@@ -39,7 +40,7 @@ namespace IVSoftware.OnePage.Portable
         /// O(1) Navigation with cached access to the XBound opid attribute.
         /// </summary>
         DualKeyLookup? DKL { get; }
-        void OnFrameworkAddedXOP(DualKeyLookup? dklScope);
+
         IOnePagePortableContext? PortableContext { get; }
         IOnePagePlatformContext? PlatformContext { get; }
     }
