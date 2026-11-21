@@ -194,19 +194,34 @@ public sealed class Nemesis_MappableAdmissionTests
 
     [TestMethod]
     [TestCategory("Regression")]
-    public void PlainPortableConstructionCompletesWithoutAPlatformInAnIsolatedProcess()
+    public void PlatformConstructionCoversOptionalDiscoveredAndPreviewSuppliedScenarios()
     {
-        const string childMarker = "NEMESIS_PRISMA_PLAIN_MAPPABLE_CHILD";
-        if (Environment.GetEnvironmentVariable(childMarker) == "1")
+        const string childMarker = "NEMESIS_PRISMA_CONSTRUCTION_SCENARIO";
+        string? requested = Environment.GetEnvironmentVariable(childMarker);
+        if (requested is not null)
         {
-            var portable = new OnePageMappableImpl();
-            Assert.IsNull(portable.PlatformContext, "The bare portable base has no conventional platform counterpart.");
-            Assert.AreSame(portable.OnePageId, portable.XOP.ToOPID());
+            VerifyConstructionScenario(requested);
             return;
         }
 
         // Keep a production Debug.Fail visible and fatal in the child; do not install
-        // a diagnostic listener or suppress the assertion to make the suite continue.
+        // a listener or suppress the assertion. Collect every child result before asserting
+        // so one termination cannot hide another scenario or contaminate its resolver cache.
+        var failures = new List<string>();
+        foreach (string scenario in new[] { "PortableOnly", "Discovered", "PreviewSupplied" })
+        {
+            var result = RunConstructionChild(childMarker, scenario);
+            TestContext.WriteLine($"SCENARIO {scenario}: exited={result.Exited}; exit={result.ExitCode}");
+            TestContext.WriteLine(result.Output);
+            TestContext.WriteLine(result.Error);
+            if (!result.Exited || result.ExitCode != 0)
+                failures.Add($"{scenario}: exited={result.Exited}; exit={result.ExitCode}");
+        }
+        Assert.IsEmpty(failures, "Construction scenarios failed:\n" + string.Join("\n", failures));
+    }
+
+    private (bool Exited, int ExitCode, string Output, string Error) RunConstructionChild(string marker, string scenario)
+    {
         var start = new ProcessStartInfo(Environment.ProcessPath!)
         {
             UseShellExecute = false,
@@ -214,11 +229,11 @@ public sealed class Nemesis_MappableAdmissionTests
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        start.Environment[childMarker] = "1";
+        start.Environment[marker] = scenario;
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         start.Environment["TESTINGPLATFORM_TELEMETRY_OPTOUT"] = "1";
         start.ArgumentList.Add("--filter");
-        start.ArgumentList.Add($"FullyQualifiedName={GetType().FullName}.{nameof(PlainPortableConstructionCompletesWithoutAPlatformInAnIsolatedProcess)}");
+        start.ArgumentList.Add($"FullyQualifiedName={GetType().FullName}.{nameof(PlatformConstructionCoversOptionalDiscoveredAndPreviewSuppliedScenarios)}");
         start.ArgumentList.Add("--no-progress");
         start.ArgumentList.Add("--no-ansi");
         start.ArgumentList.Add("--timeout");
@@ -232,13 +247,73 @@ public sealed class Nemesis_MappableAdmissionTests
             child.Kill(entireProcessTree: true);
             child.WaitForExit();
         }
-        TestContext.WriteLine(output.GetAwaiter().GetResult());
-        string errorText = error.GetAwaiter().GetResult();
-        TestContext.WriteLine(errorText);
-        Assert.IsTrue(exited, "The isolated constructor check exceeded its bounded execution window.");
-        Assert.AreEqual(0, child.ExitCode,
-            "A supported portable-only construction should complete. Child output preserves the original diagnostic: "
-            + string.Join("\n", errorText.Split('\n').Take(8)));
+        return (exited, child.ExitCode, output.GetAwaiter().GetResult(), error.GetAwaiter().GetResult());
+    }
+
+    private static void VerifyConstructionScenario(string scenario)
+    {
+        // Write to the child pipe directly: MSTest's captured Console buffer is lost
+        // on FailFast. This witness survives without intercepting production diagnostics.
+        using var witness = new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false), 1024, leaveOpen: true)
+        {
+            AutoFlush = true,
+        };
+        int previews = 0;
+        Type? initialProposal = null;
+        int platformCount = NemesisPlatformLateral.ConstructionCount;
+        Framework.PreviewType += Preview;
+        witness.WriteLine($"{scenario}: construct:start; preview handler subscribed");
+        try
+        {
+            OnePageMappableImpl portable = scenario switch
+            {
+                "PortableOnly" => new OnePageMappableImpl(),
+                "Discovered" => new NemesisPlatformLateralImpl(),
+                "PreviewSupplied" => new NemesisPreviewSuppliedImpl(),
+                _ => throw new AssertFailedException($"Unknown construction scenario: {scenario}"),
+            };
+            Assert.AreEqual(1, previews, "Every proposal must reach the static preview arbitration point.");
+            Assert.AreSame(portable.OnePageId, portable.XOP.ToOPID());
+
+            if (scenario == "PortableOnly")
+            {
+                Assert.IsNull(initialProposal);
+                Assert.IsNull(portable.PlatformContext);
+                Assert.AreEqual(platformCount, NemesisPlatformLateral.ConstructionCount);
+            }
+            else
+            {
+                if (scenario == "Discovered") Assert.AreSame(typeof(NemesisPlatformLateral), initialProposal);
+                else Assert.IsNull(initialProposal, "The injected scenario must start without a discovered platform proposal.");
+                var platform = portable.PlatformContext as NemesisPlatformLateral;
+                Assert.IsNotNull(platform);
+                Assert.AreEqual(platformCount + 1, NemesisPlatformLateral.ConstructionCount);
+                Assert.AreSame(portable, platform.PortableContext);
+                Assert.AreSame(portable, platform.OriginalTag);
+                Assert.AreSame(portable.XOP, platform.OriginalXop);
+                Assert.AreSame(portable.XOP, platform.XOP);
+                Assert.AreSame(platform.OriginalBinding, portable.XOP.ReverseLookupXBA(portable));
+                Assert.AreSame(portable.XOP, platform.OriginalBinding.Parent);
+                Assert.AreSame(platform, platform.OriginalBinding.Tag);
+                Assert.HasCount(1, portable.XOP.Attributes().OfType<XBoundAttribute>()
+                    .Where(attribute => attribute.Tag is IOnePageMappable));
+                Assert.AreEqual(scenario == "Discovered" ? 1 : 0, NemesisPlatformLateralImpl.ConstructionCount);
+                Assert.AreEqual(scenario == "PreviewSupplied" ? 1 : 0, NemesisPreviewSuppliedImpl.ConstructionCount);
+            }
+            witness.WriteLine($"{scenario}: completed; previews={previews}; platforms={NemesisPlatformLateral.ConstructionCount - platformCount}");
+        }
+        finally
+        {
+            Framework.PreviewType -= Preview;
+        }
+
+        void Preview(object? sender, PreviewTypeEventArgs args)
+        {
+            previews++;
+            initialProposal = args.BestUI;
+            witness.WriteLine($"{scenario}: preview; initial={initialProposal?.Name ?? "null"}");
+            if (scenario == "PreviewSupplied") args.BestUI = typeof(NemesisPlatformLateral);
+        }
     }
 
     private static OnePageMappableImpl NewComponent()
