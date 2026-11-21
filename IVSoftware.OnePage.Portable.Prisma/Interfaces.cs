@@ -1,5 +1,6 @@
 
 using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Xml.Linq;
@@ -50,4 +51,35 @@ namespace IVSoftware.OnePage.Portable
 
     [OnePageDerivedType(false)]
     public interface IOnePagePlatformContext : IOnePageMappable { }
+
+
+    public enum OnePageClickableId { Create }
+
+    [OnePageDerivedType(false)]
+    public interface IOnePageClickableSource : IOnePageMappable
+    {
+        Task PerformClickableEvent(object? sender, ClickableEventArgs e);
+        OnePageModifier Modifiers { get; }
+    }
+
+    public interface IOnePageClickable : IOnePageClickableSource
+    {
+        event EventHandler? Clicked;
+        event EventHandler? Pressed;
+        event EventHandler? LongPressed;
+        event EventHandler? Released;
+
+        bool WidthTracksHeight { get; set; }
+
+        /// <summary>
+        /// Gets or sets the font, using the native font property on a platform peer.
+        /// </summary>
+        string FontFamily { get; set; }
+    }
+
+    public interface IOnePageClickableSink
+    {
+        Task SinkClickableEvent(object sender, ClickableEventArgs e);
+        event EventHandler<ClickableEventArgs>? DescendantClickableEvent;
+    }
 }

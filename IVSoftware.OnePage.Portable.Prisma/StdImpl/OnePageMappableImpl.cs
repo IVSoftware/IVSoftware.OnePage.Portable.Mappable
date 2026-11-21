@@ -11,6 +11,12 @@ using StdOnePageXElementName = global::IVSoftware.OnePage.Portable.Enums.StdOneP
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
+
+    /// <summary>
+    /// Seeds temporary mappable identities before a declared OPID is assigned.
+    /// </summary>
+    public enum OnePageMappableId { Create }
+
     /// <summary>
     /// Coordinates OnePage identity and bindings through explicit construction and admission steps.
     /// </summary>
