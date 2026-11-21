@@ -256,13 +256,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             return e;
         }
 
-        /// <summary>
-        /// PROBATIONARY
-        /// </summary>
-        public void OnFrameworkAddedXOP(DualKeyLookup? dklScope)
-        {
-        }
-
         // This needs to be New otherwise SO.
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
             OnPropertyChanged(this, new PortablePropertyChangedEventArgs(this, propertyName));
