@@ -203,6 +203,11 @@ public static partial class Framework
     public static event EventHandler? FrameworkEventRaised;
 
     /// <summary>
+    /// Lets the platform supply the current input modifiers during dispatch.
+    /// </summary>
+    public static event EventHandler<ModifiersRequestEventArgs>? ModifiersRequest;
+
+    /// <summary>
     /// Fluently broadcast arguments with the framework name as sender and returns them after dispatch.
     /// </summary>
     public static T RaiseEvent<T>(T args) where T : EventArgs

@@ -7,7 +7,9 @@ public static partial class Framework
     static Framework()
     {
         RegisterEventHandlers(
-            (typeof(PreviewTypeEventArgs), OnPreviewType));
+            (typeof(PreviewTypeEventArgs), OnPreviewType),
+            (typeof(ModifiersRequestEventArgs),
+                (sender, args) => ModifiersRequest?.Invoke(sender, (ModifiersRequestEventArgs)args)));
     }
 
     /// <summary>

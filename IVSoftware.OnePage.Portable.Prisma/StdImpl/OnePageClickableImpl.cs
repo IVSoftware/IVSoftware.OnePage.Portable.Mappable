@@ -5,22 +5,6 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject;
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
     /// <summary>
-    /// Seeds temporary mappable identities before a declared OPID is assigned.
-    /// </summary>
-    public enum OnePageClickableId { Create }
-
-    /// <summary>
-    /// Standardized portable modifier IDs corresponding to platform-specific modifiers.
-    /// </summary>
-    [Flags]
-    public enum OnePageModifier
-    {
-        Shift = 0x100000,
-        Control = 0x200000,
-        Alt = 0x40000,
-    }
-
-    /// <summary>
     /// Owns clickable gestures and dispatches them through the OnePage model.
     /// </summary>
     public class OnePageClickableImpl : OnePageMappableImpl, IOnePageClickable
@@ -114,7 +98,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         private string _fontFamily = "onepage-icons";
 
         OnePageModifier IOnePageClickableSource.Modifiers
-            => (PlatformContext as IOnePageClickableSource)?.Modifiers ?? default;
+            => Framework.RaiseEvent(this, new ModifiersRequestEventArgs()).Modifiers;
 
         public TimeSpan LongPressDelay
         {
