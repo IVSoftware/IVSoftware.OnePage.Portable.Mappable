@@ -7,9 +7,6 @@ using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
 using System.Xml.Linq;
-using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
-using IOnePageUIOR = IVSoftware.OnePage.Portable.IOnePagePlatformContext;
-using IOnePageMappableOR = IVSoftware.OnePage.Portable.IOnePageMappable;
 
 namespace IVSoftware.OnePage.Portable;
 
@@ -186,11 +183,11 @@ public static partial class PortableFrameworkExtensions
         /// <param name="throw">If true, throws when no valid interface is found.</param>
         /// <returns>The derived interface type, or null.</returns>
         public static Type? GetDerivedIMappable(
-            this IOnePageMappableOR @this,
+            this IOnePageMappable @this,
             params Type[] subclassOf)
             => @this.GetDerivedIMappable(false, subclassOf);
         public static Type? GetDerivedIMappable(
-            this IOnePageMappableOR @this,
+            this IOnePageMappable @this,
             bool @throw,
             params Type[] subclassOf)
             => @this.GetType().GetDerivedIMappable(@throw, subclassOf);
@@ -215,7 +212,7 @@ public static partial class PortableFrameworkExtensions
                     foreach (var dtype in global::IVSoftware.Portable.Common.Common.TypeCache.Values
                         .Where(_ =>
                             _.IsInterface &&
-                            _.IsAssignableTo(typeof(IOnePageMappableOR)) &&
+                            _.IsAssignableTo(typeof(IOnePageMappable)) &&
                             _.GetCustomAttribute<OnePageDerivedTypeAttribute>()?.Value != false &&
                             !_.IsGenericType))
                     {
@@ -241,7 +238,7 @@ public static partial class PortableFrameworkExtensions
 
                 if (subclassOf.Length == 0)
                 {
-                    subclassOf = [typeof(IOnePageImpl), typeof(IOnePageUIOR)];
+                    subclassOf = [typeof(IOnePagePortableContext), typeof(IOnePagePlatformContext)];
                 }
 
                 aspirants = aspirants

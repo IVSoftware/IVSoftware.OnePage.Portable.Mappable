@@ -7,13 +7,10 @@ using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.ComponentModel;
 using System.Diagnostics;
-using IOnePageImpl = IVSoftware.OnePage.Portable.IOnePagePortableContext;
-using IOnePageUIOR = IVSoftware.OnePage.Portable.IOnePagePlatformContext;
-using IOnePageMappableOR = IVSoftware.OnePage.Portable.IOnePageMappable;
 
 // OPHW source: 1eeb18288abd7620f2c878ed5694ec728fe10491, Events/PreviewTypeEventArgs.cs.
 // Preserve the resolver's arbitration, comments and resolved-result cache.
-// Legacy role names below alias the corresponding Prisma context contracts.
+// Role checks use the canonical Prisma context contracts directly.
 namespace IVSoftware.OnePage.Portable.Events
 {
     /// <summary>
@@ -22,7 +19,7 @@ namespace IVSoftware.OnePage.Portable.Events
     [Obsolete("NSAF")]
     public class PreviewTypeEventArgs<T>
         : PreviewTypeEventArgs
-        where T : IOnePageMappableOR
+        where T : IOnePageMappable
     {
         static PreviewTypeEventArgs()
         {
@@ -78,7 +75,7 @@ namespace IVSoftware.OnePage.Portable.Events
                         _typeResolve.AllImpls =
                             Cache
                             .Where(_ => localStringHeuristicMatch(_.Name, common) &&
-                            _.IsAssignableTo(typeof(IOnePageImpl)))
+                            _.IsAssignableTo(typeof(IOnePagePortableContext)))
                             .ToArray();
                         if (_typeResolve.AllImpls.Length == 1)
                         {
@@ -94,7 +91,7 @@ namespace IVSoftware.OnePage.Portable.Events
                             .Where(_ =>
                                 localStringHeuristicMatch(_.Name, common) &&
                                 (
-                                    _.IsAssignableTo(typeof(IOnePageUIOR))
+                                    _.IsAssignableTo(typeof(IOnePagePlatformContext))
                                 ))
                             .ToArray();
                         if (_typeResolve.AllUIs.Length == 1)
@@ -107,21 +104,11 @@ namespace IVSoftware.OnePage.Portable.Events
                     _resolved[key] = _typeResolve;
                 }
             }
-#if DEBUG
-            if (_typeResolve.IsValid)
-            { }
-            else
-            {
-                if(_typeResolve.BestImpl is null)
-                {
-                    Debug.Fail($"ADVISORY - Expecting *{common}Impl class that implements {nameof(IOnePageImpl)}.");
-                }
-                if(_typeResolve.BestUI is null)
-                {
-                    Debug.Fail($"ADVISORY - Expecting *{common} class that implements {nameof(IOnePageUIOR)}.");
-                }
-            }
-#endif
+            // Discovery produces proposals, not a required pair. Framework.PreviewType
+            // must get its opportunity to supply or replace either role after this
+            // constructor returns. The consuming construction path owns its requirements;
+            // OnePageMappableImpl explicitly permits BestUI to remain null.
+
             /// <summary>
             /// Determines the best type to anchor discovery by comparing:
             /// - 'known' types from [OnePageTypes] (usually platform-side, authoritative),
@@ -240,7 +227,7 @@ namespace IVSoftware.OnePage.Portable.Events
                             _typeResolve.AllImpls =
                                 Cache
                                 .Where(_ => _.Name.Equals(name, StringComparison.OrdinalIgnoreCase) &&
-                                            _.IsAssignableTo(typeof(IOnePageImpl)))
+                                            _.IsAssignableTo(typeof(IOnePagePortableContext)))
                                 .ToArray();
                             if (_typeResolve.AllImpls.Length == 1)
                                 BestImpl = _typeResolve.AllImpls.First();
@@ -251,7 +238,7 @@ namespace IVSoftware.OnePage.Portable.Events
                             _typeResolve.AllUIs =
                                 Cache
                                 .Where(_ => _.Name.Equals(name, StringComparison.OrdinalIgnoreCase) &&
-                                            _.IsAssignableTo(typeof(IOnePageUIOR)))
+                                            _.IsAssignableTo(typeof(IOnePagePlatformContext)))
                                 .ToArray();
                             if (_typeResolve.AllUIs.Length == 1)
                                 BestUI = _typeResolve.AllUIs.First();
@@ -263,12 +250,12 @@ namespace IVSoftware.OnePage.Portable.Events
 
                 if (keySourceWeight.HasFlag(Weight.Concrete))
                 {
-                    if (BestImpl is null && keySource!.IsAssignableTo(typeof(IOnePageImpl)))
+                    if (BestImpl is null && keySource!.IsAssignableTo(typeof(IOnePagePortableContext)))
                     {
                         BestImpl = keySource;
                     }
                     // 'Not' an else e.g. IOnePageUnary implementer.
-                    if (BestUI is null && keySource!.IsAssignableTo(typeof(IOnePageUIOR)))
+                    if (BestUI is null && keySource!.IsAssignableTo(typeof(IOnePagePlatformContext)))
                     {
                         BestUI = keySource;
                     }
@@ -390,8 +377,8 @@ namespace IVSoftware.OnePage.Portable.Events
                             // [Careful]
                             // 'Not' equivalent to IOnePageLateral, even when taken together.
                             .Where(_ =>
-                                (_.IsAssignableTo(typeof(IOnePageImpl)) ||
-                                 _.IsAssignableTo(typeof(IOnePageUIOR))) &&
+                                (_.IsAssignableTo(typeof(IOnePagePortableContext)) ||
+                                 _.IsAssignableTo(typeof(IOnePagePlatformContext))) &&
                                 !_.IsAbstract &&
                                 !_.IsGenericType))
                     {
@@ -418,14 +405,14 @@ namespace IVSoftware.OnePage.Portable.Events
                 }
                 else
                 {
-                    if (value.IsAssignableTo(typeof(IOnePageUIOR)))
+                    if (value.IsAssignableTo(typeof(IOnePagePlatformContext)))
                     {
                         _bestUI = value;
                     }
                     else
                     {
                         throw new InvalidCastException(
-                            $"{nameof(BestUI)} requires {nameof(IOnePageUIOR)} received {value.Name}");
+                            $"{nameof(BestUI)} requires {nameof(IOnePagePlatformContext)} received {value.Name}");
                     }
                 }
             }
@@ -443,14 +430,14 @@ namespace IVSoftware.OnePage.Portable.Events
                 }
                 else
                 {
-                    if (value.IsAssignableTo(typeof(IOnePageImpl)))
+                    if (value.IsAssignableTo(typeof(IOnePagePortableContext)))
                     {
                         _bestImpl = value;
                     }
                     else
                     {
                         throw new InvalidCastException(
-                            $"{nameof(BestImpl)} requires {nameof(IOnePageImpl)} received {value.Name}");
+                            $"{nameof(BestImpl)} requires {nameof(IOnePagePortableContext)} received {value.Name}");
                     }
                 }
             }

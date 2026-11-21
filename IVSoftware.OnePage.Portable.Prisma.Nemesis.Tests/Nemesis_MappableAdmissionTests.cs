@@ -6,6 +6,7 @@ using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
@@ -192,6 +193,14 @@ public sealed class Nemesis_MappableAdmissionTests
     }
 #endif
 
+    /// <summary>
+    /// Verifies optional, discovered, and PreviewType-supplied peers through real construction.
+    /// </summary>
+    /// <remarks>
+    /// Missing discovery proposals previously asserted before PreviewType could run.
+    /// Each isolated scenario scopes its subscription with DisposableHost and verifies
+    /// preview delivery, platform construction count, and original peer/binding identity.
+    /// </remarks>
     [TestMethod]
     [TestCategory("Regression")]
     public void PlatformConstructionCoversOptionalDiscoveredAndPreviewSuppliedScenarios()
@@ -250,7 +259,7 @@ public sealed class Nemesis_MappableAdmissionTests
         return (exited, child.ExitCode, output.GetAwaiter().GetResult(), error.GetAwaiter().GetResult());
     }
 
-    private static void VerifyConstructionScenario(string scenario)
+    private void VerifyConstructionScenario(string scenario)
     {
         // Write to the child pipe directly: MSTest's captured Console buffer is lost
         // on FailFast. This witness survives without intercepting production diagnostics.
@@ -261,10 +270,11 @@ public sealed class Nemesis_MappableAdmissionTests
         int previews = 0;
         Type? initialProposal = null;
         int platformCount = NemesisPlatformLateral.ConstructionCount;
-        Framework.PreviewType += Preview;
-        witness.WriteLine($"{scenario}: construct:start; preview handler subscribed");
-        try
+        using (var local = this.WithOnDispose(
+            onInit: (_, _) => Framework.PreviewType += Preview,
+            onDispose: (_, _) => Framework.PreviewType -= Preview))
         {
+            witness.WriteLine($"{scenario}: construct:start; preview handler subscribed");
             OnePageMappableImpl portable = scenario switch
             {
                 "PortableOnly" => new OnePageMappableImpl(),
@@ -301,10 +311,6 @@ public sealed class Nemesis_MappableAdmissionTests
                 Assert.AreEqual(scenario == "PreviewSupplied" ? 1 : 0, NemesisPreviewSuppliedImpl.ConstructionCount);
             }
             witness.WriteLine($"{scenario}: completed; previews={previews}; platforms={NemesisPlatformLateral.ConstructionCount - platformCount}");
-        }
-        finally
-        {
-            Framework.PreviewType -= Preview;
         }
 
         void Preview(object? sender, PreviewTypeEventArgs args)
