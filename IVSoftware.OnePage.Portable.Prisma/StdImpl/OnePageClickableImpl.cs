@@ -11,15 +11,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     {
         public OnePageClickableImpl() { }
 
-        public OnePageClickableImpl(IOnePagePlatformContext platformContext)
-            : base(platformContext) { }
-
-        protected override void OnIdentityInitializing(InitializingIdentityEventArgs e)
-        {
-            e.OnePageId = OnePageClickableId.Create.Auto();
-            base.OnIdentityInitializing(e);
-        }
-
         public event EventHandler? Clicked;
         public event EventHandler? Pressed;
         public event EventHandler? LongPressed;
@@ -81,14 +72,10 @@ namespace IVSoftware.OnePage.Portable.StdImpl
 
         public string FontFamily
         {
-            get => (PlatformContext as IOnePageClickable)?.FontFamily ?? _fontFamily;
+            get => _fontFamily;
             set
             {
-                if (PlatformContext is IOnePageClickable platform)
-                {
-                    platform.FontFamily = value;
-                }
-                else if (_fontFamily != value)
+                if (!Equals(_fontFamily, value))
                 {
                     _fontFamily = value;
                     OnPropertyChanged();

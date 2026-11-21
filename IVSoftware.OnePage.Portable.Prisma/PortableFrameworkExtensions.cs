@@ -26,11 +26,9 @@ public static partial class PortableFrameworkExtensions
         /// attribute itself and the retained portable counterpart keep their identities.
         /// Creating a second binding would split the component's representation in XOP.
         ///
-        /// This canonical peer lookup recognizes the actual mappable reference and its
-        /// current PlatformContext reference, regardless of which is currently in Tag.
-        /// The shared mappable contract supplies the peer relationship; the role interfaces
-        /// distinguish portable and platform participation. Matching names or assignable
-        /// types alone cannot establish which particular component owns the binding.
+        /// Match the supplied mappable by reference. If it implements IOnePageLateral,
+        /// also match its current PlatformContext by reference. The reference identifies
+        /// the particular component that owns the binding.
         ///
         /// Preserve OPHW's first-match rule and attribute order. This method does not
         /// allocate, cache, retag, traverse other nodes, or enforce a single-match rule.
@@ -45,9 +43,10 @@ public static partial class PortableFrameworkExtensions
         /// predicate overloads serve different contracts and are not part of this lookup.
         /// </remarks>
         public static XBoundAttribute? ReverseLookupXBA(this XElement @this, IOnePageMappable opm)
-        => @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault(_ =>
-                ReferenceEquals(_.Tag, opm) ||
-                (opm.PlatformContext is not null && ReferenceEquals(_.Tag, opm.PlatformContext)));
+        => @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault(attribute =>
+                ReferenceEquals(attribute.Tag, opm) ||
+                (opm is IOnePageLateral { PlatformContext: { } platformContext } &&
+                    ReferenceEquals(attribute.Tag, platformContext)));
 
         /// <summary>
         /// Forms a compact lowercase XML label from the uppercase characters of a type's simple name.

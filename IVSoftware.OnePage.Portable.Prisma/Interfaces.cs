@@ -1,6 +1,7 @@
 
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Xml.Linq;
@@ -41,19 +42,52 @@ namespace IVSoftware.OnePage.Portable
         /// O(1) Navigation with cached access to the XBound opid attribute.
         /// </summary>
         DualKeyLookup? DKL { get; }
+    }
 
-        IOnePagePortableContext? PortableContext { get; }
-        IOnePagePlatformContext? PlatformContext { get; }
+    /// <summary>
+    /// Enable bilateral construction between a portable-platform pairing.
+    /// </summary>
+    [OnePageDerivedType(false)]
+    public interface IOnePageLateral : IOnePageMappable
+    {
+        [Careful("Intended to be implemented as explicit only.")]
+        IOnePagePortableContext? PortableContext { get; set; }
+
+        [Careful("Intended to be implemented as explicit only.")]
+        IOnePagePlatformContext? PlatformContext { get; set; }
+    }
+
+    /// <summary>
+    /// Explicit lateral contract
+    /// </summary>
+    [OnePageDerivedType(false)]
+    public interface IOnePagePortableContext : IOnePageLateral
+    { 
+        /// <summary>
+        /// Allows a paired partner to raise a property changed notification.
+        /// </summary>
+        /// <remarks>
+        /// Intended to be exposed as explicit only.
+        /// </remarks>
+        void OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e);
     }
 
     [OnePageDerivedType(false)]
-    public interface IOnePagePortableContext : IOnePageMappable { }
+    public interface IOnePagePlatformContext : IOnePageLateral
+    {
+        /// <summary>
+        /// Allows a paired partner to inject itself.
+        /// </summary>
+        /// <remarks>
+        /// Intended to be exposed as explicit only.
+        /// </remarks>
+        new IOnePagePortableContext? PortableContext { get; }
 
-    [OnePageDerivedType(false)]
-    public interface IOnePagePlatformContext : IOnePageMappable { }
-
-
-    public enum OnePageClickableId { Create }
+        /// <summary>
+        /// Allows portable lateral to track native property changes.
+        /// </summary>
+        void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
+    }
 
     [OnePageDerivedType(false)]
     public interface IOnePageClickableSource : IOnePageMappable

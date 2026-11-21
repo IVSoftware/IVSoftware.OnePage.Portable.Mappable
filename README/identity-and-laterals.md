@@ -302,11 +302,9 @@ show both construction directions using portable stand-ins for native controls.
 The canonical
 [`ReverseLookupXBA`](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
 is central to that contract. It finds the existing `XBoundAttribute` by the
-actual object in its `Tag`: either the supplied mappable itself or its current
-`PlatformContext`. The typed parameter is the shared `IOnePageMappable`
-contract. Portable and platform markers must participate in that contract;
-similar properties, assignable presentation types, or matching XML labels do
-not establish that the same component is bound.
+object reference in its `Tag`. A supplied `IOnePageMappable` can match its own
+reference. A supplied `IOnePageLateral` can also match its current
+`PlatformContext` reference.
 
 Once the peer binding exists, a handoff retains that exact attribute object.
 Its `Tag` can become the platform counterpart while the portable implementation
