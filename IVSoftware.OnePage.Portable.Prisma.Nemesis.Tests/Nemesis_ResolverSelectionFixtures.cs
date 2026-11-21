@@ -36,9 +36,41 @@ public static class Nemesis_ResolverSelectionFixtures
 
         [OnePageTypes(typeof(INemesis_Weighted))]
         InterfaceDeclaration,
+    }
 
-        [OnePageTypes(typeof(Nemesis_ExplicitWeightedImpl), typeof(Nemesis_HintedImpl))]
-        MultipleDeclarations,
+    public enum OrderedCandidateDeclarations
+    {
+        [OnePageTypes(
+            typeof(Nemesis_Conventional), typeof(Nemesis_AbstractCandidate),
+            typeof(Nemesis_PriorityPlatform), typeof(Nemesis_PriorityPortable),
+            typeof(Nemesis_LaterPlatform), typeof(Nemesis_LaterPortable))]
+        Forward,
+
+        [OnePageTypes(
+            typeof(Nemesis_ConventionalImpl), typeof(Nemesis_AbstractCandidate),
+            typeof(Nemesis_LaterPortable), typeof(Nemesis_LaterPlatform),
+            typeof(Nemesis_PriorityPortable), typeof(Nemesis_PriorityPlatform))]
+        Reverse,
+
+        [OnePageTypes(typeof(Nemesis_PriorityPortable), typeof(Nemesis_OrderedUnary), typeof(Nemesis_LaterPlatform))]
+        ConflictingUnary,
+    }
+
+    public enum NamedCandidateDeclarations
+    {
+        [OnePageTypes("Nemesis.OptionalPlatformSdk.UnavailableControl",
+            nameof(Nemesis_PriorityPlatform), nameof(Nemesis_LaterPlatform), nameof(Nemesis_PriorityPortable))]
+        AvailableFallback,
+    }
+
+    [OnePageDiscoveryHint("Nemesis_PriorityPlatform", "Nemesis_PriorityPortable")]
+    public enum ExhaustedCandidateDeclarations
+    {
+        [OnePageTypes(typeof(Nemesis_Conventional), typeof(Nemesis_PriorityPortable))]
+        MissingPlatform,
+
+        [OnePageTypes(typeof(string), typeof(Nemesis_AbstractCandidate))]
+        MissingBoth,
     }
 
     public enum StandardFallback { View }
@@ -47,6 +79,22 @@ public static class Nemesis_ResolverSelectionFixtures
     public interface INemesis_Hinted : IOnePageMappable { }
     public interface INemesis_Weighted : IOnePageMappable { }
     public interface IOnePageResolverSelectionFallback : IOnePageMappable { }
+
+    /// <summary>
+    /// Supplies an applicable component contract with no concrete type to propose.
+    /// </summary>
+    /// <remarks>
+    /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
+    /// </remarks>
+    public abstract class Nemesis_AbstractCandidate : Nemesis_SelectionMappable, INemesis_Hinted, IOnePagePlatformContext, IOnePagePortableContext { }
+
+    /// <summary>
+    /// Supplies an ordered candidate that can fill both roles as a single object.
+    /// </summary>
+    /// <remarks>
+    /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
+    /// </remarks>
+    public sealed class Nemesis_OrderedUnary : Nemesis_SelectionMappable, INemesis_Hinted, IOnePageUnary { }
 
     /// <summary>
     /// Provides mappable state without belonging to either discoverable lateral role.

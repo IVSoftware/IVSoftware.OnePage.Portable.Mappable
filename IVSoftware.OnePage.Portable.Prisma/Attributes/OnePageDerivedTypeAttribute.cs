@@ -5,11 +5,11 @@ using System.Text;
 namespace IVSoftware.OnePage.Portable.Attributes
 {
     /// <summary>
-    /// Used mainly to disqualify a given interface as a candidate 
-    /// for DType (derived IOnePageMappable), e.g. interfaces like
-    /// IOnePageUI and IOnePageImpl which are considered intermediate
-    /// and not candidates for the GetDerivedIMappable extension.
+    /// Includes or excludes an interface from OnePageDerivedType discovery.
     /// </summary>
+    /// <remarks>
+    /// The context markers opt out so discovery can identify the more specific component interface.
+    /// </remarks>
     [AttributeUsage(AttributeTargets.Interface)]
     public class OnePageDerivedTypeAttribute : OnePageAttribute
     {

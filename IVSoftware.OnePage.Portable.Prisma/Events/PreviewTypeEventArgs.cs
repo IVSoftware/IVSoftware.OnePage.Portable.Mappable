@@ -1,16 +1,15 @@
 using IVSoftware.OnePage.Portable;
 using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Collections;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 
 // OPHW source: 1eeb18288abd7620f2c878ed5694ec728fe10491, Events/PreviewTypeEventArgs.cs.
 // Preserve the resolver's arbitration, comments and resolved-result cache.
-// Role checks use the canonical Prisma context contracts directly.
 namespace IVSoftware.OnePage.Portable.Events
 {
     /// <summary>
@@ -38,13 +37,55 @@ namespace IVSoftware.OnePage.Portable.Events
     public class PreviewTypeEventArgs : HandledEventArgs
     {
         public PreviewTypeEventArgs(Enum opid, Type? basedOn)
+            : this(opid, basedOn, PreviewTypeRoles.Canonical) { }
+
+        internal PreviewTypeEventArgs(Enum opid, Type? basedOn, PreviewTypeRoles roles)
         {
-
-
             if (opid is null) throw new ArgumentNullException(nameof(opid));
             if (opid is OnePageReserved) throw new InvalidOperationException(opid.ToFullKey());
 
             OnePageId = opid;
+            _roles = roles;
+            var declaration = opid.GetOnePageAttribute<OnePageTypesAttribute>();
+            IReadOnlyList<Type> knownTypes = declaration?.Types ?? [];
+            IReadOnlyList<string> knownNames = declaration?.Names ?? [];
+
+            // Multiple Types or explicit names are ordered alternatives for each role. Resolve them
+            // per request so an EUD decision cannot stand in for a later declaration scan.
+            // An exhausted role remains open for PreviewType, even without a caller anchor.
+            HasOrderedCandidates = knownTypes.Count > 1 || knownNames.Count > 0;
+            if (HasOrderedCandidates)
+            {
+                var contract = basedOn is { IsInterface: true }
+                    ? basedOn != roles.Portable && basedOn != roles.Platform &&
+                        basedOn.GetOnePageAttribute<OnePageDerivedTypeAttribute>()?.Value != false
+                        ? basedOn
+                        : null
+                    : roles.GetOnePageDerivedType(basedOn);
+                _typeResolve = new TypeResolve(roles) { OnePageId = opid };
+                var alternatives = knownNames.Count > 0
+                    ? PreviewTypeRoles.LookupNames(knownNames)
+                    : knownTypes.Select(type => Enumerable.Repeat(type, 1));
+                foreach (var alternative in alternatives)
+                {
+                    var eligible = alternative.Where(type => PreviewTypeRoles.IsConcrete(type) &&
+                        (contract is null || type.IsAssignableTo(contract))).ToArray();
+                    if (BestImpl is null) BestImpl = localChooseRole(eligible, roles.Portable, BestUI);
+                    if (BestUI is null) BestUI = localChooseRole(eligible, roles.Platform, BestImpl);
+                    if (BestImpl is not null && BestUI is not null) break;
+                }
+                if (BestImpl is { } impl) _typeResolve.AllImpls = [impl];
+                if (BestUI is { } ui) _typeResolve.AllUIs = [ui];
+                _typeResolve.OnePageDerivedType = contract ?? roles.GetOnePageDerivedType(BestUI ?? BestImpl);
+                return;
+
+                Type? localChooseRole(Type[] eligible, Type? role, Type? peer)
+                {
+                    var matches = eligible.Where(type => type.IsAssignableTo(role) &&
+                        !roles.IsUnaryConflict(type, peer)).Take(2).ToArray();
+                    return matches.Length == 1 ? matches[0] : null;
+                }
+            }
 
             string? common = null;
             
@@ -52,18 +93,18 @@ namespace IVSoftware.OnePage.Portable.Events
                 knownType,   // From [OnePageTypes], may suggest a preferred derived type.
                 keySource;   // Selected arbitration winner; forms the basis for discovery and cache key
 
-            string key = localInitFromUnknownType();
+            var key = (opid.GetType(), localInitFromUnknownType());
 
-            if (_resolved[key] is { } cached)
+            if (roles.Resolved.TryGetValue(key, out var cached))
             {
                 _typeResolve = cached;
             }
             else
             {
-                _typeResolve = new TypeResolve
+                _typeResolve = new TypeResolve(roles)
                 {
                     OnePageId = opid,
-                    DType = keySource.GetDerivedIMappable(),
+                    OnePageDerivedType = roles.GetOnePageDerivedType(keySource),
                 };
                 localInitFromKeySource(keySource);
 
@@ -73,9 +114,9 @@ namespace IVSoftware.OnePage.Portable.Events
                     if (BestImpl is null)
                     {
                         _typeResolve.AllImpls =
-                            Cache
+                            roles.Candidates
                             .Where(_ => localStringHeuristicMatch(_.Name, common) &&
-                            _.IsAssignableTo(typeof(IOnePagePortableContext)))
+                            _.IsAssignableTo(roles.Portable))
                             .ToArray();
                         if (_typeResolve.AllImpls.Length == 1)
                         {
@@ -87,12 +128,10 @@ namespace IVSoftware.OnePage.Portable.Events
                     if (BestUI is null)
                     {
                         _typeResolve.AllUIs =
-                            Cache
+                            roles.Candidates
                             .Where(_ =>
                                 localStringHeuristicMatch(_.Name, common) &&
-                                (
-                                    _.IsAssignableTo(typeof(IOnePagePlatformContext))
-                                ))
+                                _.IsAssignableTo(roles.Platform))
                             .ToArray();
                         if (_typeResolve.AllUIs.Length == 1)
                         {
@@ -101,7 +140,7 @@ namespace IVSoftware.OnePage.Portable.Events
                     }
                     else _typeResolve.AllUIs = [BestUI];
                     // cache the result
-                    _resolved[key] = _typeResolve;
+                    roles.Resolved[key] = _typeResolve;
                 }
             }
             // Discovery produces proposals, not a required pair. Framework.PreviewType
@@ -118,8 +157,7 @@ namespace IVSoftware.OnePage.Portable.Events
             /// the other inferred from call context. Arbitration is needed when both are present,
             /// as either one may already be concrete or authoritative.
             ///
-            /// The [OnePageTypes] attribute is allowed to specify multiple concrete types.
-            /// In this case, the 'basedOn' argument serves to disambiguate (e.g. IOnePageClickable or IOnePageView).
+            /// A singleton [OnePageTypes] declaration remains an anchor for weighting.
             /// 
             /// The more concrete or less-derived type wins and is assigned as 
             /// the 'keySource' Type which is then used to normalize a string key 
@@ -131,10 +169,6 @@ namespace IVSoftware.OnePage.Portable.Events
             /// </remarks>
             string localInitFromUnknownType()
             {
-                IReadOnlyList<Type> knownTypes = 
-                    opid
-                    .GetOnePageAttribute<OnePageTypesAttribute>()?.Types 
-                    ?? [];
                 knownType = 
                     knownTypes.Count == 1 
                     ? knownTypes.First() 
@@ -218,16 +252,19 @@ namespace IVSoftware.OnePage.Portable.Events
             void localInitFromKeySource(Type? keySource)
             {     
                 // Explicit
-                if(opid.GetType().GetOnePageAttribute<OnePageDiscoveryHintAttribute>() is { } dhAttr)
+                var hints = opid.GetType().GetOnePageAttribute<OnePageDiscoveryHintAttribute>();
+                if (roles.UseClassDiscoveryHints)
+                    hints ??= keySource?.GetOnePageAttribute<OnePageDiscoveryHintAttribute>();
+                if (hints is { } dhAttr)
                 {
                     foreach (var name in dhAttr.Names)
                     {
                         if (BestImpl is null)
                         {
                             _typeResolve.AllImpls =
-                                Cache
+                                roles.Candidates
                                 .Where(_ => _.Name.Equals(name, StringComparison.OrdinalIgnoreCase) &&
-                                            _.IsAssignableTo(typeof(IOnePagePortableContext)))
+                                            _.IsAssignableTo(roles.Portable))
                                 .ToArray();
                             if (_typeResolve.AllImpls.Length == 1)
                                 BestImpl = _typeResolve.AllImpls.First();
@@ -236,9 +273,9 @@ namespace IVSoftware.OnePage.Portable.Events
                         if (BestUI is null)
                         {
                             _typeResolve.AllUIs =
-                                Cache
+                                roles.Candidates
                                 .Where(_ => _.Name.Equals(name, StringComparison.OrdinalIgnoreCase) &&
-                                            _.IsAssignableTo(typeof(IOnePagePlatformContext)))
+                                            _.IsAssignableTo(roles.Platform))
                                 .ToArray();
                             if (_typeResolve.AllUIs.Length == 1)
                                 BestUI = _typeResolve.AllUIs.First();
@@ -250,12 +287,12 @@ namespace IVSoftware.OnePage.Portable.Events
 
                 if (keySourceWeight.HasFlag(Weight.Concrete))
                 {
-                    if (BestImpl is null && keySource!.IsAssignableTo(typeof(IOnePagePortableContext)))
+                    if (BestImpl is null && keySource!.IsAssignableTo(roles.Portable))
                     {
                         BestImpl = keySource;
                     }
                     // 'Not' an else e.g. IOnePageUnary implementer.
-                    if (BestUI is null && keySource!.IsAssignableTo(typeof(IOnePagePlatformContext)))
+                    if (BestUI is null && keySource!.IsAssignableTo(roles.Platform))
                     {
                         BestUI = keySource;
                     }
@@ -323,14 +360,23 @@ namespace IVSoftware.OnePage.Portable.Events
             return global::IVSoftware.OnePage.Portable.Framework.RaiseEvent(e);
         }
 
-        public Type? DType
-        {
-            get => _typeResolve.DType;
-            private set => _typeResolve.DType = value;
-        }
+        /// <summary>
+        /// Gets the component interface derived from the request's discovery anchor.
+        /// </summary>
+        public Type? OnePageDerivedType => _typeResolve.OnePageDerivedType;
 
-        private TypeResolve _typeResolve;
+        /// <summary>
+        /// Gets whether the enum member declares ordered alternatives for the requested roles.
+        /// </summary>
+        public bool HasOrderedCandidates { get; }
 
+        /// <summary>
+        /// Gets the platform contract the caller uses to consume the preview result.
+        /// </summary>
+        public Type PlatformRole => _roles.Platform;
+
+        private readonly PreviewTypeRoles _roles;
+        private readonly TypeResolve _typeResolve;
 
         // End User Dev may choose to override these.
         public Type? BestUI
@@ -338,12 +384,10 @@ namespace IVSoftware.OnePage.Portable.Events
             get => _typeResolve.BestUI;
             set
             {
-                if (value.IsUnaryTypeConflict(BestImpl))
+                if (_roles.IsUnaryConflict(value, BestImpl))
                 {
                     throw new EUDContractException(
-                        $"Unary conflict detected between {
-                            value.ConflictDescriptor(true)  } and {
-                            BestImpl.ConflictDescriptor(true)}");
+                        $"Unary conflict detected between {value?.FullName} and {BestImpl?.FullName}");
                 }
                 _typeResolve.BestUI = value;
             }
@@ -354,46 +398,25 @@ namespace IVSoftware.OnePage.Portable.Events
             get => _typeResolve.BestImpl;
             set
             {
-                if(value.IsUnaryTypeConflict(BestUI))
+                if (_roles.IsUnaryConflict(value, BestUI))
                 {
                     throw new EUDContractException(
-                        $"Unary conflict detected between {
-                            value.ConflictDescriptor(true)} and {
-                            BestUI.ConflictDescriptor(true)}");
+                        $"Unary conflict detected between {value?.FullName} and {BestUI?.FullName}");
                 }
                 _typeResolve.BestImpl = value;
             }
         }
 
-        internal static HashSet<Type> Cache
-        {
-            get
-            {
-                if (_cache is null)
-                {
-                    _cache = new HashSet<Type>();
-
-                    foreach (var aspirant in global::IVSoftware.Portable.Common.Common.TypeCache.Values
-                            // [Careful]
-                            // 'Not' equivalent to IOnePageLateral, even when taken together.
-                            .Where(_ =>
-                                (_.IsAssignableTo(typeof(IOnePagePortableContext)) ||
-                                 _.IsAssignableTo(typeof(IOnePagePlatformContext))) &&
-                                !_.IsAbstract &&
-                                !_.IsGenericType))
-                    {
-                        _cache.Add(aspirant);
-                    }
-                }
-                return _cache;
-            }
-        }
-        static HashSet<Type>? _cache = null;
-        static readonly TolerantDictionary<string, TypeResolve> _resolved = new();
     }
 
     public class TypeResolve
     {
+        public TypeResolve() : this(PreviewTypeRoles.Canonical) { }
+
+        internal TypeResolve(PreviewTypeRoles roles) => _roles = roles;
+
+        private readonly PreviewTypeRoles _roles;
+
         public Type? BestUI
         {
             get => _bestUI;
@@ -405,14 +428,14 @@ namespace IVSoftware.OnePage.Portable.Events
                 }
                 else
                 {
-                    if (value.IsAssignableTo(typeof(IOnePagePlatformContext)))
+                    if (value.IsAssignableTo(_roles.Platform))
                     {
                         _bestUI = value;
                     }
                     else
                     {
                         throw new InvalidCastException(
-                            $"{nameof(BestUI)} requires {nameof(IOnePagePlatformContext)} received {value.Name}");
+                            $"{nameof(BestUI)} requires {_roles.Platform.Name} received {value.Name}");
                     }
                 }
             }
@@ -430,14 +453,14 @@ namespace IVSoftware.OnePage.Portable.Events
                 }
                 else
                 {
-                    if (value.IsAssignableTo(typeof(IOnePagePortableContext)))
+                    if (value.IsAssignableTo(_roles.Portable))
                     {
                         _bestImpl = value;
                     }
                     else
                     {
                         throw new InvalidCastException(
-                            $"{nameof(BestImpl)} requires {nameof(IOnePagePortableContext)} received {value.Name}");
+                            $"{nameof(BestImpl)} requires {_roles.Portable?.Name ?? "a portable role"} received {value.Name}");
                     }
                 }
             }
@@ -452,25 +475,52 @@ namespace IVSoftware.OnePage.Portable.Events
             BestImpl is not null && BestImpl != typeof(OnePageStdViewImpl);
 
         public Enum? OnePageId { get; internal set; }
-        public Type? DType { get; internal set; }
+        public Type? OnePageDerivedType { get; internal set; }
     }
 
-    static class PreviewTypeExtensions
+    internal sealed class PreviewTypeRoles(
+        Type? portable, Type platform, Type? unary, Func<Type?, Type?> derivedType, bool classHints = false)
     {
-        public static bool IsUnary(this Type? @this) => 
-            @this?.IsAssignableTo(typeof(IOnePageUnary)) == true;
+        internal static PreviewTypeRoles Canonical { get; } = new(
+            typeof(IOnePagePortableContext), typeof(IOnePagePlatformContext), typeof(IOnePageUnary),
+            type => type.GetDerivedIMappable());
+
+        internal Type? Portable { get; } = portable;
+        internal Type Platform { get; } = platform;
+        internal bool UseClassDiscoveryHints { get; } = classHints;
+        internal Type? GetOnePageDerivedType(Type? type) => derivedType(type);
+
+        internal ConcurrentDictionary<(Type EnumType, string Key), TypeResolve> Resolved { get; } = new();
+
+        // Common owns inventory. This projection limits naming and hint scans to the caller's roles.
+        internal IReadOnlyCollection<Type> Candidates => _candidates.Value;
+        private readonly Lazy<Type[]> _candidates = new(() =>
+            global::IVSoftware.Portable.Common.Common.TypeCache.Values
+                .Where(type => (type.IsAssignableTo(portable) || type.IsAssignableTo(platform)) &&
+                    !type.IsAbstract && !type.IsGenericType)
+                .ToArray());
+
+        internal static bool IsConcrete(Type type) =>
+            type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false };
+
+        internal static IEnumerable<IEnumerable<Type>> LookupNames(IEnumerable<string> names)
+        {
+            var inventory = global::IVSoftware.Portable.Common.Common.TypeCache.Values.ToArray();
+            foreach (var name in names)
+            {
+                yield return inventory.Where(type =>
+                    string.Equals(type.FullName, name, StringComparison.Ordinal) ||
+                    string.Equals(type.Name, name, StringComparison.Ordinal));
+            }
+        }
 
         /// <summary>
         /// Detects a lateral pairing where one type implements IOnePageUnary but the other is a different type.
         /// This flags the pathological case where a monolithic UI/Impl type is mixed with a separate counterpart,
         /// which violates OnePage's lateral coherence rules and can cause runtime binding errors.
         /// </summary>
-        public static bool IsUnaryTypeConflict(this Type? a, Type? b)
-            => (a.IsUnary() || b.IsUnary()) &&
-                a is not null && b is not null &&
-                a != b;
-
-        public static string ConflictDescriptor(this Type? @this, bool useFullName = false)
-            => $"{(useFullName ? @this?.FullName : @this?.Name) ?? "null"} {(@this.IsUnary() ? " : IOnePageUnary" : string.Empty)}";
+        internal bool IsUnaryConflict(Type? a, Type? b) =>
+            a is not null && b is not null && a != b &&
+            (a.IsAssignableTo(unary) || b.IsAssignableTo(unary));
     }
 }

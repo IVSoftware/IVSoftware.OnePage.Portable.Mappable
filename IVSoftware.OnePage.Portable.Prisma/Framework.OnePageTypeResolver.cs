@@ -1,4 +1,5 @@
 using IVSoftware.OnePage.Portable.Events;
+using System.Collections.Concurrent;
 
 namespace IVSoftware.OnePage.Portable;
 
@@ -19,5 +20,35 @@ public static partial class Framework
         /// </summary>
         public static PreviewTypeEventArgs Resolve(Enum opid, Type? basedOn)
             => PreviewTypeEventArgs.Raise(new PreviewTypeEventArgs(opid, basedOn));
+
+        /// <summary>
+        /// Previews types for a caller that still constructs its peers through older role contracts.
+        /// </summary>
+        /// <remarks>
+        /// The caller supplies the contracts it can construct. Requests using different
+        /// contracts share the PreviewType event but have independent discovery results.
+        /// </remarks>
+        public static PreviewTypeEventArgs Resolve(
+            Enum opid,
+            Type? basedOn,
+            Type? portableRole,
+            Type platformRole,
+            Type? unaryRole,
+            Func<Type?, Type?> getOnePageDerivedType,
+            object? sender = null,
+            bool useClassDiscoveryHints = false)
+        {
+            if (platformRole is null) throw new ArgumentNullException(nameof(platformRole));
+            if (getOnePageDerivedType is null) throw new ArgumentNullException(nameof(getOnePageDerivedType));
+
+            var roles = _callerRoles.GetOrAdd(
+                (portableRole, platformRole, unaryRole, getOnePageDerivedType, useClassDiscoveryHints),
+                key => new PreviewTypeRoles(key.Portable, key.Platform, key.Unary, key.DerivedType, key.ClassHints));
+            return Framework.RaiseEvent(sender ?? nameof(Framework), new PreviewTypeEventArgs(opid, basedOn, roles));
+        }
+
+        private static readonly ConcurrentDictionary<
+            (Type? Portable, Type Platform, Type? Unary, Func<Type?, Type?> DerivedType, bool ClassHints),
+            PreviewTypeRoles> _callerRoles = new();
     }
 }

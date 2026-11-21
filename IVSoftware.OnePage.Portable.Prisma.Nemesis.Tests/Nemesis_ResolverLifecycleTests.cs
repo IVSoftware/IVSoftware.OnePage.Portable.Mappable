@@ -49,7 +49,7 @@ public sealed class Nemesis_ResolverLifecycleTests
         {
             Assert.AreEqual(nameof(Framework), sender);
             Assert.AreSame(request, e);
-            trace.Add($"preview:{e.OnePageId}:{e.DType?.Name}:{e.BestUI?.Name}:{e.BestImpl?.Name}");
+            trace.Add($"preview:{e.OnePageId}:{e.OnePageDerivedType?.Name}:{e.BestUI?.Name}:{e.BestImpl?.Name}");
             e.BestUI = typeof(NemesisLifecycleAlternative);
             e.Handled = true;
         }
@@ -282,7 +282,7 @@ public sealed class Nemesis_ResolverLifecycleTests
     public void DerivedInterfaceDiscoveryHonorsExplicitOptOut()
     {
         var request = new PreviewTypeEventArgs(Identity.Derived, typeof(NemesisDerivedViewImpl));
-        Assert.AreEqual(typeof(INemesisDerivedView), request.DType);
+        Assert.AreEqual(typeof(INemesisDerivedView), request.OnePageDerivedType);
         Assert.AreEqual(typeof(NemesisDerivedView), request.BestUI);
         Assert.AreEqual(typeof(NemesisDerivedViewImpl), request.BestImpl);
     }

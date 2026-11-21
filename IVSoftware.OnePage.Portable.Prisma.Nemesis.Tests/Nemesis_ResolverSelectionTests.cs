@@ -1,15 +1,15 @@
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.Portable.Disposable;
 using static IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.SelectionFixtures.Nemesis_ResolverSelectionFixtures;
 
 namespace IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests;
 
 /// <summary>
-/// Verifies the copied OPHW naming, ordered-hint and declaration-arbitration rules.
+/// Verifies convention, ordered hints, and ordered candidates in OnePage type selection.
 /// </summary>
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
-/// - These checks characterize preserved rules without adopting a new resolver policy.
 /// </remarks>
 [TestClass]
 public sealed class Nemesis_ResolverSelectionTests
@@ -31,7 +31,7 @@ public sealed class Nemesis_ResolverSelectionTests
         Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual);
         foreach (var resolved in new[] { fromInterface, fromPortable, fromPlatform })
         {
-            Assert.AreSame(typeof(INemesis_Conventional), resolved.DType);
+            Assert.AreSame(typeof(INemesis_Conventional), resolved.OnePageDerivedType);
             Assert.AreSame(typeof(Nemesis_Conventional), resolved.BestUI);
             Assert.AreSame(typeof(Nemesis_ConventionalImpl), resolved.BestImpl);
         }
@@ -91,7 +91,7 @@ public sealed class Nemesis_ResolverSelectionTests
         Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual);
         foreach (var resolved in new[] { declaredConcrete, concreteCaller })
         {
-            Assert.AreSame(typeof(INemesis_Weighted), resolved.DType);
+            Assert.AreSame(typeof(INemesis_Weighted), resolved.OnePageDerivedType);
             Assert.AreSame(typeof(Nemesis_ExplicitWeighted), resolved.BestUI);
             Assert.AreSame(typeof(Nemesis_ExplicitWeightedImpl), resolved.BestImpl);
             Assert.AreNotEqual(typeof(Nemesis_Weighted), resolved.BestUI, "The conventional interface family must not displace the concrete anchor.");
@@ -99,24 +99,85 @@ public sealed class Nemesis_ResolverSelectionTests
     }
 
     [TestMethod]
-    public void MultipleDeclaredTypesUseTheCallerAnchorRatherThanTheFirstListedType()
+    public void OrderedCandidatesProposeTheFirstQualifyingTypeForEachRole()
     {
-        var declarations = DeclaredAnchor.MultipleDeclarations.GetOnePageAttribute<OnePageTypesAttribute>();
-        Assert.IsNotNull(declarations);
-        CollectionAssert.AreEqual(
-            new[] { typeof(Nemesis_ExplicitWeightedImpl), typeof(Nemesis_HintedImpl) },
-            declarations.Types.ToArray());
+        int constructions = Nemesis_SelectionMappable.ConstructionCount;
+        var forward = Framework.OnePageTypeResolver.Resolve(OrderedCandidateDeclarations.Forward, typeof(INemesis_Hinted));
+        var reverse = Framework.OnePageTypeResolver.Resolve(OrderedCandidateDeclarations.Reverse, typeof(INemesis_Hinted));
+        var conflictingUnary = Framework.OnePageTypeResolver.Resolve(OrderedCandidateDeclarations.ConflictingUnary, typeof(INemesis_Hinted));
 
-        // The copied rule only supplies a knownType for exactly one declaration.
-        // With several declarations, basedOn remains the selection anchor.
-        var resolved = new PreviewTypeEventArgs(DeclaredAnchor.MultipleDeclarations, typeof(INemesis_Conventional));
+        string actual = string.Join("\n", Snapshot(forward), Snapshot(reverse), Snapshot(conflictingUnary));
+        string expected = """
+            Forward | INemesis_Hinted | Nemesis_PriorityPlatform | Nemesis_PriorityPortable
+            Reverse | INemesis_Hinted | Nemesis_LaterPlatform | Nemesis_LaterPortable
+            ConflictingUnary | INemesis_Hinted | Nemesis_LaterPlatform | Nemesis_PriorityPortable
+            """;
+        Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual);
+        Assert.AreSame(typeof(Nemesis_PriorityPlatform), forward.BestUI);
+        Assert.AreSame(typeof(Nemesis_PriorityPortable), forward.BestImpl);
+        Assert.AreSame(typeof(Nemesis_LaterPlatform), reverse.BestUI);
+        Assert.AreSame(typeof(Nemesis_LaterPortable), reverse.BestImpl);
+        Assert.AreSame(typeof(Nemesis_LaterPlatform), conflictingUnary.BestUI);
+        Assert.AreSame(typeof(Nemesis_PriorityPortable), conflictingUnary.BestImpl);
+        Assert.AreEqual(constructions, Nemesis_SelectionMappable.ConstructionCount);
+    }
+
+    [TestMethod]
+    public void NamedCandidatesSkipAnUnavailablePlatformAndDiscoverTheComponentContract()
+    {
+        int constructions = Nemesis_SelectionMappable.ConstructionCount;
+        var resolved = Framework.OnePageTypeResolver.Resolve(NamedCandidateDeclarations.AvailableFallback, basedOn: null);
 
         string actual = Snapshot(resolved);
-        string expected = "MultipleDeclarations | INemesis_Conventional | Nemesis_Conventional | Nemesis_ConventionalImpl";
+        string expected = "AvailableFallback | INemesis_Hinted | Nemesis_PriorityPlatform | Nemesis_PriorityPortable";
         Assert.AreEqual(expected, actual);
-        Assert.AreSame(typeof(INemesis_Conventional), resolved.DType);
-        Assert.AreSame(typeof(Nemesis_Conventional), resolved.BestUI);
-        Assert.AreSame(typeof(Nemesis_ConventionalImpl), resolved.BestImpl);
+        Assert.AreSame(typeof(INemesis_Hinted), resolved.OnePageDerivedType);
+        Assert.AreSame(typeof(Nemesis_PriorityPlatform), resolved.BestUI);
+        Assert.AreSame(typeof(Nemesis_PriorityPortable), resolved.BestImpl);
+        Assert.AreEqual(constructions, Nemesis_SelectionMappable.ConstructionCount);
+    }
+
+    [TestMethod]
+    public void ExhaustedRolesReachPreviewAndTheHandlerCanCompleteTheProposal()
+    {
+        int constructions = Nemesis_SelectionMappable.ConstructionCount;
+        var observations = new List<string>();
+        var requests = new List<PreviewTypeEventArgs>();
+        using (var observation = this.WithOnDispose(
+            onInit: (_, _) => Framework.PreviewType += OnPreview,
+            onDispose: (_, _) => Framework.PreviewType -= OnPreview))
+        {
+            var partial = Framework.OnePageTypeResolver.Resolve(ExhaustedCandidateDeclarations.MissingPlatform, typeof(INemesis_Hinted));
+            var empty = Framework.OnePageTypeResolver.Resolve(ExhaustedCandidateDeclarations.MissingBoth, basedOn: null);
+
+            string actual = string.Join("\n", observations);
+            string expected = """
+                MissingPlatform | null | Nemesis_PriorityPortable
+                MissingBoth | null | null
+                """;
+            Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual);
+            Assert.AreSame(partial, requests[0]);
+            Assert.AreSame(empty, requests[1]);
+            Assert.AreSame(typeof(Nemesis_LaterPlatform), partial.BestUI);
+            Assert.AreSame(typeof(Nemesis_PriorityPortable), partial.BestImpl);
+            Assert.IsNull(empty.BestUI);
+            Assert.IsNull(empty.BestImpl);
+        }
+
+        var next = Framework.OnePageTypeResolver.Resolve(ExhaustedCandidateDeclarations.MissingPlatform, typeof(INemesis_Hinted));
+        Assert.IsNull(next.BestUI, "A type supplied to an earlier preview must not carry over to a later request.");
+        Assert.AreSame(typeof(Nemesis_PriorityPortable), next.BestImpl);
+        Assert.AreEqual(constructions, Nemesis_SelectionMappable.ConstructionCount);
+
+        void OnPreview(object? sender, PreviewTypeEventArgs request)
+        {
+            requests.Add(request);
+            observations.Add($"{request.OnePageId} | {request.BestUI?.Name ?? "null"} | {request.BestImpl?.Name ?? "null"}");
+            if (Equals(request.OnePageId, ExhaustedCandidateDeclarations.MissingPlatform))
+            {
+                request.BestUI = typeof(Nemesis_LaterPlatform);
+            }
+        }
     }
 
     [TestMethod]
@@ -132,5 +193,5 @@ public sealed class Nemesis_ResolverSelectionTests
     }
 
     private static string Snapshot(PreviewTypeEventArgs resolved)
-        => $"{resolved.OnePageId} | {resolved.DType?.Name ?? "null"} | {resolved.BestUI?.Name ?? "null"} | {resolved.BestImpl?.Name ?? "null"}";
+        => $"{resolved.OnePageId} | {resolved.OnePageDerivedType?.Name ?? "null"} | {resolved.BestUI?.Name ?? "null"} | {resolved.BestImpl?.Name ?? "null"}";
 }
