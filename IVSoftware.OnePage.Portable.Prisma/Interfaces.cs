@@ -55,6 +55,8 @@ namespace IVSoftware.OnePage.Portable
 
         [Careful("Intended to be implemented as explicit only.")]
         IOnePagePlatformContext? PlatformContext { get; set; }
+
+        void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
     }
 
     /// <summary>

@@ -9,7 +9,9 @@ using System.Text;
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
-    public class OnePageLateralImpl : OnePageMappableImpl, IOnePageLateral
+    public class OnePageLateralImpl 
+        : OnePageMappableImpl
+        , IOnePageLateral
     {
         /// <summary>
         /// Discovers an optional platform peer, then runs the overridable identity phases.
@@ -194,6 +196,11 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         private void OnPlatformPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             throw new NotImplementedException("ToDo");
+        }
+
+        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+        {
+            throw new NotImplementedException();
         }
     }
 }
