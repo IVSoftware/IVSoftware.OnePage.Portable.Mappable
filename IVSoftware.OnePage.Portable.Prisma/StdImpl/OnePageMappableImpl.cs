@@ -61,25 +61,24 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 if (Equals(_onePageId, value))
                 {
                     // Benign reentry.
-                    // Typically, this comes from IdentityInitializing when current identity is affirmed.
-                    // {631198BA-B4B9-41CD-B7FC-76939ECF5CD9}
                 }
                 else if (_onePageId.IsAuto())
                 {
-#if DEBUG
-                    switch (value.ToString())
+                    if (value.IsAuto())
                     {
-                        case "Home":
-                            break;
+                        // Auto-generated IDs are not elegible as permanent OPIDs
+                        this.ThrowPolicyException(EUDContractPolicy.IdError);
+                        return;
                     }
-
-#endif
-
-                    _onePageId = value;
-                    // Do 'not' perform validation here. The attribute validation
-                    // and replacement rules are already baked in to this method.
-                    XOP.SetBoundOPID(_onePageId);
-                    OnPropertyChanged();
+                    else
+                    {
+                        XOP.SetBoundOPID(value);
+                        if (Equals(XOP.ToOPID(), value))
+                        {
+                            _onePageId = value;
+                            OnPropertyChanged();
+                        }
+                    }
                 }
                 else
                 {
@@ -133,25 +132,33 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             get => _pxop ?? XOP; // Self-parent until joined.
             set
             {
-                if (IsImmutable)
+                if (ReferenceEquals(PXOP, value))
+                {
+                    // Benign reentry.
+                }
+                else if (XOP.ToOPID() is not { } opid ||
+                         opid.GetType().Name.IndexOf("Reserved", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    this.ThrowPolicyException(EUDContractPolicy.IdError);
+                    return;
+                }
+                else if (IsImmutable)
                 {
                     this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
                     return;
                 }
                 else
                 {
-                    if (!Equals(_pxop, value))
+                    var previousParent = _pxop;
+                    _pxop = value;
+
+                    if (!OnParentChanged(EventArgs.Empty))
                     {
-                        var previousParent = _pxop;
-                        _pxop = value;
-                        if (!OnParentChanged(EventArgs.Empty)) // Adds new or merges existing OPID.
-                        {
-                            // A handled policy rejection or lookup veto must not announce adoption.
-                            _pxop = previousParent;
-                            return;
-                        }
-                        OnPropertyChanged();
+                        _pxop = previousParent;
+                        return;
                     }
+
+                    OnPropertyChanged();
                 }
             }
         }
