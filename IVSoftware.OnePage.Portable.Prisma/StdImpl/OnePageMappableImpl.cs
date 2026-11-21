@@ -129,7 +129,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// </summary>
         public XElement PXOP
         {
-            get => _pxop ?? XOP; // Self-parent until joined.
+            get => XOP.Parent ?? XOP;
             set
             {
                 if (ReferenceEquals(PXOP, value))
@@ -137,7 +137,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                     // Benign reentry.
                 }
                 else if (XOP.ToOPID() is not { } opid ||
-                         opid.GetType().Name.IndexOf("Reserved", StringComparison.OrdinalIgnoreCase) >= 0)
+                         opid.GetType().Name.IndexOf("Reserved", StringComparison.Ordinal) >= 0)
                 {
                     this.ThrowPolicyException(EUDContractPolicy.IdError);
                     return;
@@ -149,54 +149,48 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 }
                 else
                 {
-                    var previousParent = _pxop;
-                    _pxop = value;
-
-                    if (!OnParentChanged(EventArgs.Empty))
+                    if (OnParentChanged(value, EventArgs.Empty))
                     {
-                        _pxop = previousParent;
-                        return;
+                        OnPropertyChanged();
                     }
-
-                    OnPropertyChanged();
                 }
             }
         }
-        XElement? _pxop = null;
 
         /// <summary>
         /// Adopts the requested parent and reports whether canonical-node admission succeeded.
         /// </summary>
-        protected virtual bool OnParentChanged(EventArgs e)
+        protected virtual bool OnParentChanged(XElement requestedParent, EventArgs e)
         {
-            if (PXOP is null)
+            if (requestedParent is null)
             {
-                Debug.Fail("ADVISORY - First Time BENIGN.");
-                // Whoever the parent used to be, isn't anymore.
-                XOP.Remove();
+                throw new ArgumentNullException(nameof(requestedParent));
+            }
+
+            if (requestedParent.Elements().SingleOrDefault(element => Equals(element.ToOPID(), OnePageId))
+                is { } mergeTo)
+            {
+                var merged = _xop.MergeTo(mergeTo);
+                if (!ReferenceEquals(merged, mergeTo))
+                {
+                    return false;
+                }
+
+                _xop = merged;
             }
             else
             {
-                if (PXOP.Elements().SingleOrDefault(_ => Equals(_.ToOPID(), OnePageId)) is { } mergeTo)
+                // Detach first so Add moves the owned node instead of cloning it.
+                if (XOP.Parent is not null)
                 {
-                    var merged = _xop.MergeTo(mergeTo);
-                    if (!ReferenceEquals(merged, mergeTo)) return false;
-                    _xop = merged;
+                    XOP.Remove();
                 }
-                else
-                {
-                    // Detach first so Add moves the owned node instead of cloning it.
-                    if (XOP.Parent is not null)
-                    {
-                        XOP.Remove();
-                    }
-                    PXOP.Add(XOP);
-                }
-                if (DKL is not null)
-                {
-                    Debug.Fail("ADVISORY - First Time validate indexing.");
-                }
+
+                requestedParent.Add(XOP);
             }
+
+            DKL?.StartOrRestartDLKAuditWDT();
+
             return true;
         }
 

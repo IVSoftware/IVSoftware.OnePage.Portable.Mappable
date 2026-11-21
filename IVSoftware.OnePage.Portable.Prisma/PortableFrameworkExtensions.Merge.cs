@@ -1,6 +1,7 @@
 using IVSoftware.OnePage.Portable.Collections;
 using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.Portable;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
@@ -170,4 +171,38 @@ public static partial class PortableFrameworkExtensions
             dest[entry.Key] = value;
         }
     }
+
+    public static void StartOrRestartDLKAuditWDT(this DualKeyLookup? _)
+    {
+        if (_ is DualKeyLookup)
+        {
+            WDTDKLAudit.StartOrRestart();
+        }
+    }
+
+    private static WatchdogTimer WDTDKLAudit
+    {
+        get
+        {
+            if (_wdtDKLAudit is null)
+            {
+                _wdtDKLAudit = new WatchdogTimer();
+
+                // VAR LIST OF KVP
+                _wdtDKLAudit.RanToCompletion += (sender, e) =>
+                {
+                    foreach (var xdeck in Framework.Model.Descendants(nameof(StdOnePageXElementName.deck)))
+                    {
+
+                    }
+                    // FOR EACH DECK IN MODEL
+                    //   FOR EACH XOP.Has<ENUM>() or otherwise detects OPID ADD to LIST of KVP
+                    // Run reconciler with the DLK collection
+                    // Add or remove 
+                };
+            }
+            return _wdtDKLAudit;
+        }
+    }
+    private static WatchdogTimer? _wdtDKLAudit = null;
 }
