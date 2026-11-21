@@ -46,6 +46,7 @@
     <!-- Satisfy both XBoundObject and Disposable's Threading minimum in the initial package graph. -->
     <PackageReference Include="IVSoftware.Portable.Threading" Version="2.0.0" />
     <PackageReference Include="IVSoftware.Portable.WatchdogTimer" Version="2.0.0-rc" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />

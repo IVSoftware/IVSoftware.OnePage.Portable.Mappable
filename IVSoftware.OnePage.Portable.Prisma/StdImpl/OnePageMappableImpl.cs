@@ -3,6 +3,7 @@ using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
+using Newtonsoft.Json;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
@@ -37,8 +38,12 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     /// live bindings to an existing canonical node under the existing merge rules.
     /// See README/identity-and-laterals.md for the construction-order contract and history.
     /// </remarks>
+
+    [JsonObject(MemberSerialization.OptIn)]
     public class OnePageMappableImpl : IOnePageMappable
     {
+        public OnePageMappableImpl() { }
+
         /// <summary>
         /// Reads the stored OPID without side effects; writes perform the explicit identity transition.
         /// </summary>
@@ -167,7 +172,10 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 throw new ArgumentNullException(nameof(requestedParent));
             }
 
-            if (requestedParent.Elements().SingleOrDefault(element => Equals(element.ToOPID(), OnePageId))
+            if (
+                requestedParent
+                .Elements()
+                .SingleOrDefault(element => Equals(element.ToOPID(), OnePageId))
                 is { } mergeTo)
             {
                 var merged = _xop.MergeTo(mergeTo);
