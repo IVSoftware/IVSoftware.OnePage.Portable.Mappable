@@ -1,0 +1,10 @@
+Rename OnePage Components to SasQuatch Components across the local ecosystem
+
+Rename the Portable and MAUI projects, namespaces, and assembly/package identities.
+Update XAML mappings, source consumers, protected test identity strings, and active
+documentation while preserving behavior and historical recovery records.
+
+Validation: 356 files verified as exact identity substitutions; 142 project and
+solution references resolve. FWBOK and Components tests remain blocked by existing
+incompatibilities with the maintained OnePage API; no compatibility repair is
+included in this rename.
