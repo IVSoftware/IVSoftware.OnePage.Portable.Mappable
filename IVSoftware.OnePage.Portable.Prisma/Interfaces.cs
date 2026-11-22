@@ -56,6 +56,9 @@ namespace IVSoftware.OnePage.Portable
         [Careful("Intended to be implemented as explicit only.")]
         IOnePagePlatformContext? PlatformContext { get; set; }
 
+        /// <summary>
+        /// Allows portable lateral to track native property changes.
+        /// </summary>
         void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
     }
 
@@ -84,11 +87,6 @@ namespace IVSoftware.OnePage.Portable
         /// Intended to be exposed as explicit only.
         /// </remarks>
         new IOnePagePortableContext? PortableContext { get; }
-
-        /// <summary>
-        /// Allows portable lateral to track native property changes.
-        /// </summary>
-        void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
     }
 
     [OnePageDerivedType(false)]
