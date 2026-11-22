@@ -1,6 +1,5 @@
 ﻿using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable;
-using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
@@ -51,17 +50,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 return;
             }
 
-            foreach (var ancestor in XOP.AncestorsAndSelf())
-            {
-                if (ancestor.To<IOnePageClickableSink>() is { } sink)
-                {
-                    await sink.SinkClickableEvent(this, e);
-                    if (e.Handled)
-                    {
-                        break;
-                    }
-                }
-            }
+            await this.WalkSinksAsync(e);
         }
 
         public bool WidthTracksHeight

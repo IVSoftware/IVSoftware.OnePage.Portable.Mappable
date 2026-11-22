@@ -275,9 +275,9 @@ public sealed class Nemesis_MappableAdmissionTests
             onDispose: (_, _) => Framework.PreviewType -= Preview))
         {
             witness.WriteLine($"{scenario}: construct:start; preview handler subscribed");
-            OnePageMappableImpl portable = scenario switch
+            IOnePagePortableContext portable = scenario switch
             {
-                "PortableOnly" => new OnePageMappableImpl(),
+                "PortableOnly" => new Nemesis_PortableOnlyImpl(),
                 "Discovered" => new NemesisPlatformLateralImpl(),
                 "PreviewSupplied" => new NemesisPreviewSuppliedImpl(),
                 _ => throw new AssertFailedException($"Unknown construction scenario: {scenario}"),
@@ -327,9 +327,9 @@ public sealed class Nemesis_MappableAdmissionTests
         // An explicit platform-first adapter avoids resolver policy while admission is
         // under test. The standalone constructor's diagnostic is checked independently.
         var platform = new Nemesis_AdmissionPlatform();
-        var portable = new OnePageMappableImpl(platform);
+        var portable = new Nemesis_AdmissionPortable(platform);
         platform.Attach(portable);
-        return portable;
+        return portable.MappableContext;
     }
 
     /// <summary>
@@ -340,14 +340,35 @@ public sealed class Nemesis_MappableAdmissionTests
     /// </remarks>
     private sealed class Nemesis_AdmissionPlatform : IOnePagePlatformContext
     {
-        private OnePageMappableImpl _portable = null!;
-        public void Attach(OnePageMappableImpl portable) => _portable = portable;
+        private IOnePagePortableContext _portable = null!;
+        public void Attach(IOnePagePortableContext portable) => _portable = portable;
         public Enum OnePageId { get => _portable.OnePageId; set => _portable.OnePageId = value; }
         public XElement XOP => _portable.XOP;
         public XElement PXOP { get => _portable.PXOP; set => _portable.PXOP = value; }
         public DualKeyLookup? DKL => _portable.DKL;
         public IOnePagePortableContext PortableContext => _portable;
         public IOnePagePlatformContext PlatformContext => this;
+        IOnePagePortableContext? IOnePageLateral.PortableContext { get => _portable; set => _portable = value!; }
+        IOnePagePlatformContext? IOnePageLateral.PlatformContext
+        {
+            get => this;
+            set { if (!ReferenceEquals(value, this)) throw new InvalidOperationException("The platform fixture represents itself."); }
+        }
+        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+            => ((IOnePageLateral)_portable).RaisePortablePropertyChanged(e);
         public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    /// <summary>
+    /// Supplies the maintained lateral connection while admission tests inspect its mappable owner.
+    /// </summary>
+    /// <remarks>
+    /// - Authorship: Nemesis; preserves the existing admission scenarios and expected snapshots.
+    /// </remarks>
+    private sealed class Nemesis_AdmissionPortable : OnePageLateralImpl, IOnePagePortableContext
+    {
+        public Nemesis_AdmissionPortable(IOnePagePlatformContext platform) : base(platform) { }
+        void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+            => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
     }
 }

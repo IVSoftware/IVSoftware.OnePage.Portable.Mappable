@@ -28,7 +28,7 @@ public static class Nemesis_MappableLifecycleFixtures
     /// <remarks>
     /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
     /// </remarks>
-    public sealed class NemesisLifecycleBilateralImpl : OnePageMappableImpl
+    public sealed class NemesisLifecycleBilateralImpl : OnePageLateralImpl, IOnePagePortableContext
     {
         public NemesisLifecycleBilateralImpl() => CompleteConstructor();
 
@@ -38,6 +38,9 @@ public static class Nemesis_MappableLifecycleFixtures
         public List<string> Trace { get; } = [];
         public InitializingIdentityEventArgs? InitializingArguments { get; private set; }
         public int CreationEventsDuringConstruction { get; private set; }
+
+        void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+            => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
 
         protected override void OnIdentityInitializing(InitializingIdentityEventArgs e)
         {
@@ -98,7 +101,7 @@ public static class Nemesis_MappableLifecycleFixtures
     /// </remarks>
     public sealed class NemesisLifecycleBilateral : IOnePagePlatformContext
     {
-        private readonly NemesisLifecycleBilateralImpl _portable;
+        private NemesisLifecycleBilateralImpl _portable = null!;
 
         public NemesisLifecycleBilateral()
         {
@@ -113,7 +116,7 @@ public static class Nemesis_MappableLifecycleFixtures
             _portable = (NemesisLifecycleBilateralImpl)portable;
             XOP.SetBoundAttributeValue(portable, "peer");
             OriginalBinding = (XBoundAttribute)XOP.Attribute("peer")!;
-            _portable.PlatformContext = this;
+            ((IOnePageLateral)_portable).PlatformContext = this;
         }
 
         public XBoundAttribute OriginalBinding { get; }
@@ -123,6 +126,14 @@ public static class Nemesis_MappableLifecycleFixtures
         public DualKeyLookup? DKL => _portable.DKL;
         public IOnePagePortableContext PortableContext => _portable;
         public IOnePagePlatformContext PlatformContext => this;
+        IOnePagePortableContext? IOnePageLateral.PortableContext { get => _portable; set => _portable = (NemesisLifecycleBilateralImpl)value!; }
+        IOnePagePlatformContext? IOnePageLateral.PlatformContext
+        {
+            get => this;
+            set { if (!ReferenceEquals(value, this)) throw new InvalidOperationException("The platform fixture represents itself."); }
+        }
+        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+            => ((IOnePageLateral)_portable).RaisePortablePropertyChanged(e);
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public void Emit(string propertyName)
@@ -152,6 +163,14 @@ public static class Nemesis_MappableLifecycleFixtures
         public DualKeyLookup? DKL => Portable.DKL;
         public IOnePagePortableContext? PortableContext => _portable;
         public IOnePagePlatformContext PlatformContext => this;
+        IOnePagePortableContext? IOnePageLateral.PortableContext { get => _portable; set => _portable = value; }
+        IOnePagePlatformContext? IOnePageLateral.PlatformContext
+        {
+            get => this;
+            set { if (!ReferenceEquals(value, this)) throw new InvalidOperationException("The platform fixture represents itself."); }
+        }
+        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+            => ((IOnePageLateral)Portable).RaisePortablePropertyChanged(e);
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public void Emit(string propertyName)
@@ -165,7 +184,7 @@ public static class Nemesis_MappableLifecycleFixtures
     /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
     /// - This is the ordering used by the historical ContentDeckManager override.
     /// </remarks>
-    public sealed class NemesisLifecycleAfterBaseImpl : OnePageMappableImpl
+    public sealed class NemesisLifecycleAfterBaseImpl : OnePageLateralImpl, IOnePagePortableContext
     {
         public NemesisLifecycleAfterBaseImpl(IOnePagePlatformContext platform) : base(platform)
         {
@@ -174,6 +193,9 @@ public static class Nemesis_MappableLifecycleFixtures
 
         public List<string> Trace { get; } = [];
         public Enum? IdentitySeenInInitializingEvent { get; private set; }
+
+        void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+            => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
 
         protected override void OnIdentityInitializing(InitializingIdentityEventArgs e)
         {

@@ -1,6 +1,7 @@
 using System.Reflection;
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Enums;
+using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
@@ -15,6 +16,26 @@ namespace IVSoftware.OnePage.Portable;
 /// </summary>
 public static partial class PortableFrameworkExtensions
 {
+    /// <summary>
+    /// Routes a clickable event through XML ancestry until a sink handles it.
+    /// </summary>
+    internal static async Task WalkSinksAsync(
+        this IOnePageMappable source,
+        ClickableEventArgs e)
+    {
+        foreach (XElement ancestor in source.XOP.AncestorsAndSelf())
+        {
+            if (ancestor.To<IOnePageClickableSink>() is { } sink)
+            {
+                await sink.SinkClickableEvent(source, e);
+                if (e.Handled)
+                {
+                    break;
+                }
+            }
+        }
+    }
+
         /// <summary>
         /// Bilateral-construction linchpin: finds the existing XBA for the mappable or its platform peer.
         /// </summary>

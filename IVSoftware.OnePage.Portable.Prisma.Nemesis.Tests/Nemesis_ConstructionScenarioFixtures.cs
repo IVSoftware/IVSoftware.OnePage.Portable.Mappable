@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.StdImpl;
+using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
@@ -44,6 +45,18 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
     public DualKeyLookup? DKL => _portable.DKL;
     public IOnePagePortableContext PortableContext => _portable;
     public IOnePagePlatformContext PlatformContext => this;
+    IOnePagePortableContext? IOnePageLateral.PortableContext
+    {
+        get => _portable;
+        set { if (!ReferenceEquals(value, _portable)) throw new InvalidOperationException("The fixture retains its original portable peer."); }
+    }
+    IOnePagePlatformContext? IOnePageLateral.PlatformContext
+    {
+        get => this;
+        set { if (!ReferenceEquals(value, this)) throw new InvalidOperationException("The platform fixture represents itself."); }
+    }
+    void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+        => ((IOnePageLateral)_portable).RaisePortablePropertyChanged(e);
     public event PropertyChangedEventHandler? PropertyChanged;
     public void Emit(string propertyName) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }
@@ -54,10 +67,12 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// </remarks>
-public sealed class NemesisPlatformLateralImpl : OnePageMappableImpl
+public sealed class NemesisPlatformLateralImpl : OnePageLateralImpl, IOnePagePortableContext
 {
     public static int ConstructionCount { get; private set; }
     public NemesisPlatformLateralImpl() => ConstructionCount++;
+    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
 }
 
 /// <summary>
@@ -67,8 +82,22 @@ public sealed class NemesisPlatformLateralImpl : OnePageMappableImpl
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// - A preview handler must supply NemesisPlatformLateral for this scenario.
 /// </remarks>
-public sealed class NemesisPreviewSuppliedImpl : OnePageMappableImpl
+public sealed class NemesisPreviewSuppliedImpl : OnePageLateralImpl, IOnePagePortableContext
 {
     public static int ConstructionCount { get; private set; }
     public NemesisPreviewSuppliedImpl() => ConstructionCount++;
+    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
+}
+
+/// <summary>
+/// Exercises optional platform discovery through the maintained lateral owner.
+/// </summary>
+/// <remarks>
+/// - Authorship: Nemesis; portable-only counterpart for the existing construction scenario.
+/// </remarks>
+public sealed class Nemesis_PortableOnlyImpl : OnePageLateralImpl, IOnePagePortableContext
+{
+    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
 }

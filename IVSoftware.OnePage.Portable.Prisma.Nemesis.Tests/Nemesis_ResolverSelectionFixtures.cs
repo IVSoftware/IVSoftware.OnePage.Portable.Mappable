@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.SelectionFixtures;
@@ -116,8 +117,22 @@ public static class Nemesis_ResolverSelectionFixtures
         public XElement XOP { get; } = new("fixture");
         public XElement PXOP { get; set; }
         public DualKeyLookup? DKL => null;
-        public IOnePagePortableContext? PortableContext => this as IOnePagePortableContext;
-        public IOnePagePlatformContext? PlatformContext => this as IOnePagePlatformContext;
+        public IOnePagePortableContext? PortableContext
+        {
+            get => this as IOnePagePortableContext;
+            set => throw new NotSupportedException("Type-only resolver candidates must not attach laterals.");
+        }
+        public IOnePagePlatformContext? PlatformContext
+        {
+            get => this as IOnePagePlatformContext;
+            set => throw new NotSupportedException("Type-only resolver candidates must not attach laterals.");
+        }
+
+        public void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+            => throw new NotSupportedException("Type-only resolver candidates must not deliver notifications.");
+
+        public void OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+            => throw new NotSupportedException("Type-only resolver candidates must not deliver notifications.");
 
         public event PropertyChangedEventHandler? PropertyChanged;
 

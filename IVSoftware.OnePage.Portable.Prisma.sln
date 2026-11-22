@@ -6,12 +6,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests", "IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests\IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.csproj", "{F91E98D2-BC62-4538-B7D2-D025D2375412}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests", "IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests\IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests.csproj", "{A7E98BAA-1D71-46FC-A00B-13169B26A824}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A7E98BAA-1D71-46FC-A00B-13169B26A824}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7E98BAA-1D71-46FC-A00B-13169B26A824}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7E98BAA-1D71-46FC-A00B-13169B26A824}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7E98BAA-1D71-46FC-A00B-13169B26A824}.Release|Any CPU.Build.0 = Release|Any CPU
 		{53D028D2-25D1-475B-9588-A07C69326D3D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{53D028D2-25D1-475B-9588-A07C69326D3D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{53D028D2-25D1-475B-9588-A07C69326D3D}.Release|Any CPU.ActiveCfg = Release|Any CPU

@@ -92,7 +92,16 @@ namespace IVSoftware.OnePage.Portable
     [OnePageDerivedType(false)]
     public interface IOnePageClickableSource : IOnePageMappable
     {
+        /// <summary>
+        /// Dispatches clickable input and awaits its owned processing.
+        /// </summary>
+        /// <remarks>
+        /// Preserve the awaited sink and flow chain through any intermediate modals.
+        /// ClickableEventArgs carries state and results; the returned Task supplies
+        /// the completion boundary for the processing this source awaits.
+        /// </remarks>
         Task PerformClickableEvent(object? sender, ClickableEventArgs e);
+
         OnePageModifier Modifiers { get; }
     }
 
@@ -111,9 +120,26 @@ namespace IVSoftware.OnePage.Portable
         string FontFamily { get; set; }
     }
 
+    /// <summary>
+    /// Acts as a clickable sink, optionally intercepting or reacting to click
+    /// events bubbling up from XML-bound OnePageClickable descendants.
+    /// </summary>
     public interface IOnePageClickableSink
     {
+        /// <summary>
+        /// Processes descendant input and awaits any flow this sink owns.
+        /// </summary>
+        /// <remarks>
+        /// Claim input with Handled before awaiting owned work. Await the complete
+        /// flow, including intermediate modal results, before returning. The flow
+        /// owns asynchronous settlement; setting Result or Handled is not a
+        /// completion signal. Expected cancellation and supersession settle normally.
+        /// </remarks>
         Task SinkClickableEvent(object sender, ClickableEventArgs e);
+
+        /// <summary>
+        /// The relayed notification - aggregated from any bubbled up child event;
+        /// </summary>
         event EventHandler<ClickableEventArgs>? DescendantClickableEvent;
     }
 }

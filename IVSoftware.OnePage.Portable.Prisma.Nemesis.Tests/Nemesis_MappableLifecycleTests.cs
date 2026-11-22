@@ -147,10 +147,10 @@ public sealed class Nemesis_MappableLifecycleTests
         oldPlatform.Emit("OldBefore");
 
         var replacement = new NemesisLifecycleReplacement(portable);
-        portable.PlatformContext = replacement;
+        ((IOnePageLateral)portable).PlatformContext = replacement;
         oldPlatform.Emit("OldAfter");
         replacement.Emit("NewAfter");
-        portable.PlatformContext = replacement;
+        ((IOnePageLateral)portable).PlatformContext = replacement;
 
         string actual = string.Join("\n", observed.Select(observation =>
             $"{(ReferenceEquals(observation.Sender, portable) ? "portable" : "platform")}:{observation.Args.PropertyName}:{observation.Args.GetType().Name}"));

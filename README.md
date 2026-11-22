@@ -141,8 +141,15 @@ historical documentation gaps. Older API examples remain subject to Prisma revie
 
 ## Source development and verification
 
-Open `IVSoftware.OnePage.Portable.Prisma.sln`. Its handwritten and Nemesis peer
-projects reference the library source directly.
+Open `IVSoftware.OnePage.Portable.Prisma.sln` for the maintained foundation and
+Nemesis peers. The verification projects reference the library source directly.
+
+The [WinForms Nemesis bench](IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests/README.md)
+adds real native Button/TextBox lateral verification alongside the portable Nemesis
+suite. Both Nemesis suites are included in this solution; the handwritten project
+currently remains outside it and is reported separately. Run the native and portable
+checks with `verification/run-winforms-nemesis.ps1`; its README describes the optional
+handwritten run, installed-package verification and platform limits.
 
 As of November 18, 2026, OPC Portable, OPC MAUI, ESP Portable and ESP MAUI also
 reference this project directly instead of the `IVSoftware.OnePage.Portable`
