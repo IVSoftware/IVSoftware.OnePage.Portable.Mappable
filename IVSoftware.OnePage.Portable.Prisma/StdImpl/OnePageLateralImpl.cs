@@ -5,10 +5,18 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
+    enum LateralRole
+    {
+        Undefined,
+        Portable,
+        Platform,
+    }
+
     public class OnePageLateralImpl 
         : OnePageMappableImpl
         , IOnePageLateral
@@ -18,6 +26,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// </summary>
         public OnePageLateralImpl()
         {
+            // Returns the PreviewType post-approval event.
             var e = Framework.OnePageTypeResolver.Resolve(OnePageId, GetType());
 
             if (e.BestUI is not null)
@@ -186,15 +195,95 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// </remarks>
         public event EventHandler? IdentityInitialized;
 
+        private LateralRole LateralRole
+        {
+            get
+            {
+                if (_lateralRole is null)
+                {
+                    if (this is IOnePagePortableContext)
+                    {
+                        _lateralRole = LateralRole.Portable;
+                    }
+                    else if (this is IOnePagePlatformContext)
+                    {
+                        _lateralRole = LateralRole.Platform;
+                    }
+                    else
+                    {
+                        _lateralRole = LateralRole.Undefined;
+                    }
+                }
+                return _lateralRole.Value;
+            }
+        }
+        private LateralRole? _lateralRole = null;
 
+
+        /// <summary>
+        /// Publishes a platform-origin notification using the active platform peer as sender when available.
+        /// </summary>
+        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+            => OnPlatformPropertyChanged(_platformContext ?? (object)this, e);
+
+        /// <summary>
+        /// Preserves platform origin while suppressing portable echoes and synchronous reentry for the same property.
+        /// </summary>
         private void OnPlatformPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            throw new NotImplementedException("ToDo");
+            if (e is PortablePropertyChangedEventArgs || !_forwardingPlatformProperties.Add(e.PropertyName))
+            {
+                return;
+            }
+
+            try
+            {
+                OnPropertyChanged(sender, e as PlatformPropertyChangedEventArgs ?? new PlatformPropertyChangedEventArgs(e));
+            }
+            finally
+            {
+                _forwardingPlatformProperties.Remove(e.PropertyName);
+            }
+        }
+        private readonly HashSet<string?> _forwardingPlatformProperties = new();
+
+        /// <summary>
+        /// Marks local notifications by lateral role before entering the shared notification pipeline.
+        /// </summary>
+        protected override void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        {
+            switch (LateralRole)
+            {
+                case LateralRole.Undefined:
+                    OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
+                    break;
+                case LateralRole.Portable:
+                    OnPropertyChanged(this, new PortablePropertyChangedEventArgs(this, propertyName));
+                    break;
+                case LateralRole.Platform:
+                    OnPropertyChanged(this, new PlatformPropertyChangedEventArgs(new PropertyChangedEventArgs(propertyName)));
+                    break;
+                default:
+                    this.ThrowHard<NotSupportedException>($"The {LateralRole.ToFullKey()} case is not supported.");
+                    break;
+            }
         }
 
-        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
+        protected override void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            throw new NotImplementedException();
+            switch (LateralRole)
+            {
+                case LateralRole.Undefined:
+                    break;
+                case LateralRole.Portable:
+                    break;
+                case LateralRole.Platform:
+                    break;
+                default:
+                    this.ThrowHard<NotSupportedException>($"The {LateralRole.ToFullKey()} case is not supported.");
+                    break;
+            }
+            base.OnPropertyChanged(sender, e);
         }
     }
 }

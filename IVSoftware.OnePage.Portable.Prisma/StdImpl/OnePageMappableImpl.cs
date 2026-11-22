@@ -106,7 +106,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = OnePageMappableId.Create.Auto();
 
-
         public XElement XOP
         {
             get => _xop;
@@ -276,8 +275,10 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             return e;
         }
 
-        // This needs to be New otherwise SO.
-        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        /// <summary>
+        /// Raises a portable-origin notification unless a derived class supplies its own origin policy.
+        /// </summary>
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
             OnPropertyChanged(this, new PortablePropertyChangedEventArgs(this, propertyName));
 
         protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
