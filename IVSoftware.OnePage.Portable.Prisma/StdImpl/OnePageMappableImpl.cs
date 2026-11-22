@@ -24,14 +24,12 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     /// <remarks>
     /// Reading OnePageId must remain a field read. An earlier Hello World specialization
     /// assigned identity from its getter, allowing an incidental read during construction
-    /// to bind an OPID and raise notifications. The initializing hook gives derived classes
-    /// an explicit place for those decisions and their observable side effects instead.
+    /// to bind an OPID and raise notifications. Keep those decisions in explicit setters
+    /// and in the composing lateral's identity-initialization hooks instead.
     ///
-    /// Both constructors establish the optional platform context, call the virtual
-    /// OnIdentityInitializing hook, and then call OnIdentityInitialized. These calls
-    /// occur inside this base constructor, before the derived constructor body runs.
-    /// Derived overrides control this phase; they cannot assume later constructor work
-    /// has already completed. Binding and notifications can occur during the phase.
+    /// This owner does not construct or attach lateral endpoints. OnePageLateralImpl
+    /// composes it and retains the same instance on both sides of the pair. Its lateral
+    /// constructors own discovery, reciprocal attachment and identity-initialization hooks.
     ///
     /// Identity initialization and canonical XOP admission are separate steps. A component
     /// starts with a provisional node and an auto ID; later admission can transfer its

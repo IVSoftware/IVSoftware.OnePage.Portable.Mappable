@@ -2,6 +2,12 @@
 
 `TestClass_Portable` is an empty scaffold for new handwritten Prisma tests.
 
+`LateralCompositionTests` exercises the shared `OnePageMappableImpl` owner,
+reciprocal attachment, binding retention, notification origins, replacement and
+ownership rejection. It also covers concrete platform-first construction and
+portable-role construction through the real resolver and application preview hook.
+These regression cases were added at FAF; they have not been built or executed.
+
 The scaffold includes a portable `NormalizeResult` helper for snapshot comparisons.
 The project targets .NET 10 and runs through the direct executable MSTest runner.
 
