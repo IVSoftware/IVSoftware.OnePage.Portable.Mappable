@@ -59,9 +59,11 @@ namespace IVSoftware.OnePage.Portable.Events
         private bool _handled;
 
         /// <summary>
-        /// Exposes caller-managed sink membership for this event, without visit order.
+        /// Records sink-owned visit membership for this event, without visit order.
         /// </summary>
         /// <remarks>
+        /// Each participating sink adds itself before raising DescendantClickableEvent.
+        /// A repeated visit is a reentry fault reported through Common.ThrowHard.
         /// The standard sink walker neither populates nor consults this set.
         /// </remarks>
         public HashSet<IOnePageClickableSink> Visited { get; } = new();

@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.StdImpl;
+using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
 namespace IVSoftware.OnePage.Portable.MSTest;

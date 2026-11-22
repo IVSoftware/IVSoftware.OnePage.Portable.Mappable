@@ -86,10 +86,17 @@ Verified on ASTRALIS with SDK 10.0.100 and .NET runtime 10.0.13:
 | WinForms Nemesis bench | 9 passed, 0 failed, 0 skipped |
 | Existing portable Nemesis suite | 38 passed, 0 failed, 0 skipped |
 | Included-solution test total | 47 passed |
-| Handwritten project, outside the solution | Build blocked by missing `IVSoftware.Portable.Xml.Linq` import in `LateralCompositionTests.cs` |
+| Handwritten project, outside the solution | 10 passed, 0 failed, 0 skipped (separate approved follow-up) |
 
-The handwritten source was left untouched pending explicit approval under the
-Nemesis authorship protection. It is not counted in the solution result.
+The developer approved adding only `using IVSoftware.Portable.Xml.Linq;` to
+`LateralCompositionTests.cs`. The handwritten follow-up then built and passed all
+10 tests through its direct executable runner. A byte-level SHA256 check verified
+that removing the inserted import reproduces the original file exactly; assertions,
+snapshots, encoding and existing line endings remain unchanged. This separate suite
+is not counted in the included-solution total above. Its build emitted two existing
+CS8604 nullable warnings in the foundation's `PreviewTypeEventArgs.cs` and no errors.
+Evidence is under `verification/results/handwritten/`: `build.log`, `handwritten.trx`
+and `import-preservation.txt`.
 
 The existing generated fixtures were adapted to the current `OnePageLateralImpl`
 and explicit context contracts. Their assertions and expected snapshots were
