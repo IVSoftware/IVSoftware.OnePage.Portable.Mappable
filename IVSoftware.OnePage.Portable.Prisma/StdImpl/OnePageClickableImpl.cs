@@ -11,6 +11,14 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     {
         public OnePageClickableImpl() { }
 
+        /// <summary>
+        /// Creates the portable clickable on the platform peer's existing XOP.
+        /// </summary>
+        public OnePageClickableImpl(IOnePagePlatformContext platformContext)
+            : base((platformContext ?? throw new ArgumentNullException(nameof(platformContext))).XOP)
+        {
+        }
+
         public event EventHandler? Clicked;
         public event EventHandler? Pressed;
         public event EventHandler? LongPressed;

@@ -44,6 +44,15 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     {
         public OnePageMappableImpl() { }
 
+        public OnePageMappableImpl(XElement? xop)
+        {
+            if (xop is not null)
+            {
+                _xop = xop;
+                _onePageId = xop.ToOPID() ?? _onePageId;
+            }
+        }
+
         /// <summary>
         /// Reads the stored OPID without side effects; writes perform the explicit identity transition.
         /// </summary>
@@ -57,6 +66,8 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// A different value after a declared ID has been selected is a policy violation.
         /// Keep these mutations in the setter and initialization hooks, never the getter.
         /// </remarks>
+
+        [JsonProperty]
         public Enum OnePageId
         {
             // A read is observation only. Do not restore lazy identity initialization here.
@@ -221,6 +232,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             }
         }
         DualKeyLookup? _dkl = null;
+
 
         /// <summary>
         /// Receives component events explicitly dispatched through this instance's RaiseEvent method.

@@ -16,12 +16,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// <summary>
         /// Discovers an optional platform peer, then runs the overridable identity phases.
         /// </summary>
-        /// <remarks>
-        /// - OPQ eliminates the XOP race conditions by NOT ALLOWING xop args in CTors.
-        /// - By late binding XOP, we can cede identity (which is probably temporary
-        ///   anyway) to an XOP with an immutable ID, and perform an orderly 
-        ///   transfer of existing nodes and attributes to the permanent node.
-        /// </remarks>
         public OnePageLateralImpl()
         {
             var e = Framework.OnePageTypeResolver.Resolve(OnePageId, GetType());
