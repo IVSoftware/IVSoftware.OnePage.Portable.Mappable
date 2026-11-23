@@ -92,9 +92,9 @@ namespace IVSoftware.OnePage.Portable.MSTest
             IOnePagePlatformContext? IOnePageLateral.PlatformContext { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-                OnPropertyChanged(new PlatformPropertyChangedEventArgs(this, propertyName));
+                OnPropertyChanged(this, new PlatformPropertyChangedEventArgs(this, propertyName));
 
-            protected virtual void OnPropertyChanged(PropertyChangedEventArgs e)
+            protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
             {
                 PropertyChanged?.Invoke(this, e);
             }
