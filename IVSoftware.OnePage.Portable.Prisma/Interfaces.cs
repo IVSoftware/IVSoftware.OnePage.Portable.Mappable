@@ -84,7 +84,7 @@ namespace IVSoftware.OnePage.Portable
         /// Implement this property explicitly.
         /// </remarks>
         [Careful("Explicit call only")]
-        new IOnePagePortableContext? PortableContext { get; set; }
+        new IOnePagePortableContext PortableContext { get; set; }
 
         /// <summary>
         /// Receives a property change from the portable peer.
