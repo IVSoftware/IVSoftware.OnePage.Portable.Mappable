@@ -1,5 +1,7 @@
-﻿using IVSoftware.OnePage.Portable.Events;
+﻿using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
@@ -18,10 +20,11 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     /// </summary>
     public enum OnePageMappableId { Create }
 
-    [JsonObject(MemberSerialization.OptIn)]
+    [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitApproval)]
     public class OnePageMappableImpl 
         : IOnePageMappable
         , IOnePagePortableContext
+        , IOnePageLateral
     {
         public OnePageMappableImpl() { }
 
@@ -140,9 +143,31 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             }
         }
 
+        /// <summary>
+        /// Special access for lateral management.
+        /// </summary>
+        IOnePagePortableContext? IOnePageLateral.PortableContext 
+        {
+            get => PortableContext;
+            [Careful("Explicit call only")]
+            set
+            {
+                if(value is null)
+                {
+                    this.ThrowHard<NullReferenceException>($"{nameof(PortableContext)} cannot be null.");
+                }
+                else
+                {
+                    PortableContext = value;
+                }
+            }
+        }
+
         public IOnePagePortableContext PortableContext
         {
             get => _portableContext;
+
+            [Careful("Explicit call only")]
             private set
             {
                 if (!Equals(_portableContext, value))
@@ -154,10 +179,20 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         }
         IOnePagePortableContext _portableContext = null!;
 
+        /// <summary>
+        /// Special access for lateral management.
+        /// </summary>
+        IOnePagePlatformContext? IOnePageLateral.PlatformContext
+        { 
+            get => PlatformContext; 
+            set => PlatformContext = value; 
+        }
 
         public IOnePagePlatformContext? PlatformContext
         {
             get => _platformContext;
+
+            [Careful("Explicit call only")]
             private set
             {
                 if (!Equals(_platformContext, value))
@@ -229,6 +264,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 return _dkl;
             }
         }
+
         DualKeyLookup? _dkl = null;
         public event EventHandler? CreateComponent;
 

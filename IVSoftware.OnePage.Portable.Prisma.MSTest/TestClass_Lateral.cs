@@ -65,7 +65,7 @@ namespace IVSoftware.OnePage.Portable.MSTest
         {
             public OnePageControl()
             {
-                OPImpl = new();
+                OPImpl = new(this);
             }
             protected override void OnHandleCreated(EventArgs e)
             {
@@ -103,9 +103,24 @@ namespace IVSoftware.OnePage.Portable.MSTest
 
         class OnePageControlImpl : OnePageMappableImpl
         {
+            public OnePageControlImpl(IOnePagePlatformContext platformContext)
+            {
+            }
+
             nint Handle => PlatformContext?.Handle ?? nint.Zero;
 
-            public new IOnePageControl? PlatformContext { get; }
+            public new IOnePageControl? PlatformContext
+            {
+                get => (IOnePageControl?)base.PlatformContext;
+                private set
+                {
+                    if (!ReferenceEquals(base.PlatformContext, value))
+                    {
+                        throw new NotImplementedException("ToDo");
+                        OnPropertyChanged();
+                    }
+                }
+            }
         }
     }
 }

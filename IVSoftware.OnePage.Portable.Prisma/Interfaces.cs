@@ -14,7 +14,8 @@ namespace IVSoftware.OnePage.Portable
     /// Once within the framework root, all objects become mutually addressable.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePageMappable : INotifyPropertyChanged
+    public interface IOnePageMappable
+        : INotifyPropertyChanged
     {
         /// <summary>
         /// Identity of a mappable object — treated as immutable once validation conditions are met.
@@ -52,13 +53,13 @@ namespace IVSoftware.OnePage.Portable
     /// Enable bilateral construction between a portable-platform pairing.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePageLateral : IOnePageMappable
+    public interface IOnePageLateral
     {
-        //[Careful("Intended to be implemented as explicit only.")]
-        //IOnePagePortableContext? PortableContext { get; set; }
+        [Careful("Intended to be implemented as explicit only.")]
+        IOnePagePortableContext? PortableContext { get; set; }
 
-        //[Careful("Intended to be implemented as explicit only.")]
-        //IOnePagePlatformContext? PlatformContext { get; set; }
+        [Careful("Intended to be implemented as explicit only.")]
+        IOnePagePlatformContext? PlatformContext { get; set; }
 
         ///// <summary>
         ///// Allows portable lateral to track native property changes.
