@@ -296,9 +296,19 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
             OnPropertyChanged(this, new PortablePropertyChangedEventArgs(this, propertyName));
 
-        protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs eUnk)
         {
-            PropertyChanged?.Invoke(sender, e);
+            switch (eUnk)
+            {
+                case PortablePropertyChangedEventArgs e:
+                    PropertyChanged?.Invoke(sender, e);
+                    break;
+                case PlatformPropertyChangedEventArgs:
+                    break;
+                default:
+                    PropertyChanged?.Invoke(sender, new PortablePropertyChangedEventArgs(this, eUnk));
+                    break;
+            }
         }
         public event PropertyChangedEventHandler? PropertyChanged;
     }

@@ -13,6 +13,8 @@ namespace IVSoftware.OnePage.Portable.Events
     {
         public PortablePropertyChangedEventArgs(object? sender, string? propertyName)
             : base(propertyName) => Sender = sender;
+        public PortablePropertyChangedEventArgs(object? sender, PropertyChangedEventArgs e)
+            : base(e.PropertyName) { }
 
         public object? Sender { get; }
     }
