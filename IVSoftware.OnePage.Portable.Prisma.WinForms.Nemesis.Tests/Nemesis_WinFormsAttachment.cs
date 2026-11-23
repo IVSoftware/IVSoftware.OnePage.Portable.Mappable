@@ -40,7 +40,6 @@ internal sealed class Nemesis_WinFormsAttachment
         }
 
         PortableContext = portable;
-        ((IOnePageLateral)portable).PlatformContext = _platform;
         ProjectText();
     }
 

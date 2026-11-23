@@ -53,7 +53,7 @@ public sealed class Nemesis_MappableLifecycleTests
         {
             Assert.AreSame(portable, portable.PortableContext);
             Assert.AreSame(portable, platform.PortableContext);
-            Assert.AreSame(portable, ((IOnePageLateral)platform).PortableContext);
+            Assert.AreSame(portable, ((IOnePageMappable)platform).PortableContext);
             Assert.AreSame(platform, portable.PlatformContext);
             Assert.AreSame(platform, platform.PlatformContext);
             Assert.AreSame(portable.XOP, platform.XOP);
@@ -98,8 +98,8 @@ public sealed class Nemesis_MappableLifecycleTests
         portable.PropertyChanged += (sender, e) => portableEvents.Add((sender, e));
         platform.PropertyChanged += (sender, e) => platformEvents.Add((sender, e));
 
-        ((IOnePageLateral)portable).PlatformContext = platform;
-        ((IOnePageLateral)platform).PortableContext = portable;
+        ((IOnePagePortableContext)portable).PlatformContext = platform;
+        ((IOnePagePlatformContext)platform).PortableContext = portable;
         platform.Emit("Native");
         portable.Emit("Portable");
 
@@ -125,7 +125,7 @@ public sealed class Nemesis_MappableLifecycleTests
     {
         var original = new NemesisPlatformLateral();
         var portable = (NemesisPlatformLateralImpl)original.PortableContext;
-        var lateral = (IOnePageLateral)portable;
+        var portableRole = (IOnePagePortableContext)portable;
         var xop = portable.XOP;
         var originalEvents = new List<string>();
         var replacementEvents = new List<string>();
@@ -145,13 +145,13 @@ public sealed class Nemesis_MappableLifecycleTests
         replacement.Emit("ReplacementNative");
         portable.Emit("ReplacementPortable");
 
-        lateral.PlatformContext = null;
+        portableRole.PlatformContext = null;
         Assert.IsNull(portable.PlatformContext);
         replacement.Emit("DetachedNative");
         portable.Emit("DetachedPortable");
 
-        lateral.PlatformContext = original;
-        lateral.PlatformContext = original;
+        portableRole.PlatformContext = original;
+        portableRole.PlatformContext = original;
         Assert.AreSame(original, portable.PlatformContext);
         Assert.AreSame(portable, original.PortableContext);
         Assert.AreSame(xop, original.XOP);

@@ -139,8 +139,8 @@ public sealed class Nemesis_WinFormsLateralTests
         native.TextChanged += (_, _) => nativeTextChanges++;
 
         // Reaffirmation must not multiply subscriptions.
-        ((IOnePageLateral)portable).PlatformContext = platform;
-        ((IOnePageLateral)platform).PortableContext = portable;
+        ((IOnePagePortableContext)portable).PlatformContext = platform;
+        platform.PortableContext = portable;
         if (native is TextBox textBox)
             textBox.SelectedText = "Native edit";
         else
@@ -228,7 +228,7 @@ public sealed class Nemesis_WinFormsLateralTests
         firstPortable.PropertyChanged += (_, _) => events++;
         secondPortable.PropertyChanged += (_, _) => events++;
 
-        Assert.ThrowsExactly<EUDContractException>(() => ((IOnePageLateral)first).PortableContext = secondPortable);
+        Assert.ThrowsExactly<EUDContractException>(() => ((IOnePagePlatformContext)first).PortableContext = secondPortable);
 
         AssertPair(firstPortable, first);
         AssertPair(secondPortable, second);
@@ -295,11 +295,10 @@ public sealed class Nemesis_WinFormsLateralTests
         Assert.IsTrue(native.IsHandleCreated);
         Assert.AreSame(portable, portable.PortableContext);
         Assert.AreSame(portable, platform.PortableContext);
-        Assert.AreSame(portable, ((IOnePageLateral)platform).PortableContext);
         Assert.AreSame(portable, ((IOnePageMappable)platform).PortableContext);
         Assert.AreSame(platform, portable.PlatformContext);
+        Assert.AreSame(platform, ((IOnePagePortableContext)portable).PlatformContext);
         Assert.AreSame(platform, platform.PlatformContext);
-        Assert.AreSame(platform, ((IOnePageLateral)platform).PlatformContext);
         Assert.AreSame(portable.XOP, platform.XOP);
         Assert.AreSame(portable.PXOP, platform.PXOP);
         Assert.AreSame(portable.DKL, platform.DKL);

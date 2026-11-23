@@ -2,6 +2,7 @@ using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Attributes;
+using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.WinOS.MSTest.Extensions;
@@ -105,10 +106,37 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
             , ILocalOPControl
             , IOnePagePlatformContext
         {
-            public LocalOPControl()
+            public LocalOPControl() : this(null) { }
+
+            public LocalOPControl(IOnePagePortableContext? iunk)
             {
-                PortableContext = new LocalOPControlImpl(this);
+                if (iunk is null)
+                {
+                    PortableContext = new LocalOPControlImpl(this);
+                }
+                else if (iunk is ILocalOPControl impl)
+                {
+                    PortableContext = impl;
+                }
+                else
+                {
+                    // Handling this Throw would suppress the exception.
+                    this.ThrowHard<InvalidCastException>(
+                        $"The supplied portable context must implement {nameof(ILocalOPControl)}.");
+                    // We warned you.
+                    return;
+                }
+
+                InitializeComponent();
             }
+
+            /// <summary>
+            /// Placeholder
+            /// </summary>
+            private void InitializeComponent()
+            {
+            }
+
             protected override void OnHandleCreated(EventArgs e)
             {
                 base.OnHandleCreated(e);
@@ -125,30 +153,31 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
 
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 
-            public ILocalOPControl PortableContext { get; }
+            public ILocalOPControl PortableContext { get; private set; }
 
-            IOnePagePortableContext? IOnePageLateral.PortableContext 
+            IOnePagePortableContext? IOnePagePlatformContext.PortableContext
             { 
-                get => (IOnePagePortableContext)PortableContext;
+                get => PortableContext as IOnePagePortableContext;
 
                 [Careful("Explicit call only")]
-                set => ((IOnePageLateral)PortableContext).PortableContext = value; 
-            }
-
-            IOnePagePlatformContext? IOnePageLateral.PlatformContext
-            { 
-                get => this;
-
-                [Careful("Explicit call only")]
-                set => ((IOnePageLateral)PortableContext).PlatformContext = value;
+                set
+                {
+                    if (value is ILocalOPControl impl)
+                    {
+                        PortableContext = impl;
+                    }
+                    else
+                    {
+                        this.ThrowHard<InvalidCastException>(
+                            $"The supplied portable context must implement {nameof(ILocalOPControl)}.");
+                    }
+                }
             }
 
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
             public string Message { get => PortableContext.Message; set => PortableContext.Message = value; }
 
             IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext.PortableContext;
-
-            IOnePagePortableContext IOnePagePlatformContext.PortableContext => (IOnePagePortableContext)PortableContext;
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
                 OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));

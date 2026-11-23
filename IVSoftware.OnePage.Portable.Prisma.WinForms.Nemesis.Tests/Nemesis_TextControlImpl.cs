@@ -23,26 +23,9 @@ public interface INemesis_LateralTextBox : INemesis_TextControl { }
 /// </remarks>
 public abstract class Nemesis_TextControlImpl : OnePageMappableImpl, INemesis_TextControl
 {
-    protected Nemesis_TextControlImpl()
-    {
-        ((IOnePageLateral)this).PortableContext = this;
-    }
+    protected Nemesis_TextControlImpl() { }
 
-    protected Nemesis_TextControlImpl(IOnePagePlatformContext platform) : base(platform)
-    {
-        ((IOnePageLateral)this).PortableContext = this;
-    }
-
-    protected void DiscoverPlatform()
-    {
-        var platformType = Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI;
-        if (platformType is null)
-            return;
-
-        var constructor = platformType.GetConstructor([typeof(IOnePagePortableContext)])
-            ?? throw new MissingMethodException(platformType.FullName, ".ctor(IOnePagePortableContext)");
-        constructor.Invoke([this]);
-    }
+    protected Nemesis_TextControlImpl(IOnePagePlatformContext platform) : base(platform) { }
 
     public string Text
     {

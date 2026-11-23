@@ -8,11 +8,7 @@ namespace IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests;
 /// </remarks>
 public sealed class Nemesis_LateralTextBoxImpl : Nemesis_TextControlImpl, INemesis_LateralTextBox
 {
-    public Nemesis_LateralTextBoxImpl()
-    {
-        ConstructionCount++;
-        DiscoverPlatform();
-    }
+    public Nemesis_LateralTextBoxImpl() => ConstructionCount++;
     public Nemesis_LateralTextBoxImpl(IOnePagePlatformContext platform) : base(platform) => ConstructionCount++;
 
     public static int ConstructionCount { get; private set; }

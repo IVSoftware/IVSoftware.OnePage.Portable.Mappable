@@ -22,10 +22,9 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     public enum OnePageMappableId { Create }
 
     [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitApproval)]
-    public class OnePageMappableImpl 
-        : IOnePageMappable
-        , IOnePagePortableContext
-        , IOnePageLateral
+    public class OnePageMappableImpl
+    : IOnePageMappable
+    , IOnePagePortableContext
     {
         /// <summary>
         /// Discovers the platform peer during portable-first construction.
@@ -170,27 +169,18 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         }
 
         /// <summary>
-        /// Special access for lateral management.
+        /// Returns this instance as the portable context.
         /// </summary>
-        IOnePagePortableContext? IOnePageLateral.PortableContext 
-        {
-            get => PortableContext;
-            [Careful("Explicit call only")]
-            set
-            {
-                this.ThrowHard<NullReferenceException>($"{nameof(PortableContext)} cannot be set.");
-            }
-        }
-
         public IOnePagePortableContext PortableContext => this;
 
         /// <summary>
-        /// Special access for lateral management.
+        /// Allows the platform peer to attach through the portable role.
         /// </summary>
-        IOnePagePlatformContext? IOnePageLateral.PlatformContext
-        { 
-            get => PlatformContext; 
-            set => PlatformContext = value; 
+        IOnePagePlatformContext? IOnePagePortableContext.PlatformContext
+        {
+            get => PlatformContext;
+            // Explicit peer management
+            set => PlatformContext = value;
         }
 
         public IOnePagePlatformContext? PlatformContext

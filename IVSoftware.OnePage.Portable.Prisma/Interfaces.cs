@@ -50,40 +50,47 @@ namespace IVSoftware.OnePage.Portable
     }
 
     /// <summary>
-    /// Enable bilateral construction between a portable-platform pairing.
+    /// Enables bilateral construction between portable and platform peers.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePageLateral : IOnePageMappable
-    {
-        [Careful("Explicit call only")]
-        new IOnePagePortableContext? PortableContext { get; set; }
+    public interface IOnePageLateral : IOnePageMappable { }
 
+    /// <summary>
+    /// Defines the portable peer and its writable platform companion reference.
+    /// </summary>
+    [OnePageDerivedType(false)]
+    public interface IOnePagePortableContext : IOnePageMappable
+    {
+        /// <summary>
+        /// Allows the paired platform peer to attach itself.
+        /// </summary>
+        /// <remarks>
+        /// Implement this property explicitly.
+        /// </remarks>
         [Careful("Explicit call only")]
         new IOnePagePlatformContext? PlatformContext { get; set; }
     }
 
     /// <summary>
-    /// Explicit lateral contract
+    /// Defines the platform peer and its writable portable companion reference.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePagePortableContext : IOnePageLateral { }
-
-    [OnePageDerivedType(false)]
-    public interface IOnePagePlatformContext : IOnePageLateral
+    public interface IOnePagePlatformContext : IOnePageMappable
     {
         /// <summary>
-        /// Allows a paired partner to inject itself.
+        /// Allows the paired portable peer to attach itself.
         /// </summary>
         /// <remarks>
-        /// Intended to be exposed as explicit only.
+        /// Implement this property explicitly.
         /// </remarks>
-        new IOnePagePortableContext? PortableContext { get; }
+        [Careful("Explicit call only")]
+        new IOnePagePortableContext? PortableContext { get; set; }
 
         /// <summary>
-        /// Allows a paired partner to raise a property changed notification.
+        /// Receives a property change from the portable peer.
         /// </summary>
         /// <remarks>
-        /// Intended to be exposed as explicit only.
+        /// Implement this method explicitly.
         /// </remarks>
         [Careful("Explicit call only")]
         void OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e);
