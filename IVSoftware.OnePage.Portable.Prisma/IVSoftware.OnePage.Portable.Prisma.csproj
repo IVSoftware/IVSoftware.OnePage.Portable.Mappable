@@ -23,7 +23,7 @@
     <PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git</PackageProjectUrl>
     <BaseVersion>1.0.0</BaseVersion>
     <VersionPrefix>$(BaseVersion)</VersionPrefix>
-    <VersionSuffix>beta</VersionSuffix>
+    <VersionSuffix>beta.1</VersionSuffix>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>Thomas C. Gregor</Authors>
     <Owners>IVSoftware LLC</Owners>
