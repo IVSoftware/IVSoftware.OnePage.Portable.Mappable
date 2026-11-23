@@ -155,16 +155,16 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
             IOnePagePortableContext IOnePagePlatformContext.PortableContext => (IOnePagePortableContext)PortableContext;
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-                OnPropertyChanged(this, new PlatformPropertyChangedEventArgs(this, propertyName));
+                OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
 
             protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs eUnk)
             {
                 switch (eUnk)
                 {
-                    case PortablePropertyChangedEventArgs:
-                        break;
-                    case PlatformPropertyChangedEventArgs e:
+                    case PortablePropertyChangedEventArgs e:
                         PropertyChanged?.Invoke(sender, e);
+                        break;
+                    case PlatformPropertyChangedEventArgs:
                         break;
                     default:
                         PropertyChanged?.Invoke(sender, new PlatformPropertyChangedEventArgs(this, eUnk));

@@ -305,16 +305,16 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         /// Raises a portable-origin notification unless a derived class supplies its own origin policy.
         /// </summary>
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-            OnPropertyChanged(this, new PortablePropertyChangedEventArgs(this, propertyName));
+            OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
 
         protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs eUnk)
         {
             switch (eUnk)
             {
-                case PortablePropertyChangedEventArgs e:
-                    PropertyChanged?.Invoke(sender, e);
+                case PortablePropertyChangedEventArgs:
                     break;
-                case PlatformPropertyChangedEventArgs:
+                case PlatformPropertyChangedEventArgs e:
+                    PropertyChanged?.Invoke(sender, e);
                     break;
                 default:
                     PropertyChanged?.Invoke(sender, new PortablePropertyChangedEventArgs(this, eUnk));
