@@ -65,7 +65,7 @@ namespace IVSoftware.OnePage.Portable.MSTest
         {
             public OnePageControl()
             {
-                OPImpl = new(this);
+                PortableContext = new(this);
             }
             protected override void OnHandleCreated(EventArgs e)
             {
@@ -73,15 +73,13 @@ namespace IVSoftware.OnePage.Portable.MSTest
                 OnPropertyChanged(nameof(Handle));
             }
 
-            public Enum OnePageId => ((IOnePageMappable)OPImpl).OnePageId;
+            public Enum OnePageId => ((IOnePageMappable)PortableContext).OnePageId;
 
-            public XElement XOP => ((IOnePageMappable)OPImpl).XOP;
+            public XElement XOP => ((IOnePageMappable)PortableContext).XOP;
 
-            public XElement PXOP => ((IOnePageMappable)OPImpl).PXOP;
+            public XElement PXOP => ((IOnePageMappable)PortableContext).PXOP;
 
-            public DualKeyLookup? DKL => ((IOnePageMappable)OPImpl).DKL;
-
-            OnePageControlImpl OPImpl { get; }
+            public DualKeyLookup? DKL => ((IOnePageMappable)PortableContext).DKL;
 
             IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext;
 
@@ -90,6 +88,8 @@ namespace IVSoftware.OnePage.Portable.MSTest
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 
             OnePageControlImpl PortableContext { get; }
+            IOnePagePortableContext? IOnePageLateral.PortableContext { get => PortableContext; set => throw new NotImplementedException(); }
+            IOnePagePlatformContext? IOnePageLateral.PlatformContext { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
                 OnPropertyChanged(new PlatformPropertyChangedEventArgs(this, propertyName));

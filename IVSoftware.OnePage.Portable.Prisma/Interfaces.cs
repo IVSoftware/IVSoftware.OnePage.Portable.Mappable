@@ -53,13 +53,13 @@ namespace IVSoftware.OnePage.Portable
     /// Enable bilateral construction between a portable-platform pairing.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePageLateral
+    public interface IOnePageLateral : IOnePageMappable
     {
         [Careful("Intended to be implemented as explicit only.")]
-        IOnePagePortableContext? PortableContext { get; set; }
+        new IOnePagePortableContext? PortableContext { get; set; }
 
         [Careful("Intended to be implemented as explicit only.")]
-        IOnePagePlatformContext? PlatformContext { get; set; }
+        new IOnePagePlatformContext? PlatformContext { get; set; }
 
         ///// <summary>
         ///// Allows portable lateral to track native property changes.
