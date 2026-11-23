@@ -27,8 +27,33 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         , IOnePagePortableContext
         , IOnePageLateral
     {
-        public OnePageMappableImpl()
+        /// <summary>
+        /// Discovers the platform peer during portable-first construction.
+        /// </summary>
+        public OnePageMappableImpl() : this(null) { }
+
+        /// <summary>
+        /// Retains the supplied platform peer or discovers one during construction.
+        /// </summary>
+        public OnePageMappableImpl(IOnePagePlatformContext? platformContext)
         {
+            if (platformContext is null &&
+                Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI is { } platformType)
+            {
+                if(platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
+                {
+                    platformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
+                }
+                else
+                {
+                    this.ThrowHard<MissingMethodException>(
+                        $"{platformType.FullName} requires a public constructor accepting IOnePagePortableContext.");
+                }
+            }
+
+            // A headless Impl is valid when discovery finds no platform type.
+            PlatformContext = platformContext;
+
             PropertyChanged += (sender, eUnk) =>
             {
                 if (eUnk is PortablePropertyChangedEventArgs e)
@@ -36,11 +61,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                     _platformContext?.OnPortablePropertyChanged(sender, e);
                 }
             };
-        }
-
-        public OnePageMappableImpl(IOnePagePlatformContext platformContext) : this()
-        {
-            PlatformContext = platformContext;
         }
 
         [JsonProperty]
@@ -158,32 +178,11 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             [Careful("Explicit call only")]
             set
             {
-                if(value is null)
-                {
-                    this.ThrowHard<NullReferenceException>($"{nameof(PortableContext)} cannot be null.");
-                }
-                else
-                {
-                    PortableContext = value;
-                }
+                this.ThrowHard<NullReferenceException>($"{nameof(PortableContext)} cannot be set.");
             }
         }
 
-        public IOnePagePortableContext PortableContext
-        {
-            get => _portableContext;
-
-            [Careful("Explicit call only")]
-            private set
-            {
-                if (!Equals(_portableContext, value))
-                {
-                    _portableContext = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-        IOnePagePortableContext _portableContext = null!;
+        public IOnePagePortableContext PortableContext => this;
 
         /// <summary>
         /// Special access for lateral management.
