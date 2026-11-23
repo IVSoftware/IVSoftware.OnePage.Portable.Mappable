@@ -60,7 +60,7 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
                     Assert.AreEqual(
                         expected.NormalizeResult(),
                         actual.NormalizeResult(),
-                        "Expecting builder content to match."
+                        "Expecting INPC."
                     );
 
                     Assert.AreEqual(
@@ -68,8 +68,24 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
                         ctrl.PortableContext.Handle,
                         "Expecting native handle and portable redirect to match.");
                     { }
-                }
 
+                    ctrl.Message = "Hello";
+
+
+                    actual = string.Join(Environment.NewLine, builder); builder.Clear();
+                    actual.ToClipboardExpected();
+                    { } // <- FIRST TIME ONLY: Adjust the message.
+                    actual.ToClipboardAssert("Expecting INPC.");
+                    { }
+                    expected = @" 
+";
+
+                    Assert.AreEqual(
+                        expected.NormalizeResult(),
+                        actual.NormalizeResult(),
+                        "Expecting INPC."
+                    );
+                }
 
                 await Task.CompletedTask;
             }
@@ -155,6 +171,13 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
                         break;
                 }
             }
+
+            [Careful("Explicit call only.")]
+            void IOnePagePlatformContext.OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
+            {
+                OnPropertyChanged(sender, e);
+            }
+
             public event PropertyChangedEventHandler? PropertyChanged;
         }
 

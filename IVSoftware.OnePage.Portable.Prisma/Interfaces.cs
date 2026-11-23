@@ -55,34 +55,18 @@ namespace IVSoftware.OnePage.Portable
     [OnePageDerivedType(false)]
     public interface IOnePageLateral : IOnePageMappable
     {
-        [Careful("Intended to be implemented as explicit only.")]
+        [Careful("Explicit call only")]
         new IOnePagePortableContext? PortableContext { get; set; }
 
-        [Careful("Intended to be implemented as explicit only.")]
+        [Careful("Explicit call only")]
         new IOnePagePlatformContext? PlatformContext { get; set; }
-
-        ///// <summary>
-        ///// Allows portable lateral to track native property changes.
-        ///// </summary>
-        //void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
     }
 
     /// <summary>
     /// Explicit lateral contract
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePagePortableContext : IOnePageLateral
-    { 
-#if false
-        /// <summary>
-        /// Allows a paired partner to raise a property changed notification.
-        /// </summary>
-        /// <remarks>
-        /// Intended to be exposed as explicit only.
-        /// </remarks>
-        void OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e);
-#endif
-    }
+    public interface IOnePagePortableContext : IOnePageLateral { }
 
     [OnePageDerivedType(false)]
     public interface IOnePagePlatformContext : IOnePageLateral
@@ -94,6 +78,15 @@ namespace IVSoftware.OnePage.Portable
         /// Intended to be exposed as explicit only.
         /// </remarks>
         new IOnePagePortableContext? PortableContext { get; }
+
+        /// <summary>
+        /// Allows a paired partner to raise a property changed notification.
+        /// </summary>
+        /// <remarks>
+        /// Intended to be exposed as explicit only.
+        /// </remarks>
+        [Careful("Explicit call only")]
+        void OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e);
     }
 
     [OnePageDerivedType(false)]

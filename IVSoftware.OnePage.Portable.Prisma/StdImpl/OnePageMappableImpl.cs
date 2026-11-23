@@ -195,7 +195,20 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                 {
                     _platformContext?.PropertyChanged -= OnPropertyChanged;
                     _platformContext = value;
-                    _platformContext?.PropertyChanged += OnPropertyChanged;
+
+                    // Property change interop
+                    if(_platformContext is { } pci)
+                    {
+                        pci.PropertyChanged += OnPropertyChanged;
+                        this.PropertyChanged += (sender, eUnk) =>
+                        {
+                            if(eUnk is PortablePropertyChangedEventArgs e)
+                            {
+                                pci.OnPortablePropertyChanged(sender, e);
+                            }
+                        };
+                    }
+
                     OnPropertyChanged();
                 }
             }
