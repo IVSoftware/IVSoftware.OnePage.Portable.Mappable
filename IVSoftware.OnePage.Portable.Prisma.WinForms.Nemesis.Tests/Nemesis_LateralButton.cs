@@ -20,7 +20,7 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
     {
         ConstructionCount++;
         _attachment = new(this, (sender, e) => PropertyChanged?.Invoke(sender, e));
-        _attachment.DiscoverPortable(Nemesis_BenchId.Button);
+        _attachment.Attach(new Nemesis_LateralButtonImpl(this));
     }
 
     public Nemesis_LateralButton(IOnePagePortableContext portable)
@@ -33,19 +33,21 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
     private readonly Nemesis_WinFormsAttachment _attachment;
     public static int ConstructionCount { get; private set; }
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public IOnePagePortableContext? PortableContext => _attachment.PortableContext;
+    public INemesis_LateralButton PortableContext => (INemesis_LateralButton)_attachment.PortableContext!;
+    IOnePagePortableContext IOnePageMappable.PortableContext => (IOnePagePortableContext)PortableContext;
+    IOnePagePortableContext? IOnePagePlatformContext.PortableContext => _attachment.PortableContext;
     public IOnePagePlatformContext PlatformContext => this;
-    public XElement XOP => PortableContext!.XOP;
-    public DualKeyLookup? DKL => PortableContext!.DKL;
+    public XElement XOP => PortableContext.XOP;
+    public DualKeyLookup? DKL => PortableContext.DKL;
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Enum OnePageId { get => PortableContext!.OnePageId; set => PortableContext!.OnePageId = value; }
+    public Enum OnePageId => PortableContext.OnePageId;
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public XElement PXOP { get => PortableContext!.PXOP; set => PortableContext!.PXOP = value; }
+    public XElement PXOP => PortableContext.PXOP;
     public event PropertyChangedEventHandler? PropertyChanged;
 
     IOnePagePortableContext? IOnePageLateral.PortableContext
     {
-        get => PortableContext;
+        get => _attachment.PortableContext;
         set => _attachment.Attach(value);
     }
 
@@ -55,8 +57,8 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
         set { if (!ReferenceEquals(value, this)) this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation); }
     }
 
-    void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
-        => ((IOnePageLateral)PortableContext!).RaisePortablePropertyChanged(e);
+    void IOnePagePlatformContext.OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
+        => _attachment.OnPortableChanged(sender, e);
 
     protected override void OnTextChanged(EventArgs e)
     {
@@ -68,11 +70,5 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
     {
         if (PortableContext is Nemesis_LateralButtonImpl portable) portable.Activate();
         base.OnClick(e);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) _attachment?.Dispose();
-        base.Dispose(disposing);
     }
 }

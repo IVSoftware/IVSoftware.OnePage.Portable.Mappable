@@ -37,34 +37,52 @@ public static partial class PortableFrameworkExtensions
     }
 
     /// <summary>
-    /// Bilateral-construction linchpin: finds the existing XBA for the mappable or its platform peer.
+    /// Finds the first direct XOP binding whose Tag references the supplied mappable or its current platform peer.
     /// </summary>
     /// <remarks>
-    /// BILATERAL CONSTRUCTION: the portable side can construct the platform side, or
-    /// the platform side can construct its portable counterpart. When either path
-    /// encounters an existing peer binding, it must reuse that original XBoundAttribute.
-    /// Its Tag can change from the portable object to the platform object while the
-    /// attribute itself and the retained portable counterpart keep their identities.
-    /// Creating a second binding would split the component's representation in XOP.
+    /// Matches by reference and returns null when neither object is bound on this XOP.
     ///
-    /// Match the supplied mappable by reference. If it implements IOnePageLateral,
-    /// also match its current PlatformContext by reference. The reference identifies
-    /// the particular component that owns the binding.
-    ///
-    /// Preserve OPHW's first-match rule and attribute order. This method does not
-    /// allocate, cache, retag, traverse other nodes, or enforce a single-match rule.
-    /// Call it before replacing PlatformContext when locating the previous peer's
-    /// binding; afterward that previous reference is no longer part of the search.
-    ///
-    /// The caller owns peer construction, reciprocal references, and retagging. This
-    /// method supplies the existing binding; it does not itself prevent a caller from
-    /// constructing another portable instance or establish full peer readiness.
-    ///
-    /// The legacy object overload's cached-lateral shortcut and the strict type and
-    /// predicate overloads serve different contracts and are not part of this lookup.
+    /// Prefer TryUpgradePlatformTags when attaching a platform peer. It refreshes all
+    /// lateral tags on the XOP in one pass, so each binding points to its current
+    /// platform peer when available. Updating tags in place preserves the original
+    /// attributes and keeps a shared XOP from being only partially upgraded.
     /// </remarks>
+    [Obsolete("For platform tag upgrades, use TryUpgradePlatformTags.")]
     public static XBoundAttribute? ReverseLookupXBA(this XElement @this, IOnePageMappable opm)
-    => throw new NotImplementedException("ToDo");
+    {
+        var platform = opm.PlatformContext;
+
+        return @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault(attribute =>
+            ReferenceEquals(attribute.Tag, opm) ||
+            (platform is not null && ReferenceEquals(attribute.Tag, platform)));
+    }
+
+    /// <summary>
+    /// Upgrades direct XOP bindings to their current platform peers and returns true if any tag changed.
+    /// </summary>
+    public static bool TryUpgradePlatformTags(this XElement xop)
+    {
+        var changed = false;
+
+        foreach (var attribute in xop.Attributes().OfType<XBoundAttribute>())
+        {
+            var tag = attribute.Tag;
+            var platform = tag switch
+            {
+                IOnePagePlatformContext ui => ui.PortableContext?.PlatformContext,
+                IOnePageMappable mappable => mappable.PlatformContext,
+                _ => null,
+            };
+
+            if (platform is not null && !ReferenceEquals(tag, platform))
+            {
+                attribute.Tag = platform;
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
 
     /// <summary>
     /// Forms a compact lowercase XML label from the uppercase characters of a type's simple name.

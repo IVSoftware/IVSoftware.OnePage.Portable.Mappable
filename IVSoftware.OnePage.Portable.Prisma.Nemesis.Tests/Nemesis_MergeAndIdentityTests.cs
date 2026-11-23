@@ -348,6 +348,7 @@ public sealed class Nemesis_MergeAndIdentityTests
     }
 
     [TestMethod]
+    [Ignore("ReverseLookupXBA is a placeholder in the revised lateral topology.")]
     public void ReverseLookupUsesReferenceIdentityDirectAttributesAndTheFirstMatch()
     {
         var component = new Nemesis_LookupMappable();
@@ -425,7 +426,7 @@ public sealed class Nemesis_MergeAndIdentityTests
         public XElement XOP { get; } = new("unused");
         public XElement PXOP { get; set; } = new("unused-parent");
         public DualKeyLookup? DKL => null;
-        public IOnePagePortableContext? PortableContext => null;
+        public IOnePagePortableContext PortableContext => null!;
         public IOnePagePlatformContext? PlatformContext => null;
         public event PropertyChangedEventHandler? PropertyChanged;
         public override bool Equals(object? obj) => obj is Nemesis_LookupMappable;

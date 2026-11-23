@@ -8,40 +8,35 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject;
 namespace IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests;
 
 /// <summary>
-/// Nemesis-generated reusable platform lateral retaining the real portable context and original binding.
+/// Nemesis-generated platform lateral retaining the real portable context in either construction direction.
 /// </summary>
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// - The public portable-context constructor supports the real framework construction seam.
-/// - It binds the supplied portable object and leaves platform attachment to the caller.
-/// - No portable counterpart, alternate identity, or replacement XOP is manufactured here.
+/// - The platform-first constructor directly creates the known portable type.
+/// - The portable-first constructor attaches the supplied counterpart and preserves its XOP.
 /// </remarks>
 public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 {
     private readonly IOnePagePortableContext _portable;
     public static int ConstructionCount { get; private set; }
 
-    public NemesisPlatformLateral(IOnePagePortableContext portable)
+    public NemesisPlatformLateral()
     {
-        _portable = portable;
         ConstructionCount++;
-        OriginalXop = portable.XOP;
-        var existing = OriginalXop.ReverseLookupXBA(portable);
-        if (existing is null)
-        {
-            OriginalXop.SetBoundAttributeValue(portable, "peer");
-            existing = (XBoundAttribute)OriginalXop.Attribute("peer")!;
-        }
-        OriginalBinding = existing;
-        OriginalTag = existing.Tag;
+        _portable = new NemesisPlatformLateralImpl(this);
     }
 
-    public XElement OriginalXop { get; }
-    public XBoundAttribute OriginalBinding { get; }
-    public object OriginalTag { get; }
-    public Enum OnePageId { get => _portable.OnePageId; set => _portable.OnePageId = value; }
+    public NemesisPlatformLateral(IOnePagePortableContext portable)
+    {
+        ConstructionCount++;
+        _portable = portable;
+        ((IOnePageLateral)portable).PlatformContext = this;
+    }
+
+    public Enum OnePageId => _portable.OnePageId;
     public XElement XOP => _portable.XOP;
-    public XElement PXOP { get => _portable.PXOP; set => _portable.PXOP = value; }
+    public XElement PXOP => _portable.PXOP;
     public DualKeyLookup? DKL => _portable.DKL;
     public IOnePagePortableContext PortableContext => _portable;
     public IOnePagePlatformContext PlatformContext => this;
@@ -55,10 +50,11 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
         get => this;
         set { if (!ReferenceEquals(value, this)) throw new InvalidOperationException("The platform fixture represents itself."); }
     }
-    void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
-        => ((IOnePageLateral)_portable).RaisePortablePropertyChanged(e);
+    void IOnePagePlatformContext.OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
+        => PropertyChanged?.Invoke(sender, e);
+
     public event PropertyChangedEventHandler? PropertyChanged;
-    public void Emit(string propertyName) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    public void Emit(string propertyName) => PropertyChanged?.Invoke(this, new PlatformPropertyChangedEventArgs(this, propertyName));
 }
 
 /// <summary>
@@ -67,12 +63,23 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// </remarks>
-public sealed class NemesisPlatformLateralImpl : OnePageLateralImpl, IOnePagePortableContext
+public sealed class NemesisPlatformLateralImpl : OnePageMappableImpl
 {
     public static int ConstructionCount { get; private set; }
-    public NemesisPlatformLateralImpl() => ConstructionCount++;
-    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
-        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
+
+    public NemesisPlatformLateralImpl()
+    {
+        ConstructionCount++;
+        Nemesis_ConstructionScenario.AttachDiscoveredPlatform(this);
+    }
+
+    public NemesisPlatformLateralImpl(IOnePagePlatformContext platform) : base(platform)
+    {
+        ConstructionCount++;
+        ((IOnePageLateral)this).PortableContext = this;
+    }
+
+    public void Emit(string propertyName) => OnPropertyChanged(propertyName);
 }
 
 /// <summary>
@@ -82,22 +89,45 @@ public sealed class NemesisPlatformLateralImpl : OnePageLateralImpl, IOnePagePor
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// - A preview handler must supply NemesisPlatformLateral for this scenario.
 /// </remarks>
-public sealed class NemesisPreviewSuppliedImpl : OnePageLateralImpl, IOnePagePortableContext
+public sealed class NemesisPreviewSuppliedImpl : OnePageMappableImpl
 {
     public static int ConstructionCount { get; private set; }
-    public NemesisPreviewSuppliedImpl() => ConstructionCount++;
-    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
-        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
+
+    public NemesisPreviewSuppliedImpl()
+    {
+        ConstructionCount++;
+        Nemesis_ConstructionScenario.AttachDiscoveredPlatform(this);
+    }
 }
 
 /// <summary>
-/// Exercises optional platform discovery through the maintained lateral owner.
+/// Exercises optional platform discovery through the maintained type resolver.
 /// </summary>
 /// <remarks>
 /// - Authorship: Nemesis; portable-only counterpart for the existing construction scenario.
 /// </remarks>
-public sealed class Nemesis_PortableOnlyImpl : OnePageLateralImpl, IOnePagePortableContext
+public sealed class Nemesis_PortableOnlyImpl : OnePageMappableImpl
 {
-    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
-        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
+    public Nemesis_PortableOnlyImpl() => Nemesis_ConstructionScenario.AttachDiscoveredPlatform(this);
+}
+
+/// <summary>
+/// Realizes the optional platform type selected for an existing portable fixture.
+/// </summary>
+/// <remarks>
+/// - Authorship: Nemesis; peer verification alongside the handwritten suite.
+/// </remarks>
+internal static class Nemesis_ConstructionScenario
+{
+    internal static void AttachDiscoveredPlatform(OnePageMappableImpl portable)
+    {
+        ((IOnePageLateral)portable).PortableContext = portable;
+        var platformType = Framework.OnePageTypeResolver.Resolve(portable.OnePageId, portable.GetType()).BestUI;
+        if (platformType is null)
+            return;
+
+        var constructor = platformType.GetConstructor([typeof(IOnePagePortableContext)])
+            ?? throw new MissingMethodException(platformType.FullName, ".ctor(IOnePagePortableContext)");
+        constructor.Invoke([portable]);
+    }
 }

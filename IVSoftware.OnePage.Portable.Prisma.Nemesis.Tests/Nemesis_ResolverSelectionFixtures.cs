@@ -122,16 +122,14 @@ public static class Nemesis_ResolverSelectionFixtures
             get => this as IOnePagePortableContext;
             set => throw new NotSupportedException("Type-only resolver candidates must not attach laterals.");
         }
+        IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext!;
         public IOnePagePlatformContext? PlatformContext
         {
             get => this as IOnePagePlatformContext;
             set => throw new NotSupportedException("Type-only resolver candidates must not attach laterals.");
         }
 
-        public void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
-            => throw new NotSupportedException("Type-only resolver candidates must not deliver notifications.");
-
-        public void OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
+        public void OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
             => throw new NotSupportedException("Type-only resolver candidates must not deliver notifications.");
 
         public event PropertyChangedEventHandler? PropertyChanged;

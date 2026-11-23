@@ -30,8 +30,9 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void CanonicalAdmissionAndNewAdmissionKeepTheActualNodesAndBindings()
     {
-        var existing = NewComponent();
-        existing.OnePageId = NemesisAdmissionIdentity.Existing;
+        var existing = new OnePageMappableImpl();
+        Enum existingId = existing.OnePageId;
+        existing.XOP.WithBoundOPID(existingId);
         var provisional = existing.XOP;
         var payload = new object();
         provisional.SetBoundAttributeValue(payload, "collaborator");
@@ -39,8 +40,8 @@ public sealed class Nemesis_MappableAdmissionTests
         var child = new XElement("child", new XAttribute("value", "kept"));
         provisional.Add(child);
 
-        var canonical = new XElement("tbd").WithBoundOPID(NemesisAdmissionIdentity.Existing);
-        var canonicalId = canonical.Attribute("opid");
+        var canonical = new XElement("tbd").WithBoundOPID(existingId);
+        var canonicalId = canonical.Attribute("opid")!;
         var parent = new XElement("parent", canonical);
         var notifications = new List<string?>();
         existing.PropertyChanged += Observe;
@@ -50,14 +51,14 @@ public sealed class Nemesis_MappableAdmissionTests
         Assert.AreSame(parent, existing.PXOP);
         Assert.AreSame(parent, canonical.Parent);
         Assert.AreSame(canonicalId, canonical.Attribute("opid"));
+        Assert.AreSame(existingId, canonical.ToOPID());
         Assert.AreSame(collaborator, canonical.Attribute("collaborator"));
         Assert.AreSame(payload, ((XBoundAttribute)collaborator!).Tag);
         Assert.AreSame(child, canonical.Element("child"));
         Assert.AreSame(canonical, child.Parent);
         CollectionAssert.AreEqual(new[] { nameof(existing.PXOP) }, notifications.ToArray());
 
-        var fresh = NewComponent();
-        fresh.OnePageId = NemesisAdmissionIdentity.New;
+        var fresh = NewComponent(NemesisAdmissionIdentity.New);
         var freshNode = fresh.XOP;
         var freshId = freshNode.Attribute("opid");
         fresh.PXOP = parent;
@@ -66,8 +67,8 @@ public sealed class Nemesis_MappableAdmissionTests
         Assert.AreSame(freshId, fresh.XOP.Attribute("opid"));
         Assert.AreSame(parent, freshNode.Parent);
 
-        string actual = parent.ToString(SaveOptions.DisableFormatting);
-        string expected = "<parent><opm opid=\"[NemesisAdmissionIdentity.Existing]\" nap=\"[Nemesis_AdmissionPlatform]\" collaborator=\"[Object]\"><child value=\"kept\" /></opm><opm nap=\"[Nemesis_AdmissionPlatform]\" opid=\"[NemesisAdmissionIdentity.New]\" /></parent>";
+        string actual = parent.ToString(SaveOptions.DisableFormatting).Replace(canonicalId.Value, "[auto]");
+        string expected = "<parent><opm opid=\"[auto]\" collaborator=\"[Object]\"><child value=\"kept\" /></opm><opm opid=\"[NemesisAdmissionIdentity.New]\" /></parent>";
         Assert.AreEqual(expected, actual);
 
         void Observe(object? sender, PropertyChangedEventArgs args)
@@ -78,14 +79,13 @@ public sealed class Nemesis_MappableAdmissionTests
     }
 
     [TestMethod]
-    public void HandledImmutableChangesPreserveAdmittedOwnershipAndIdentity()
+    public void UnboundIdentityRejectsAdmissionWithoutMutatingTheNodes()
     {
-        var component = NewComponent();
-        component.OnePageId = NemesisAdmissionIdentity.Existing;
+        var component = new OnePageMappableImpl();
         var parent = new XElement("parent");
-        component.PXOP = parent;
-        var admitted = component.XOP;
-        var idAttribute = admitted.Attribute("opid");
+        var provisional = component.XOP;
+        var identity = component.OnePageId;
+        string provisionalBefore = provisional.ToString(SaveOptions.DisableFormatting);
         string before = parent.ToString(SaveOptions.DisableFormatting);
         int policies = 0, notifications = 0;
         component.PropertyChanged += (_, _) => notifications++;
@@ -93,27 +93,25 @@ public sealed class Nemesis_MappableAdmissionTests
         Throw.BeginThrowOrAdvise += Handle;
         try
         {
-            component.PXOP = new XElement("other-parent");
-            component.OnePageId = NemesisAdmissionIdentity.New;
+            component.PXOP = parent;
         }
         finally
         {
             Throw.BeginThrowOrAdvise -= Handle;
         }
 
-        Assert.AreEqual(2, policies, "Both rejected assignments must actually reach the policy owner.");
+        Assert.AreEqual(1, policies, "Admission must reach the identity policy owner exactly once.");
         Assert.AreEqual(0, notifications);
-        Assert.AreEqual((Enum)NemesisAdmissionIdentity.Existing, component.OnePageId);
-        Assert.AreEqual((Enum)NemesisAdmissionIdentity.Existing, admitted.ToOPID());
-        Assert.AreSame(parent, component.PXOP);
-        Assert.AreSame(parent, admitted.Parent);
-        Assert.AreSame(admitted, component.XOP);
-        Assert.AreSame(idAttribute, admitted.Attribute("opid"));
+        Assert.AreSame(identity, component.OnePageId);
+        Assert.AreSame(provisional, component.XOP);
+        Assert.AreSame(provisional, component.PXOP);
+        Assert.IsNull(provisional.Parent);
+        Assert.AreEqual(provisionalBefore, provisional.ToString(SaveOptions.DisableFormatting));
         Assert.AreEqual(before, parent.ToString(SaveOptions.DisableFormatting));
 
         void Handle(object? sender, Throw args)
         {
-            if (ReferenceEquals(sender, component) && Equals(args.PolicyError, EUDContractPolicy.ImmutableViolation))
+            if (ReferenceEquals(sender, component) && Equals(args.PolicyError, EUDContractPolicy.IdError))
             {
                 policies++;
                 args.Handled = true;
@@ -182,12 +180,11 @@ public sealed class Nemesis_MappableAdmissionTests
 
     private static OnePageMappableImpl Collision(out XElement provisional, out XElement parent)
     {
-        var component = NewComponent();
-        component.OnePageId = NemesisAdmissionIdentity.Existing;
+        var component = NewComponent(NemesisAdmissionIdentity.Existing);
         provisional = component.XOP;
         provisional.Add(new XAttribute("shared", "source"));
         var canonical = new XElement("tbd", new XAttribute("shared", "destination"))
-            .WithBoundOPID(NemesisAdmissionIdentity.Existing);
+            .WithBoundOPID(component.OnePageId);
         parent = new XElement("parent", canonical);
         return component;
     }
@@ -199,7 +196,7 @@ public sealed class Nemesis_MappableAdmissionTests
     /// <remarks>
     /// Missing discovery proposals previously asserted before PreviewType could run.
     /// Each isolated scenario scopes its subscription with DisposableHost and verifies
-    /// preview delivery, platform construction count, and original peer/binding identity.
+    /// preview delivery, platform construction count, and retained peer and XOP identity.
     /// </remarks>
     [TestMethod]
     [TestCategory("Regression")]
@@ -283,7 +280,7 @@ public sealed class Nemesis_MappableAdmissionTests
                 _ => throw new AssertFailedException($"Unknown construction scenario: {scenario}"),
             };
             Assert.AreEqual(1, previews, "Every proposal must reach the static preview arbitration point.");
-            Assert.AreSame(portable.OnePageId, portable.XOP.ToOPID());
+            Assert.AreSame(portable, portable.PortableContext);
 
             if (scenario == "PortableOnly")
             {
@@ -299,14 +296,9 @@ public sealed class Nemesis_MappableAdmissionTests
                 Assert.IsNotNull(platform);
                 Assert.AreEqual(platformCount + 1, NemesisPlatformLateral.ConstructionCount);
                 Assert.AreSame(portable, platform.PortableContext);
-                Assert.AreSame(portable, platform.OriginalTag);
-                Assert.AreSame(portable.XOP, platform.OriginalXop);
                 Assert.AreSame(portable.XOP, platform.XOP);
-                Assert.AreSame(platform.OriginalBinding, portable.XOP.ReverseLookupXBA(portable));
-                Assert.AreSame(portable.XOP, platform.OriginalBinding.Parent);
-                Assert.AreSame(platform, platform.OriginalBinding.Tag);
-                Assert.HasCount(1, portable.XOP.Attributes().OfType<XBoundAttribute>()
-                    .Where(attribute => attribute.Tag is IOnePageMappable));
+                Assert.AreSame(portable.PXOP, platform.PXOP);
+                Assert.AreSame(portable.OnePageId, platform.OnePageId);
                 Assert.AreEqual(scenario == "Discovered" ? 1 : 0, NemesisPlatformLateralImpl.ConstructionCount);
                 Assert.AreEqual(scenario == "PreviewSupplied" ? 1 : 0, NemesisPreviewSuppliedImpl.ConstructionCount);
             }
@@ -322,53 +314,11 @@ public sealed class Nemesis_MappableAdmissionTests
         }
     }
 
-    private static OnePageMappableImpl NewComponent()
+    private static OnePageMappableImpl NewComponent(NemesisAdmissionIdentity identity)
     {
-        // An explicit platform-first adapter avoids resolver policy while admission is
-        // under test. The standalone constructor's diagnostic is checked independently.
-        var platform = new Nemesis_AdmissionPlatform();
-        var portable = new Nemesis_AdmissionPortable(platform);
-        platform.Attach(portable);
-        return portable.MappableContext;
-    }
-
-    /// <summary>
-    /// Nemesis-generated platform adapter retaining the real admission owner.
-    /// </summary>
-    /// <remarks>
-    /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
-    /// </remarks>
-    private sealed class Nemesis_AdmissionPlatform : IOnePagePlatformContext
-    {
-        private IOnePagePortableContext _portable = null!;
-        public void Attach(IOnePagePortableContext portable) => _portable = portable;
-        public Enum OnePageId { get => _portable.OnePageId; set => _portable.OnePageId = value; }
-        public XElement XOP => _portable.XOP;
-        public XElement PXOP { get => _portable.PXOP; set => _portable.PXOP = value; }
-        public DualKeyLookup? DKL => _portable.DKL;
-        public IOnePagePortableContext PortableContext => _portable;
-        public IOnePagePlatformContext PlatformContext => this;
-        IOnePagePortableContext? IOnePageLateral.PortableContext { get => _portable; set => _portable = value!; }
-        IOnePagePlatformContext? IOnePageLateral.PlatformContext
-        {
-            get => this;
-            set { if (!ReferenceEquals(value, this)) throw new InvalidOperationException("The platform fixture represents itself."); }
-        }
-        void IOnePageLateral.RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e)
-            => ((IOnePageLateral)_portable).RaisePortablePropertyChanged(e);
-        public event PropertyChangedEventHandler? PropertyChanged;
-    }
-
-    /// <summary>
-    /// Supplies the maintained lateral connection while admission tests inspect its mappable owner.
-    /// </summary>
-    /// <remarks>
-    /// - Authorship: Nemesis; preserves the existing admission scenarios and expected snapshots.
-    /// </remarks>
-    private sealed class Nemesis_AdmissionPortable : OnePageLateralImpl, IOnePagePortableContext
-    {
-        public Nemesis_AdmissionPortable(IOnePagePlatformContext platform) : base(platform) { }
-        void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
-            => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
+        var component = new OnePageMappableImpl();
+        // Admission consumes the XOP's declared OPID. The object's identity setter is private.
+        component.XOP.WithBoundOPID(identity);
+        return component;
     }
 }

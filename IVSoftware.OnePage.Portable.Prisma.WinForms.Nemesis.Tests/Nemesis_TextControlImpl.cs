@@ -21,11 +21,28 @@ public interface INemesis_LateralTextBox : INemesis_TextControl { }
 /// - Authorship: Nemesis; test-only peers for the native WinForms verification bench.
 /// - Property copying belongs to this component and its adapter, not OnePage's notification layer.
 /// </remarks>
-public abstract class Nemesis_TextControlImpl : OnePageLateralImpl, IOnePagePortableContext, INemesis_TextControl
+public abstract class Nemesis_TextControlImpl : OnePageMappableImpl, INemesis_TextControl
 {
-    protected Nemesis_TextControlImpl() { }
-    protected Nemesis_TextControlImpl(IOnePagePlatformContext platform) : base(platform) { }
-    protected Nemesis_TextControlImpl(OnePageMappableImpl owner) : base(owner) { }
+    protected Nemesis_TextControlImpl()
+    {
+        ((IOnePageLateral)this).PortableContext = this;
+    }
+
+    protected Nemesis_TextControlImpl(IOnePagePlatformContext platform) : base(platform)
+    {
+        ((IOnePageLateral)this).PortableContext = this;
+    }
+
+    protected void DiscoverPlatform()
+    {
+        var platformType = Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI;
+        if (platformType is null)
+            return;
+
+        var constructor = platformType.GetConstructor([typeof(IOnePagePortableContext)])
+            ?? throw new MissingMethodException(platformType.FullName, ".ctor(IOnePagePortableContext)");
+        constructor.Invoke([this]);
+    }
 
     public string Text
     {
@@ -50,6 +67,4 @@ public abstract class Nemesis_TextControlImpl : OnePageLateralImpl, IOnePagePort
         base.OnPropertyChanged(sender, e);
     }
 
-    void IOnePagePortableContext.OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e)
-        => ((IOnePageLateral)this).RaisePortablePropertyChanged(e);
 }

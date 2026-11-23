@@ -10,11 +10,10 @@ namespace IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests;
 /// </summary>
 /// <remarks>
 /// - Authorship: Nemesis; test-only native adapter plumbing shared by the two controls.
-/// - Native controls cannot inherit OnePageLateralImpl; identity is delegated to the retained peer.
-/// - Replacement retires the native subscription on the owner's PlatformContext notification.
+/// - The portable implementation owns the subscriptions. The control applies portable changes.
 /// - All control operations are synchronous on the bench's STA thread; no dispatcher is claimed.
 /// </remarks>
-internal sealed class Nemesis_WinFormsAttachment : IDisposable
+internal sealed class Nemesis_WinFormsAttachment
 {
     private readonly Control _control;
     private readonly IOnePagePlatformContext _platform;
@@ -30,26 +29,17 @@ internal sealed class Nemesis_WinFormsAttachment : IDisposable
 
     public IOnePagePortableContext? PortableContext { get; private set; }
 
-    public void DiscoverPortable(Enum opid)
-    {
-        var proposed = Framework.OnePageTypeResolver.Resolve(opid, _control.GetType());
-        var constructor = proposed.BestImpl?.GetConstructor([typeof(IOnePagePlatformContext)])
-            ?? throw new InvalidOperationException("The bench requires a portable-context constructor for the native adapter.");
-        var portable = (IOnePagePortableContext)constructor.Invoke([_platform]);
-        Attach(portable);
-    }
-
     public void Attach(IOnePagePortableContext? portable)
     {
         if (ReferenceEquals(PortableContext, portable)) return;
-        if (portable is null || PortableContext is not null)
+        if (portable is null || PortableContext is not null ||
+            (portable.PlatformContext is { } platform && !ReferenceEquals(platform, _platform)))
         {
             _platform.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
             return;
         }
 
         PortableContext = portable;
-        portable.PropertyChanged += OnPortableChanged;
         ((IOnePageLateral)portable).PlatformContext = _platform;
         ProjectText();
     }
@@ -57,19 +47,15 @@ internal sealed class Nemesis_WinFormsAttachment : IDisposable
     public void NativeTextChanged()
     {
         if (!_projecting)
-            _publish(_control, new PropertyChangedEventArgs(nameof(Control.Text)));
+            _publish(_control, new PlatformPropertyChangedEventArgs(_control, nameof(Control.Text)));
     }
 
-    private void OnPortableChanged(object? sender, PropertyChangedEventArgs e)
+    public void OnPortableChanged(object? sender, PortablePropertyChangedEventArgs e)
     {
-        if (!ReferenceEquals(PortableContext!.PlatformContext, _platform))
-        {
-            Dispose();
+        if (PortableContext is null || _control.IsDisposed)
             return;
-        }
-        if (e is PlatformPropertyChangedEventArgs) return;
         if (e.PropertyName == nameof(Control.Text)) ProjectText();
-        _publish(sender, e as PortablePropertyChangedEventArgs ?? new PortablePropertyChangedEventArgs(sender, e.PropertyName));
+        _publish(sender, e);
     }
 
     private void ProjectText()
@@ -84,11 +70,5 @@ internal sealed class Nemesis_WinFormsAttachment : IDisposable
         {
             _projecting = false;
         }
-    }
-
-    public void Dispose()
-    {
-        if (PortableContext is { } portable)
-            portable.PropertyChanged -= OnPortableChanged;
     }
 }

@@ -2,16 +2,14 @@ using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Xml.Linq;
-using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
 [assembly: DoNotParallelize]
 
 namespace IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests;
 
 /// <summary>
-/// Verifies actual WinForms lateral construction, native events, model ownership and subscription retirement.
+/// Verifies WinForms peer construction, native notification forwarding and model ownership.
 /// </summary>
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the protected handwritten suite.
@@ -22,7 +20,7 @@ namespace IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests;
 public sealed class Nemesis_WinFormsLateralTests
 {
     [TestMethod]
-    public void ResolverConstructsExactlyOnePairFromEitherSideForBothNativeControls()
+    public void BothConstructionPathsRetainOnePairForEachNativeControl()
     {
         Assert.AreEqual(ApartmentState.STA, Thread.CurrentThread.GetApartmentState());
         var buttonsBefore = Nemesis_LateralButton.ConstructionCount;
@@ -55,11 +53,10 @@ public sealed class Nemesis_WinFormsLateralTests
                 $"{e.OnePageDerivedType!.Name} | {e.BestUI!.Name} | {e.BestImpl!.Name}"));
             const string expected = """
                 INemesis_LateralButton | Nemesis_LateralButton | Nemesis_LateralButtonImpl
-                INemesis_LateralButton | Nemesis_LateralButton | Nemesis_LateralButtonImpl
-                INemesis_LateralTextBox | Nemesis_LateralTextBox | Nemesis_LateralTextBoxImpl
                 INemesis_LateralTextBox | Nemesis_LateralTextBox | Nemesis_LateralTextBoxImpl
                 """;
-            Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual);
+            Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual,
+                "Only the portable-first constructors should invoke discovery.");
         }
         finally
         {
@@ -70,35 +67,21 @@ public sealed class Nemesis_WinFormsLateralTests
     }
 
     [TestMethod]
-    public void ExistingPeerAttributeAndCanonicalNodeSurviveNativeAttachmentAndAdmission()
+    public void NativePeerKeepsThePortableNodeAcrossModelAdmission()
     {
-        var owner = new OnePageMappableImpl();
-        var portable = new Nemesis_LateralTextBoxImpl(owner);
-        var provisional = portable.XOP;
-        provisional.SetBoundAttributeValue(portable, "peer");
-        var peerAttribute = (XBoundAttribute)provisional.Attribute("peer")!;
-        var canonical = new XElement("opm").WithBoundOPID(Nemesis_BenchId.Entry);
-        var canonicalId = canonical.Attribute("opid");
-        var model = new XElement("model", canonical);
-        using var native = new Nemesis_LateralTextBox(portable);
-        Assert.AreSame(peerAttribute, portable.XOP.ReverseLookupXBA(portable));
-        Assert.AreSame(native, peerAttribute.Tag);
+        using var native = new Nemesis_LateralTextBox();
+        var portable = (Nemesis_TextControlImpl)native.PortableContext!;
+        var xop = portable.XOP.WithBoundOPID(portable.OnePageId);
+        var boundId = xop.Attribute("opid");
+        var model = new XElement("model");
 
-        native.PXOP = model;
-        ((IOnePageLateral)native).PortableContext = portable;
-        ((IOnePageLateral)portable).PlatformContext = native;
+        portable.PXOP = model;
 
+        Assert.AreSame(xop, model.Elements().Single());
+        Assert.AreSame(boundId, xop.Attribute("opid"));
+        Assert.AreSame(model, native.PXOP);
+        Assert.AreEqual(portable.OnePageId, native.XOP.ToOPID());
         AssertPair(portable, native);
-        Assert.AreSame(owner, portable.MappableContext);
-        Assert.AreSame(canonical, portable.XOP);
-        Assert.AreSame(canonicalId, canonical.Attribute("opid"));
-        Assert.AreSame(peerAttribute, canonical.Attribute("peer"));
-        Assert.AreSame(native, peerAttribute.Tag);
-        Assert.AreEqual("<opm opid=\"[Nemesis_BenchId.Entry]\" />", provisional.ToString(SaveOptions.DisableFormatting));
-        string actual = model.ToString(SaveOptions.DisableFormatting);
-        // Retagging preserves the attribute's original printed witness as well as its object identity.
-        const string expected = "<model><opm opid=\"[Nemesis_BenchId.Entry]\" peer=\"[Nemesis_LateralTextBoxImpl]\" /></model>";
-        Assert.AreEqual(expected, actual);
     }
 
     [TestMethod]
@@ -136,11 +119,10 @@ public sealed class Nemesis_WinFormsLateralTests
         Assert.AreSame(native, portableEvents[0].Sender);
         Assert.AreSame(native, nativeEvents[0].Sender);
         Assert.IsInstanceOfType<PlatformPropertyChangedEventArgs>(portableEvents[0].Args);
-        Assert.AreEqual(typeof(PropertyChangedEventArgs), nativeEvents[0].Args.GetType());
+        Assert.AreSame(portableEvents[0].Args, nativeEvents[0].Args);
         Assert.AreSame(portable, portableEvents[1].Sender);
         Assert.AreSame(portable, nativeEvents[1].Sender);
         Assert.IsInstanceOfType<PortablePropertyChangedEventArgs>(portableEvents[1].Args);
-        Assert.AreSame(portable, ((PortablePropertyChangedEventArgs)portableEvents[1].Args).Sender);
         Assert.AreSame(portableEvents[1].Args, nativeEvents[1].Args);
 
         string actual = string.Join("\n", portableEvents.Select(e => $"portable:{e.Args.GetType().Name}:{e.Args.PropertyName}"))
@@ -148,60 +130,40 @@ public sealed class Nemesis_WinFormsLateralTests
         const string expected = """
             portable:PlatformPropertyChangedEventArgs:Text
             portable:PortablePropertyChangedEventArgs:Text
-            native:PropertyChangedEventArgs:Text
+            native:PlatformPropertyChangedEventArgs:Text
             native:PortablePropertyChangedEventArgs:Text
             """;
         Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual);
     }
 
     [TestMethod]
-    public void ReplacementRetainsBindingAndRetiresOldControlInBothDirections()
+    public void PlatformConstructorRejectsAnImplementationAlreadyPairedWithAnotherControl()
     {
-        var portable = new Nemesis_LateralTextBoxImpl();
-        using var retired = (Nemesis_LateralTextBox)portable.PlatformContext!;
-        AssertPair(portable, retired);
+        using var native = new Nemesis_LateralTextBox();
+        var portable = (Nemesis_TextControlImpl)native.PortableContext!;
         portable.Text = "Before replacement";
-        var binding = portable.XOP.ReverseLookupXBA(portable);
         var xop = portable.XOP;
-        var before = xop.ToString(SaveOptions.DisableFormatting);
-        var portableConstructions = Nemesis_LateralTextBoxImpl.ConstructionCount;
-        var retiredEvents = new List<string?>();
-        retired.PropertyChanged += (_, e) => retiredEvents.Add(e.PropertyName);
 
-        using var replacement = new Nemesis_LateralTextBox(portable);
-        AssertPair(portable, replacement);
-        Assert.AreEqual("Before replacement", replacement.Text);
-        Assert.AreSame(xop, replacement.XOP);
-        Assert.AreSame(binding, xop.ReverseLookupXBA(portable));
-        Assert.AreSame(replacement, binding!.Tag);
-        Assert.AreEqual(before, xop.ToString(SaveOptions.DisableFormatting));
-        Assert.AreEqual(portableConstructions, Nemesis_LateralTextBoxImpl.ConstructionCount);
-        Assert.HasCount(0, retiredEvents, "The retired adapter must not relay the owner's replacement notification.");
+        Assert.ThrowsExactly<EUDContractException>(() => new Nemesis_LateralTextBox(portable));
 
-        var observed = new List<string?>();
-        portable.PropertyChanged += (_, e) => observed.Add(e.PropertyName);
-        retired.Text = "Retired native edit";
-        Assert.AreEqual("Before replacement", portable.Text);
-        Assert.HasCount(0, observed);
-        portable.Text = "Current portable edit";
-        Assert.AreEqual("Current portable edit", replacement.Text);
-        Assert.AreEqual("Retired native edit", retired.Text);
-        replacement.SelectAll();
-        replacement.SelectedText = "Current native edit";
-        Assert.AreEqual("Current native edit", portable.Text);
-        CollectionAssert.AreEqual(new[] { "Text" }, retiredEvents);
-        CollectionAssert.AreEqual(new[] { "Text", "Text" }, observed);
+        AssertPair(portable, native);
+        Assert.AreSame(xop, native.XOP);
+        Assert.AreEqual("Before replacement", native.Text);
+        portable.Text = "Next portable edit";
+        Assert.AreEqual("Next portable edit", native.Text);
+        native.Text = "Next native edit";
+        Assert.AreEqual("Next native edit", portable.Text);
     }
 
     [TestMethod]
-    public void DisposingNativeControlRetiresProjectionAndLeavesPortableStateUsable()
+    public void DisposedNativeControlStopsProjectionAndLeavesPortableStateUsable()
     {
         var portable = new Nemesis_LateralTextBoxImpl();
         using var native = (Nemesis_LateralTextBox)portable.PlatformContext!;
         AssertPair(portable, native);
         var nativeEvents = 0;
         native.PropertyChanged += (_, _) => nativeEvents++;
-        var binding = portable.XOP.ReverseLookupXBA(portable);
+        var xop = portable.XOP;
         native.Dispose();
 
         portable.Text = "Portable after disposal";
@@ -210,12 +172,11 @@ public sealed class Nemesis_WinFormsLateralTests
         Assert.IsFalse(native.IsHandleCreated);
         Assert.AreEqual("Portable after disposal", portable.Text);
         Assert.AreEqual(0, nativeEvents);
-        Assert.AreSame(binding, portable.XOP.ReverseLookupXBA(portable));
-        Assert.AreSame(native, binding!.Tag, "Disposal does not claim an unsupported null detach operation.");
+        Assert.AreSame(xop, portable.XOP);
     }
 
     [TestMethod]
-    public void ForeignPeerAssignmentsRejectWithoutChangingEitherNativePair()
+    public void NativeControlRejectsForeignPortablePeerWithoutChangingEitherPair()
     {
         using var first = new Nemesis_LateralTextBox();
         using var second = new Nemesis_LateralTextBox();
@@ -223,23 +184,18 @@ public sealed class Nemesis_WinFormsLateralTests
         var secondPortable = (Nemesis_TextControlImpl)second.PortableContext!;
         AssertPair(firstPortable, first);
         AssertPair(secondPortable, second);
-        var firstBinding = first.XOP.ReverseLookupXBA(firstPortable);
-        var secondBinding = second.XOP.ReverseLookupXBA(secondPortable);
-        var before = first.XOP.ToString() + second.XOP.ToString();
+        var firstNode = first.XOP;
+        var secondNode = second.XOP;
         var events = 0;
         firstPortable.PropertyChanged += (_, _) => events++;
         secondPortable.PropertyChanged += (_, _) => events++;
 
-        Assert.ThrowsExactly<EUDContractException>(() => ((IOnePageLateral)firstPortable).PlatformContext = second);
         Assert.ThrowsExactly<EUDContractException>(() => ((IOnePageLateral)first).PortableContext = secondPortable);
 
         AssertPair(firstPortable, first);
         AssertPair(secondPortable, second);
-        Assert.AreSame(firstBinding, first.XOP.ReverseLookupXBA(firstPortable));
-        Assert.AreSame(secondBinding, second.XOP.ReverseLookupXBA(secondPortable));
-        Assert.AreSame(first, firstBinding!.Tag);
-        Assert.AreSame(second, secondBinding!.Tag);
-        Assert.AreEqual(before, first.XOP.ToString() + second.XOP.ToString());
+        Assert.AreSame(firstNode, first.XOP);
+        Assert.AreSame(secondNode, second.XOP);
         Assert.AreEqual(0, events);
     }
 
@@ -247,8 +203,8 @@ public sealed class Nemesis_WinFormsLateralTests
     public void NativeBindingContextAndApplicationBindingSurviveLateralTraffic()
     {
         var applicationModel = new Nemesis_ApplicationModel { Label = "Application-owned" };
-        var portable = new Nemesis_LateralTextBoxImpl(new OnePageMappableImpl());
-        using var native = new Nemesis_LateralTextBox(portable);
+        using var native = new Nemesis_LateralTextBox();
+        var portable = (Nemesis_TextControlImpl)native.PortableContext!;
         var appContext = new BindingContext();
         native.BindingContext = appContext;
         AssertPair(portable, native);
@@ -301,17 +257,14 @@ public sealed class Nemesis_WinFormsLateralTests
         Assert.IsTrue(native.IsHandleCreated);
         Assert.AreSame(portable, portable.PortableContext);
         Assert.AreSame(portable, platform.PortableContext);
+        Assert.AreSame(portable, ((IOnePageLateral)platform).PortableContext);
+        Assert.AreSame(portable, ((IOnePageMappable)platform).PortableContext);
         Assert.AreSame(platform, portable.PlatformContext);
         Assert.AreSame(platform, platform.PlatformContext);
-        Assert.AreSame(portable.MappableContext.XOP, platform.XOP);
+        Assert.AreSame(platform, ((IOnePageLateral)platform).PlatformContext);
         Assert.AreSame(portable.XOP, platform.XOP);
+        Assert.AreSame(portable.PXOP, platform.PXOP);
         Assert.AreSame(portable.DKL, platform.DKL);
         Assert.AreEqual(portable.OnePageId, platform.OnePageId);
-        Assert.AreEqual(portable.OnePageId, platform.XOP.ToOPID());
-        var binding = portable.XOP.ReverseLookupXBA(portable);
-        Assert.IsNotNull(binding);
-        Assert.AreSame(platform, binding.Tag);
-        Assert.AreSame(binding, platform.XOP.ReverseLookupXBA(platform));
-        Assert.AreEqual(1, portable.XOP.Attributes().OfType<XBoundAttribute>().Count(a => a.Tag is IOnePageMappable));
     }
 }

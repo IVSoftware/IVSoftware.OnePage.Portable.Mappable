@@ -1,180 +1,131 @@
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.Portable.Xml.Linq;
-using IVSoftware.Portable.Xml.Linq.XBoundObject;
-using static IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests.Nemesis_MappableLifecycleFixtures;
+using IVSoftware.OnePage.Portable.StdImpl;
 
 namespace IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests;
 
 /// <summary>
-/// Nemesis-generated verification of real mappable identity phases, bilateral binding and explicit event dispatch.
+/// Verifies direct portable ownership, bilateral attachment and explicit event dispatch.
 /// </summary>
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
-/// - XML/event snapshots are paired with reference-identity and subscription assertions.
-/// - Documented early-construction timing is characterized without assuming full derived-object readiness.
+/// - The platform fixture retains the direct mappable Impl around its actual XOP.
 /// </remarks>
 [TestClass]
 [DoNotParallelize]
 public sealed class Nemesis_MappableLifecycleTests
 {
+    private enum Identity { ComponentPayload }
+
     [TestMethod]
-    public void BothConstructionDirectionsRetainOnePortableAndOneOriginalPeerAttribute()
+    public void EachConstructionDirectionRetainsOnePortableOwnerAndItsXop()
     {
-        var portableCount = PortableConstructionCount;
-        var platformCount = PlatformConstructionCount;
-        var fromPortable = new NemesisLifecycleBilateralImpl();
-        Assert.AreEqual(portableCount + 1, PortableConstructionCount);
-        Assert.AreEqual(platformCount + 1, PlatformConstructionCount);
-        var portableStartedPlatform = (NemesisLifecycleBilateral)fromPortable.PlatformContext!;
-        VerifyPair(fromPortable, portableStartedPlatform);
+        var portableCount = NemesisPlatformLateralImpl.ConstructionCount;
+        var platformCount = NemesisPlatformLateral.ConstructionCount;
+        var previews = new List<Type?>();
+        Framework.PreviewType += Preview;
+        try
+        {
+            var platformFirst = new NemesisPlatformLateral();
+            var platformFirstImpl = (NemesisPlatformLateralImpl)platformFirst.PortableContext;
+            AssertPair(platformFirstImpl, platformFirst);
+            Assert.IsEmpty(previews, "The platform constructor knows the portable type.");
 
-        portableCount = PortableConstructionCount;
-        platformCount = PlatformConstructionCount;
-        var fromPlatform = new NemesisLifecycleBilateral();
-        Assert.AreEqual(portableCount + 1, PortableConstructionCount);
-        Assert.AreEqual(platformCount + 1, PlatformConstructionCount);
-        var platformStartedPortable = (NemesisLifecycleBilateralImpl)fromPlatform.PortableContext;
-        VerifyPair(platformStartedPortable, fromPlatform);
+            var portableFirst = new NemesisPlatformLateralImpl();
+            Assert.IsInstanceOfType<NemesisPlatformLateral>(portableFirst.PlatformContext);
+            AssertPair(portableFirst, (NemesisPlatformLateral)portableFirst.PlatformContext);
 
-        Assert.AreNotSame(fromPortable, platformStartedPortable);
-        Assert.AreNotSame(fromPortable.XOP, platformStartedPortable.XOP);
-        const string expected = "initializing:enter:platform=True\n"
-            + "xml:Add:opid\n"
-            + "property:OnePageId:Chosen\n"
-            + "initializing:event:Chosen:Chosen\n"
-            + "initializing:after-base:Chosen:SubscriberProposal\n"
-            + "initialized:enter:Chosen\n"
-            + "initialized:event:Chosen:Chosen\n"
-            + "initialized:return\n"
-            + "constructor:body:Chosen";
-        Assert.AreEqual(expected, string.Join("\n", fromPortable.Trace));
-        Assert.AreEqual(expected, string.Join("\n", platformStartedPortable.Trace));
-        Assert.AreEqual(Identity.SubscriberProposal, fromPortable.InitializingArguments!.OnePageId);
-        Assert.AreEqual(Identity.Chosen, fromPortable.OnePageId,
-            "Subscriber-only edits after base application are not an additional identity commit.");
-        Assert.AreEqual(0, fromPortable.CreationEventsDuringConstruction);
-        Assert.AreEqual(0, platformStartedPortable.CreationEventsDuringConstruction);
+            CollectionAssert.AreEqual(new[] { typeof(NemesisPlatformLateral) }, previews);
+            Assert.AreEqual(portableCount + 2, NemesisPlatformLateralImpl.ConstructionCount);
+            Assert.AreEqual(platformCount + 2, NemesisPlatformLateral.ConstructionCount);
+            Assert.AreNotSame(platformFirstImpl, portableFirst);
+            Assert.AreNotSame(platformFirstImpl.XOP, portableFirst.XOP);
+        }
+        finally
+        {
+            Framework.PreviewType -= Preview;
+        }
 
-        static void VerifyPair(NemesisLifecycleBilateralImpl portable, NemesisLifecycleBilateral platform)
+        void Preview(object? sender, PreviewTypeEventArgs e) => previews.Add(e.BestUI);
+
+        static void AssertPair(OnePageMappableImpl portable, IOnePagePlatformContext platform)
         {
             Assert.AreSame(portable, portable.PortableContext);
             Assert.AreSame(portable, platform.PortableContext);
+            Assert.AreSame(portable, ((IOnePageLateral)platform).PortableContext);
             Assert.AreSame(platform, portable.PlatformContext);
             Assert.AreSame(platform, platform.PlatformContext);
             Assert.AreSame(portable.XOP, platform.XOP);
-            Assert.AreSame(platform.OriginalBinding, portable.XOP.ReverseLookupXBA(portable));
-            Assert.AreSame(platform, platform.OriginalBinding.Tag);
-            Assert.AreSame(portable.XOP, platform.OriginalBinding.Parent);
-            Assert.AreEqual(1, portable.XOP.Attributes().OfType<XBoundAttribute>()
-                .Count(attribute => attribute.Tag is IOnePageMappable));
-            Assert.AreEqual(Identity.Chosen, portable.XOP.ToOPID());
+            Assert.AreSame(portable.PXOP, platform.PXOP);
+            Assert.AreSame(portable.OnePageId, platform.OnePageId);
         }
     }
 
     [TestMethod]
-    public void IdentityReadsPreserveStoredEnumBindingXmlAndNotifications()
+    public void IdentityReadsPreserveStoredEnumXmlAndNotifications()
     {
-        var portable = new NemesisLifecycleBilateralImpl();
+        var portable = new OnePageMappableImpl();
         var identity = portable.OnePageId;
         var xop = portable.XOP;
-        var idAttribute = (XBoundAttribute)xop.Attribute("opid")!;
-        var peerAttribute = xop.ReverseLookupXBA(portable);
         var snapshot = xop.ToString(SaveOptions.DisableFormatting);
-        var trace = string.Join("\n", portable.Trace);
         var propertyChanges = 0;
         var xmlChanges = 0;
         portable.PropertyChanged += (_, _) => propertyChanges++;
         xop.Changing += (_, _) => xmlChanges++;
         xop.Changed += (_, _) => xmlChanges++;
         var autoMarkerBefore = Framework.GetAutoIncrementUINT();
-        var portableCount = PortableConstructionCount;
-        var platformCount = PlatformConstructionCount;
 
         for (var index = 0; index < 32; index++)
             Assert.AreSame(identity, portable.OnePageId);
 
         var autoMarkerAfter = Framework.GetAutoIncrementUINT();
         Assert.AreEqual(unchecked(autoMarkerBefore + 1), autoMarkerAfter,
-            "Identity reads must not allocate auto IDs between the two explicit marker allocations.");
-        Assert.AreEqual(portableCount, PortableConstructionCount);
-        Assert.AreEqual(platformCount, PlatformConstructionCount);
+            "Reading the identity must not allocate another auto ID.");
         Assert.AreSame(xop, portable.XOP);
-        Assert.AreSame(idAttribute, xop.Attribute("opid"));
-        Assert.AreSame(identity, idAttribute.Tag);
-        Assert.AreSame(peerAttribute, xop.ReverseLookupXBA(portable));
         Assert.AreEqual(snapshot, xop.ToString(SaveOptions.DisableFormatting));
-        Assert.AreEqual(trace, string.Join("\n", portable.Trace));
         Assert.AreEqual(0, propertyChanges);
         Assert.AreEqual(0, xmlChanges);
     }
 
     [TestMethod]
-    public void PostBaseIdentityChoiceOccursAfterInitializingEventButBeforeCompletion()
+    public void NativeAndPortableOriginsCrossTheDirectPairOnceAfterSamePeerAssignment()
     {
-        var platform = new NemesisLifecycleReplacement();
-        var portable = new NemesisLifecycleAfterBaseImpl(platform);
-        platform.Attach(portable);
-        string expected = "initializing:enter\n"
-            + "initializing:event:auto=True\n"
-            + "initializing:after-base:auto=True\n"
-            + "initializing:after-choice:AfterBaseChoice\n"
-            + "initialized:event:AfterBaseChoice:AfterBaseChoice\n"
-            + "constructor:body:AfterBaseChoice";
-        Assert.AreEqual(expected, string.Join("\n", portable.Trace));
-        Assert.IsTrue(portable.IdentitySeenInInitializingEvent!.IsAuto());
-        Assert.AreEqual(Identity.AfterBaseChoice, portable.OnePageId);
-        Assert.AreEqual(Identity.AfterBaseChoice, portable.XOP.ToOPID());
-        var lateInitializing = 0;
-        var lateInitialized = 0;
-        portable.IdentityInitializing += (_, _) => lateInitializing++;
-        portable.IdentityInitialized += (_, _) => lateInitialized++;
-        Assert.AreEqual(0, lateInitializing);
-        Assert.AreEqual(0, lateInitialized);
-    }
+        var platform = new NemesisPlatformLateral();
+        var portable = (NemesisPlatformLateralImpl)platform.PortableContext;
+        var portableEvents = new List<(object? Sender, PropertyChangedEventArgs Args)>();
+        var platformEvents = new List<(object? Sender, PropertyChangedEventArgs Args)>();
+        portable.PropertyChanged += (sender, e) => portableEvents.Add((sender, e));
+        platform.PropertyChanged += (sender, e) => platformEvents.Add((sender, e));
 
-    [TestMethod]
-    public void PlatformReplacementRetagsOriginalAttributeAndTransfersNotificationOwnership()
-    {
-        var portable = new NemesisLifecycleBilateralImpl();
-        var oldPlatform = (NemesisLifecycleBilateral)portable.PlatformContext!;
-        var binding = oldPlatform.OriginalBinding;
-        var snapshot = portable.XOP.ToString(SaveOptions.DisableFormatting);
-        var observed = new List<(object? Sender, PropertyChangedEventArgs Args)>();
-        portable.PropertyChanged += (sender, e) => observed.Add((sender, e));
-        var constructionCount = PortableConstructionCount;
-        oldPlatform.Emit("OldBefore");
+        ((IOnePageLateral)portable).PlatformContext = platform;
+        ((IOnePageLateral)platform).PortableContext = portable;
+        platform.Emit("Native");
+        portable.Emit("Portable");
 
-        var replacement = new NemesisLifecycleReplacement(portable);
-        ((IOnePageLateral)portable).PlatformContext = replacement;
-        oldPlatform.Emit("OldAfter");
-        replacement.Emit("NewAfter");
-        ((IOnePageLateral)portable).PlatformContext = replacement;
+        const string expected = """
+            PlatformPropertyChangedEventArgs:Native
+            PortablePropertyChangedEventArgs:Portable
+            """;
+        Assert.AreEqual(expected.ReplaceLineEndings("\n"), Snapshot(portableEvents));
+        Assert.AreEqual(expected.ReplaceLineEndings("\n"), Snapshot(platformEvents));
+        Assert.AreSame(platform, portableEvents[0].Sender);
+        Assert.AreSame(platform, platformEvents[0].Sender);
+        Assert.AreSame(portable, portableEvents[1].Sender);
+        Assert.AreSame(portable, platformEvents[1].Sender);
+        Assert.AreSame(portableEvents[0].Args, platformEvents[0].Args);
+        Assert.AreSame(portableEvents[1].Args, platformEvents[1].Args);
 
-        string actual = string.Join("\n", observed.Select(observation =>
-            $"{(ReferenceEquals(observation.Sender, portable) ? "portable" : "platform")}:{observation.Args.PropertyName}:{observation.Args.GetType().Name}"));
-        string expected = "platform:OldBefore:PlatformPropertyChangedEventArgs\n"
-            + "portable:PlatformContext:PortablePropertyChangedEventArgs\n"
-            + "platform:NewAfter:PlatformPropertyChangedEventArgs";
-        Assert.AreEqual(expected, actual);
-        Assert.AreSame(oldPlatform, observed[0].Sender);
-        Assert.AreSame(replacement, observed[2].Sender);
-        Assert.AreEqual(constructionCount, PortableConstructionCount);
-        Assert.AreSame(portable, replacement.PortableContext);
-        Assert.AreSame(replacement, portable.PlatformContext);
-        Assert.AreSame(binding, portable.XOP.ReverseLookupXBA(portable));
-        Assert.AreSame(replacement, binding.Tag);
-        Assert.AreEqual(1, portable.XOP.Attributes().OfType<XBoundAttribute>()
-            .Count(attribute => attribute.Tag is IOnePageMappable));
-        Assert.AreEqual(snapshot, portable.XOP.ToString(SaveOptions.DisableFormatting),
-            "Retagging changes the live peer reference while preserving the original attribute and its XML text.");
+        static string Snapshot(IEnumerable<(object? Sender, PropertyChangedEventArgs Args)> events)
+            => string.Join("\n", events.Select(entry => $"{entry.Args.GetType().Name}:{entry.Args.PropertyName}"));
     }
 
     [TestMethod]
     public void ComponentDispatchPreservesSenderArgumentsRecognitionAndNoReplayOrFrameworkBroadcast()
     {
-        var portable = new NemesisLifecycleBilateralImpl();
+        var portable = new OnePageMappableImpl();
+        var identity = portable.OnePageId;
+        var xmlBefore = portable.XOP.ToString(SaveOptions.DisableFormatting);
         var sender = new object();
         var typed = new CreateComponentEventArgs(Identity.ComponentPayload);
         var named = new EventArgs();
@@ -187,7 +138,7 @@ public sealed class Nemesis_MappableLifecycleTests
         Framework.FrameworkEventRaised += OnBroadcast;
         try
         {
-            Assert.AreEqual(0, observed.Count, "Subscribing after construction has no initialization catch-up.");
+            Assert.IsEmpty(observed, "Subscribing after construction has no initialization catch-up.");
             Assert.AreSame(typed, portable.RaiseEvent(sender, typed, null, out var typedHandled));
             Assert.IsTrue(typedHandled);
             Assert.AreSame(named, portable.RaiseEvent(sender, named, MappableEventType.CreateComponent, out var namedHandled));
@@ -196,19 +147,19 @@ public sealed class Nemesis_MappableLifecycleTests
             Assert.IsTrue(bothHandled);
             Assert.AreSame(unknown, portable.RaiseEvent(sender, unknown, null, out var unknownHandled));
             Assert.IsFalse(unknownHandled);
-            Assert.AreEqual(3, observed.Count, "Matching both route forms must invoke the event only once.");
+            Assert.HasCount(3, observed, "Matching both route forms must invoke the event only once.");
             Assert.AreSame(typed, observed[0].Args);
             Assert.AreSame(named, observed[1].Args);
             Assert.AreSame(both, observed[2].Args);
             Assert.IsTrue(observed.All(observation => ReferenceEquals(sender, observation.Sender)));
-            Assert.AreEqual(Identity.Chosen, portable.OnePageId);
-            Assert.AreEqual(Identity.Chosen, portable.XOP.ToOPID());
+            Assert.AreSame(identity, portable.OnePageId);
+            Assert.AreEqual(xmlBefore, portable.XOP.ToString(SaveOptions.DisableFormatting));
 
             portable.CreateComponent -= receiver;
             portable.RaiseEvent(sender, typed, null, out var unsubscribedHandled);
             Assert.IsTrue(unsubscribedHandled, "Handled denotes route recognition even without subscribers.");
-            Assert.AreEqual(3, observed.Count);
-            Assert.AreEqual(0, broadcasts.Count, "Instance dispatch must not be promoted into the separate static Framework stream.");
+            Assert.HasCount(3, observed);
+            Assert.IsEmpty(broadcasts, "Instance dispatch must not be promoted into the separate static Framework stream.");
         }
         finally
         {
