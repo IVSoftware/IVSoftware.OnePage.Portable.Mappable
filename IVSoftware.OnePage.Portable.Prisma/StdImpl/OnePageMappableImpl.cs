@@ -28,13 +28,9 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     {
         public OnePageMappableImpl() { }
 
-        public OnePageMappableImpl(XElement? xop)
+        public OnePageMappableImpl(IOnePagePlatformContext platformContext)
         {
-            if (xop is not null)
-            {
-                _xop = xop;
-                _onePageId = xop.ToOPID() ?? _onePageId;
-            }
+            PlatformContext = platformContext;
         }
 
         [JsonProperty]
