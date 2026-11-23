@@ -87,10 +87,48 @@ public sealed class Nemesis_WinFormsLateralTests
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
+    public void PlatformFirstConstructorWiresNativeAndPortableTextChangesWithoutDiscovery(bool button)
+    {
+        Assert.AreEqual(ApartmentState.STA, Thread.CurrentThread.GetApartmentState());
+        var controlsBefore = button ? Nemesis_LateralButton.ConstructionCount : Nemesis_LateralTextBox.ConstructionCount;
+        var peersBefore = button ? Nemesis_LateralButtonImpl.ConstructionCount : Nemesis_LateralTextBoxImpl.ConstructionCount;
+        var previews = new List<PreviewTypeEventArgs>();
+        Framework.PreviewType += Preview;
+        try
+        {
+            using Control native = button ? new Nemesis_LateralButton() : new Nemesis_LateralTextBox();
+            var platform = (IOnePagePlatformContext)native;
+            Assert.IsInstanceOfType<Nemesis_TextControlImpl>(platform.PortableContext);
+            var portable = (Nemesis_TextControlImpl)platform.PortableContext!;
+
+            AssertTextChangesCrossOnceAndKeepTheirOrigin(portable, native);
+
+            Assert.AreEqual(controlsBefore + 1,
+                button ? Nemesis_LateralButton.ConstructionCount : Nemesis_LateralTextBox.ConstructionCount);
+            Assert.AreEqual(peersBefore + 1,
+                button ? Nemesis_LateralButtonImpl.ConstructionCount : Nemesis_LateralTextBoxImpl.ConstructionCount);
+            Assert.IsEmpty(previews, "The platform constructor supplies its existing control directly to the known implementation.");
+        }
+        finally
+        {
+            Framework.PreviewType -= Preview;
+        }
+
+        void Preview(object? sender, PreviewTypeEventArgs e) => previews.Add(e);
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
     public void NativeAndPortableTextChangesCrossOnceAndKeepTheirOrigin(bool button)
     {
         Nemesis_TextControlImpl portable = button ? new Nemesis_LateralButtonImpl() : new Nemesis_LateralTextBoxImpl();
         using var native = (Control)portable.PlatformContext!;
+        AssertTextChangesCrossOnceAndKeepTheirOrigin(portable, native);
+    }
+
+    private static void AssertTextChangesCrossOnceAndKeepTheirOrigin(Nemesis_TextControlImpl portable, Control native)
+    {
         var platform = (IOnePagePlatformContext)native;
         AssertPair(portable, platform);
         var portableEvents = new List<(object? Sender, PropertyChangedEventArgs Args)>();

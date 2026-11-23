@@ -121,6 +121,76 @@ public sealed class Nemesis_MappableLifecycleTests
     }
 
     [TestMethod]
+    public void PlatformFirstPciFollowsReplacementDetachmentAndReattachment()
+    {
+        var original = new NemesisPlatformLateral();
+        var portable = (NemesisPlatformLateralImpl)original.PortableContext;
+        var lateral = (IOnePageLateral)portable;
+        var xop = portable.XOP;
+        var originalEvents = new List<string>();
+        var replacementEvents = new List<string>();
+        var portableEvents = new List<string>();
+        original.PropertyChanged += (_, e) => Record(originalEvents, e);
+        portable.PropertyChanged += (_, e) => Record(portableEvents, e);
+
+        original.Emit("OriginalNative");
+        portable.Emit("OriginalPortable");
+
+        var replacement = new NemesisPlatformLateral(portable);
+        replacement.PropertyChanged += (_, e) => Record(replacementEvents, e);
+        Assert.AreSame(replacement, portable.PlatformContext);
+        Assert.AreSame(portable, replacement.PortableContext);
+
+        original.Emit("RetiredNative");
+        replacement.Emit("ReplacementNative");
+        portable.Emit("ReplacementPortable");
+
+        lateral.PlatformContext = null;
+        Assert.IsNull(portable.PlatformContext);
+        replacement.Emit("DetachedNative");
+        portable.Emit("DetachedPortable");
+
+        lateral.PlatformContext = original;
+        lateral.PlatformContext = original;
+        Assert.AreSame(original, portable.PlatformContext);
+        Assert.AreSame(portable, original.PortableContext);
+        Assert.AreSame(xop, original.XOP);
+        Assert.AreSame(xop, portable.XOP);
+
+        original.Emit("ReattachedNative");
+        portable.Emit("ReattachedPortable");
+
+        Assert.AreEqual("""
+            PlatformPropertyChangedEventArgs:OriginalNative
+            PortablePropertyChangedEventArgs:OriginalPortable
+            PlatformPropertyChangedEventArgs:RetiredNative
+            PortablePropertyChangedEventArgs:PlatformContext
+            PlatformPropertyChangedEventArgs:ReattachedNative
+            PortablePropertyChangedEventArgs:ReattachedPortable
+            """.ReplaceLineEndings("\n"), string.Join("\n", originalEvents));
+        Assert.AreEqual("""
+            PlatformPropertyChangedEventArgs:ReplacementNative
+            PortablePropertyChangedEventArgs:ReplacementPortable
+            PlatformPropertyChangedEventArgs:DetachedNative
+            """.ReplaceLineEndings("\n"), string.Join("\n", replacementEvents));
+        Assert.AreEqual("""
+            PlatformPropertyChangedEventArgs:OriginalNative
+            PortablePropertyChangedEventArgs:OriginalPortable
+            PortablePropertyChangedEventArgs:PlatformContext
+            PlatformPropertyChangedEventArgs:ReplacementNative
+            PortablePropertyChangedEventArgs:ReplacementPortable
+            PortablePropertyChangedEventArgs:PlatformContext
+            PortablePropertyChangedEventArgs:DetachedPortable
+            PortablePropertyChangedEventArgs:PlatformContext
+            PlatformPropertyChangedEventArgs:ReattachedNative
+            PortablePropertyChangedEventArgs:ReattachedPortable
+            """.ReplaceLineEndings("\n"), string.Join("\n", portableEvents));
+
+        static void Record(List<string> events, PropertyChangedEventArgs e)
+            => events.Add($"{e.GetType().Name}:{e.PropertyName}");
+    }
+
+    [TestMethod]
     public void ComponentDispatchPreservesSenderArgumentsRecognitionAndNoReplayOrFrameworkBroadcast()
     {
         var portable = new OnePageMappableImpl();
