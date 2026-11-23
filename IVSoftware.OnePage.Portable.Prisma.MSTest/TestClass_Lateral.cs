@@ -71,14 +71,11 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
 
                     ctrl.Message = "Hello";
 
-
                     actual = string.Join(Environment.NewLine, builder); builder.Clear();
                     actual.ToClipboardExpected();
-                    { } // <- FIRST TIME ONLY: Adjust the message.
-                    actual.ToClipboardAssert("Expecting INPC.");
                     { }
                     expected = @" 
-";
+LocalOPControlImpl PortablePropertyChangedEventArgs Message";
 
                     Assert.AreEqual(
                         expected.NormalizeResult(),
