@@ -23,7 +23,11 @@ namespace IVSoftware.OnePage.Portable.Events
     /// </summary>
     public class PlatformPropertyChangedEventArgs : PropertyChangedEventArgs
     {
-        public PlatformPropertyChangedEventArgs(PropertyChangedEventArgs e)
+        public PlatformPropertyChangedEventArgs(object? sender, string? propertyName)
+            : base(propertyName) { }
+        public PlatformPropertyChangedEventArgs(object? sender, PropertyChangedEventArgs e)
             : base(e.PropertyName) { }
+
+        public object? Sender { get; }
     }
 }

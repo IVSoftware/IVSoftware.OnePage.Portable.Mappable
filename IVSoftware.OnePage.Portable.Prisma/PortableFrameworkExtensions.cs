@@ -36,55 +36,52 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
-        /// <summary>
-        /// Bilateral-construction linchpin: finds the existing XBA for the mappable or its platform peer.
-        /// </summary>
-        /// <remarks>
-        /// BILATERAL CONSTRUCTION: the portable side can construct the platform side, or
-        /// the platform side can construct its portable counterpart. When either path
-        /// encounters an existing peer binding, it must reuse that original XBoundAttribute.
-        /// Its Tag can change from the portable object to the platform object while the
-        /// attribute itself and the retained portable counterpart keep their identities.
-        /// Creating a second binding would split the component's representation in XOP.
-        ///
-        /// Match the supplied mappable by reference. If it implements IOnePageLateral,
-        /// also match its current PlatformContext by reference. The reference identifies
-        /// the particular component that owns the binding.
-        ///
-        /// Preserve OPHW's first-match rule and attribute order. This method does not
-        /// allocate, cache, retag, traverse other nodes, or enforce a single-match rule.
-        /// Call it before replacing PlatformContext when locating the previous peer's
-        /// binding; afterward that previous reference is no longer part of the search.
-        ///
-        /// The caller owns peer construction, reciprocal references, and retagging. This
-        /// method supplies the existing binding; it does not itself prevent a caller from
-        /// constructing another portable instance or establish full peer readiness.
-        ///
-        /// The legacy object overload's cached-lateral shortcut and the strict type and
-        /// predicate overloads serve different contracts and are not part of this lookup.
-        /// </remarks>
-        public static XBoundAttribute? ReverseLookupXBA(this XElement @this, IOnePageMappable opm)
-        => @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault(attribute =>
-                ReferenceEquals(attribute.Tag, opm) ||
-                (opm is IOnePageLateral { PlatformContext: { } platformContext } &&
-                    ReferenceEquals(attribute.Tag, platformContext)));
+    /// <summary>
+    /// Bilateral-construction linchpin: finds the existing XBA for the mappable or its platform peer.
+    /// </summary>
+    /// <remarks>
+    /// BILATERAL CONSTRUCTION: the portable side can construct the platform side, or
+    /// the platform side can construct its portable counterpart. When either path
+    /// encounters an existing peer binding, it must reuse that original XBoundAttribute.
+    /// Its Tag can change from the portable object to the platform object while the
+    /// attribute itself and the retained portable counterpart keep their identities.
+    /// Creating a second binding would split the component's representation in XOP.
+    ///
+    /// Match the supplied mappable by reference. If it implements IOnePageLateral,
+    /// also match its current PlatformContext by reference. The reference identifies
+    /// the particular component that owns the binding.
+    ///
+    /// Preserve OPHW's first-match rule and attribute order. This method does not
+    /// allocate, cache, retag, traverse other nodes, or enforce a single-match rule.
+    /// Call it before replacing PlatformContext when locating the previous peer's
+    /// binding; afterward that previous reference is no longer part of the search.
+    ///
+    /// The caller owns peer construction, reciprocal references, and retagging. This
+    /// method supplies the existing binding; it does not itself prevent a caller from
+    /// constructing another portable instance or establish full peer readiness.
+    ///
+    /// The legacy object overload's cached-lateral shortcut and the strict type and
+    /// predicate overloads serve different contracts and are not part of this lookup.
+    /// </remarks>
+    public static XBoundAttribute? ReverseLookupXBA(this XElement @this, IOnePageMappable opm)
+    => throw new NotImplementedException("ToDo");
 
-        /// <summary>
-        /// Forms a compact lowercase XML label from the uppercase characters of a type's simple name.
-        /// </summary>
-        /// <remarks>
-        /// The defaults retain OnePage and strip a terminal Impl, so ordinary counterpart
-        /// names such as OnePageClickable and OnePageClickableImpl both produce "opc".
-        /// Keeping stripImpl true avoids changing the binding label between portable
-        /// and platform contexts. Prefix and suffix comparisons ignore case ordinally.
-        ///
-        /// Every uppercase character is retained, including consecutive acronym letters.
-        /// Final lowercasing uses the current culture, preserving the OPHW behavior.
-        /// Namespaces, declaring types, and generic arguments do not contribute to the
-        /// label. A generic arity suffix prevents terminal Impl removal from Type.Name.
-        /// Labels can collide or be empty; this helper performs no XML-name validation.
-        /// </remarks>
-        public static string ToLowerCaseNameFromUpperCaseCharacters(this Type @this, bool stripOnePage = false, bool stripImpl = true)
+    /// <summary>
+    /// Forms a compact lowercase XML label from the uppercase characters of a type's simple name.
+    /// </summary>
+    /// <remarks>
+    /// The defaults retain OnePage and strip a terminal Impl, so ordinary counterpart
+    /// names such as OnePageClickable and OnePageClickableImpl both produce "opc".
+    /// Keeping stripImpl true avoids changing the binding label between portable
+    /// and platform contexts. Prefix and suffix comparisons ignore case ordinally.
+    ///
+    /// Every uppercase character is retained, including consecutive acronym letters.
+    /// Final lowercasing uses the current culture, preserving the OPHW behavior.
+    /// Namespaces, declaring types, and generic arguments do not contribute to the
+    /// label. A generic arity suffix prevents terminal Impl removal from Type.Name.
+    /// Labels can collide or be empty; this helper performs no XML-name validation.
+    /// </remarks>
+    public static string ToLowerCaseNameFromUpperCaseCharacters(this Type @this, bool stripOnePage = false, bool stripImpl = true)
         {
             var name = @this.Name;
             if (stripOnePage && name.StartsWith("onepage", StringComparison.OrdinalIgnoreCase)) name = name.Substring(7);

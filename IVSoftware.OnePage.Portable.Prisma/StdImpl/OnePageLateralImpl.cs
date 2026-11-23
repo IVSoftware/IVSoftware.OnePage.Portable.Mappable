@@ -11,6 +11,8 @@ using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.StdImpl
 {
+
+#if false
     enum LateralRole
     {
         Undefined,
@@ -164,7 +166,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
 
         public IOnePagePlatformContext? PlatformContext => PrivatePlatformContext;
 
-        IOnePagePlatformContext? IOnePageLateral.PlatformContext 
+        IOnePagePlatformContext? IOnePageLateral.PlatformContext
         {
             get => PrivatePlatformContext;
             set => PrivatePlatformContext = value;
@@ -392,4 +394,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
 
         public event PropertyChangedEventHandler? PropertyChanged;
     }
+
+#endif
 }

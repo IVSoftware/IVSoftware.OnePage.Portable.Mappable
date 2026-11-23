@@ -18,27 +18,10 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     /// </summary>
     public enum OnePageMappableId { Create }
 
-    /// <summary>
-    /// Coordinates OnePage identity and bindings through explicit construction and admission steps.
-    /// </summary>
-    /// <remarks>
-    /// Reading OnePageId must remain a field read. An earlier Hello World specialization
-    /// assigned identity from its getter, allowing an incidental read during construction
-    /// to bind an OPID and raise notifications. Keep those decisions in explicit setters
-    /// and in the composing lateral's identity-initialization hooks instead.
-    ///
-    /// This owner does not construct or attach lateral endpoints. OnePageLateralImpl
-    /// composes it and retains the same instance on both sides of the pair. Its lateral
-    /// constructors own discovery, reciprocal attachment and identity-initialization hooks.
-    ///
-    /// Identity initialization and canonical XOP admission are separate steps. A component
-    /// starts with a provisional node and an auto ID; later admission can transfer its
-    /// live bindings to an existing canonical node under the existing merge rules.
-    /// See README/identity-and-laterals.md for the construction-order contract and history.
-    /// </remarks>
-
     [JsonObject(MemberSerialization.OptIn)]
-    public class OnePageMappableImpl : IOnePageMappable
+    public class OnePageMappableImpl 
+        : IOnePageMappable
+        , IOnePagePortableContext
     {
         public OnePageMappableImpl() { }
 
@@ -51,26 +34,13 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             }
         }
 
-        /// <summary>
-        /// Reads the stored OPID without side effects; writes perform the explicit identity transition.
-        /// </summary>
-        /// <remarks>
-        /// Getter invariant: no auto-ID allocation, discovery, XML binding, registration,
-        /// or notification. Constructor callbacks and property observers can read identity
-        /// while construction is in progress; that observation must not initialize anything.
-        ///
-        /// Reaffirming the current value is benign. While the stored ID is auto, the setter
-        /// can replace it, apply the existing bound-OPID rules, and raise PropertyChanged.
-        /// A different value after a declared ID has been selected is a policy violation.
-        /// Keep these mutations in the setter and initialization hooks, never the getter.
-        /// </remarks>
-
         [JsonProperty]
         public Enum OnePageId
         {
             // A read is observation only. Do not restore lazy identity initialization here.
             get => _onePageId;
-            set
+
+            private set
             {
                 if (Equals(_onePageId, value))
                 {
@@ -229,27 +199,8 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             }
         }
         DualKeyLookup? _dkl = null;
-
-
-        /// <summary>
-        /// Receives component events explicitly dispatched through this instance's RaiseEvent method.
-        /// </summary>
-        /// <remarks>
-        /// This field event only retains subscribers. It has no legacy OR subscription-time
-        /// catch-up or origin-token deferral, and the constructor identity hooks do not raise it.
-        /// Instance dispatch is separate from the static Framework event dispatcher.
-        /// </remarks>
         public event EventHandler? CreateComponent;
 
-        /// <summary>
-        /// Dispatches a recognized component event and returns the original argument instance.
-        /// </summary>
-        /// <remarks>
-        /// The event-name discriminator is checked first, then the argument type. Matching
-        /// both invokes the instance event once, preserving the supplied sender and arguments.
-        /// Handled means this dispatch route was recognized, even when it has no subscribers.
-        /// Unknown events return unchanged with handled false; they are not forwarded to Framework.
-        /// </remarks>
         public virtual T RaiseEvent<T>(object? sender, T e, Enum? stdEventName, out bool handled)
             where T : EventArgs
 

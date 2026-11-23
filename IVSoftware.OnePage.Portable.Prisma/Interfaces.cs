@@ -23,7 +23,7 @@ namespace IVSoftware.OnePage.Portable
         /// Auto-generated IDs remain mutable until replaced.  
         /// An ID is considered immutable when: XOP.Parent is not null && !OnePageId.IsAuto().
         /// </remarks>
-        Enum OnePageId { get; set; }
+        Enum OnePageId { get; }
 
         /// <summary>
         /// The XElement that contains OnePage identity information
@@ -36,7 +36,7 @@ namespace IVSoftware.OnePage.Portable
         /// - get: Returns XOP.Parent ?? XOP 
         /// - set: Adds unique OnePageId to parent or merges with existing.
         /// </summary>
-        XElement PXOP { get; set; }
+        XElement PXOP { get; }
 
         /// <summary>
         /// O(1) Navigation with cached access to the XBound opid attribute.
@@ -50,16 +50,16 @@ namespace IVSoftware.OnePage.Portable
     [OnePageDerivedType(false)]
     public interface IOnePageLateral : IOnePageMappable
     {
-        [Careful("Intended to be implemented as explicit only.")]
-        IOnePagePortableContext? PortableContext { get; set; }
+        //[Careful("Intended to be implemented as explicit only.")]
+        //IOnePagePortableContext? PortableContext { get; set; }
 
-        [Careful("Intended to be implemented as explicit only.")]
-        IOnePagePlatformContext? PlatformContext { get; set; }
+        //[Careful("Intended to be implemented as explicit only.")]
+        //IOnePagePlatformContext? PlatformContext { get; set; }
 
-        /// <summary>
-        /// Allows portable lateral to track native property changes.
-        /// </summary>
-        void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
+        ///// <summary>
+        ///// Allows portable lateral to track native property changes.
+        ///// </summary>
+        //void RaisePortablePropertyChanged(PlatformPropertyChangedEventArgs e);
     }
 
     /// <summary>
@@ -68,6 +68,7 @@ namespace IVSoftware.OnePage.Portable
     [OnePageDerivedType(false)]
     public interface IOnePagePortableContext : IOnePageLateral
     { 
+#if false
         /// <summary>
         /// Allows a paired partner to raise a property changed notification.
         /// </summary>
@@ -75,6 +76,7 @@ namespace IVSoftware.OnePage.Portable
         /// Intended to be exposed as explicit only.
         /// </remarks>
         void OnPlatformPropertyChanged(PlatformPropertyChangedEventArgs e);
+#endif
     }
 
     [OnePageDerivedType(false)]
