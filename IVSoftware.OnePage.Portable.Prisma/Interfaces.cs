@@ -50,12 +50,6 @@ namespace IVSoftware.OnePage.Portable
     }
 
     /// <summary>
-    /// Enables bilateral construction between portable and platform peers.
-    /// </summary>
-    [OnePageDerivedType(false)]
-    public interface IOnePageLateral : IOnePageMappable { }
-
-    /// <summary>
     /// Defines the portable peer and its writable platform companion reference.
     /// </summary>
     [OnePageDerivedType(false)]
