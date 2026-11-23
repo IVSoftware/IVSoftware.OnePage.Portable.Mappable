@@ -1,6 +1,7 @@
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.StdImpl;
+using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.WinOS.MSTest.Extensions.STA;
@@ -88,8 +89,22 @@ namespace IVSoftware.OnePage.Portable.MSTest
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 
             OnePageControlImpl PortableContext { get; }
-            IOnePagePortableContext? IOnePageLateral.PortableContext { get => PortableContext; set => throw new NotImplementedException(); }
-            IOnePagePlatformContext? IOnePageLateral.PlatformContext { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+
+            IOnePagePortableContext? IOnePageLateral.PortableContext 
+            { 
+                get => PortableContext;
+
+                [Careful("Explicit call only")]
+                set => ((IOnePageLateral)PortableContext).PortableContext = value; 
+            }
+
+            IOnePagePlatformContext? IOnePageLateral.PlatformContext
+            { 
+                get => this;
+
+                [Careful("Explicit call only")]
+                set => ((IOnePageLateral)PortableContext).PlatformContext = value;
+            }
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
                 OnPropertyChanged(this, new PlatformPropertyChangedEventArgs(this, propertyName));
