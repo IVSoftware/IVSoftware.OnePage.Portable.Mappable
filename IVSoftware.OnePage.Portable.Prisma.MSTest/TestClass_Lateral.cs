@@ -94,9 +94,19 @@ namespace IVSoftware.OnePage.Portable.MSTest
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
                 OnPropertyChanged(this, new PlatformPropertyChangedEventArgs(this, propertyName));
 
-            protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+            protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs eUnk)
             {
-                PropertyChanged?.Invoke(this, e);
+                switch (eUnk)
+                {
+                    case PortablePropertyChangedEventArgs:
+                        break;
+                    case PlatformPropertyChangedEventArgs e:
+                        PropertyChanged?.Invoke(sender, e);
+                        break;
+                    default:
+                        PropertyChanged?.Invoke(sender, new PlatformPropertyChangedEventArgs(this, eUnk));
+                        break;
+                }
             }
             public event PropertyChangedEventHandler? PropertyChanged;
         }
