@@ -42,6 +42,10 @@ namespace IVSoftware.OnePage.Portable
         /// O(1) Navigation with cached access to the XBound opid attribute.
         /// </summary>
         DualKeyLookup? DKL { get; }
+
+        IOnePagePortableContext PortableContext { get; }
+
+        IOnePagePlatformContext? PlatformContext { get; }
     }
 
     /// <summary>

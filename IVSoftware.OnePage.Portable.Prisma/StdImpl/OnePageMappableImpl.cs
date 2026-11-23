@@ -140,6 +140,37 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             }
         }
 
+        public IOnePagePortableContext PortableContext
+        {
+            get => _portableContext;
+            private set
+            {
+                if (!Equals(_portableContext, value))
+                {
+                    _portableContext = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        IOnePagePortableContext _portableContext = null!;
+
+
+        public IOnePagePlatformContext? PlatformContext
+        {
+            get => _platformContext;
+            private set
+            {
+                if (!Equals(_platformContext, value))
+                {
+                    _platformContext = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        IOnePagePlatformContext? _platformContext = default;
+
+
+
         /// <summary>
         /// Adopts the requested parent and reports whether canonical-node admission succeeded.
         /// </summary>

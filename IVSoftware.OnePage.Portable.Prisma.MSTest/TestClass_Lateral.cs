@@ -53,13 +53,24 @@ namespace IVSoftware.OnePage.Portable.MSTest
             }
         }
 
+        interface IOnePageControl : IOnePageMappable
+        {
+            nint Handle { get; }
+        }
+
         class OnePageControl
             : Control
-            , IOnePageMappable
+            , IOnePageControl
+            , IOnePagePlatformContext
         {
             public OnePageControl()
             {
                 OPImpl = new();
+            }
+            protected override void OnHandleCreated(EventArgs e)
+            {
+                base.OnHandleCreated(e);
+                OnPropertyChanged(nameof(Handle));
             }
 
             public Enum OnePageId => ((IOnePageMappable)OPImpl).OnePageId;
@@ -72,6 +83,13 @@ namespace IVSoftware.OnePage.Portable.MSTest
 
             OnePageControlImpl OPImpl { get; }
 
+            IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext;
+
+            IOnePagePortableContext? IOnePagePlatformContext.PortableContext => PortableContext;
+
+            IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
+
+            OnePageControlImpl PortableContext { get; }
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
                 OnPropertyChanged(new PlatformPropertyChangedEventArgs(this, propertyName));
@@ -85,7 +103,9 @@ namespace IVSoftware.OnePage.Portable.MSTest
 
         class OnePageControlImpl : OnePageMappableImpl
         {
+            nint Handle => PlatformContext?.Handle ?? nint.Zero;
 
+            public new IOnePageControl? PlatformContext { get; }
         }
     }
 }
