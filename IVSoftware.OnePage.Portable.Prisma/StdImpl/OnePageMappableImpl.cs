@@ -8,6 +8,7 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using Newtonsoft.Json;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using StdOnePageXElementName = global::IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
@@ -26,9 +27,18 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         , IOnePagePortableContext
         , IOnePageLateral
     {
-        public OnePageMappableImpl() { }
+        public OnePageMappableImpl()
+        {
+            PropertyChanged += (sender, eUnk) =>
+            {
+                if (eUnk is PortablePropertyChangedEventArgs e)
+                {
+                    _platformContext?.OnPortablePropertyChanged(sender, e);
+                }
+            };
+        }
 
-        public OnePageMappableImpl(IOnePagePlatformContext platformContext)
+        public OnePageMappableImpl(IOnePagePlatformContext platformContext) : this()
         {
             PlatformContext = platformContext;
         }
@@ -200,15 +210,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
                     if(_platformContext is { } pci)
                     {
                         pci.PropertyChanged += OnPropertyChanged;
-                        this.PropertyChanged += (sender, eUnk) =>
-                        {
-                            if(eUnk is PortablePropertyChangedEventArgs e)
-                            {
-                                pci.OnPortablePropertyChanged(sender, e);
-                            }
-                        };
                     }
-
                     OnPropertyChanged();
                 }
             }
