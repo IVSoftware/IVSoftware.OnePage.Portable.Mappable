@@ -77,7 +77,15 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
 
         interface ILocalOPControl : IOnePageMappable
         {
+            /// <summary>
+            /// Property served by platform.
+            /// </summary>
             nint Handle { get; }
+
+            /// <summary>
+            /// Property served by portable
+            /// </summary>
+            string Message { get; set; }
         }
 
         class LocalOPControl
@@ -87,7 +95,7 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
         {
             public LocalOPControl()
             {
-                PortableContext = new(this);
+                PortableContext = new LocalOPControlImpl(this);
             }
             protected override void OnHandleCreated(EventArgs e)
             {
@@ -103,17 +111,13 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
 
             public DualKeyLookup? DKL => ((IOnePageMappable)PortableContext).DKL;
 
-            IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext;
-
-            IOnePagePortableContext? IOnePagePlatformContext.PortableContext => PortableContext;
-
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 
-            internal LocalOPControlImpl PortableContext { get; }
+            public ILocalOPControl PortableContext { get; }
 
             IOnePagePortableContext? IOnePageLateral.PortableContext 
             { 
-                get => PortableContext;
+                get => (IOnePagePortableContext)PortableContext;
 
                 [Careful("Explicit call only")]
                 set => ((IOnePageLateral)PortableContext).PortableContext = value; 
@@ -126,6 +130,13 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
                 [Careful("Explicit call only")]
                 set => ((IOnePageLateral)PortableContext).PlatformContext = value;
             }
+
+            [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+            public string Message { get => PortableContext.Message; set => PortableContext.Message = value; }
+
+            IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext.PortableContext;
+
+            IOnePagePortableContext IOnePagePlatformContext.PortableContext => (IOnePagePortableContext)PortableContext;
 
             protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
                 OnPropertyChanged(this, new PlatformPropertyChangedEventArgs(this, propertyName));
@@ -147,7 +158,9 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
             public event PropertyChangedEventHandler? PropertyChanged;
         }
 
-        class LocalOPControlImpl : OnePageMappableImpl
+        class LocalOPControlImpl 
+            : OnePageMappableImpl
+            , ILocalOPControl
         {
             public LocalOPControlImpl(IOnePagePlatformContext platformContext)
                 : base(platformContext) { }
@@ -156,6 +169,20 @@ LocalOPControl PlatformPropertyChangedEventArgs Handle";
                 (ILocalOPControl?)base.PlatformContext;
 
             public nint Handle => PlatformContext?.Handle ?? nint.Zero;
+
+            public string Message
+            {
+                get => _message;
+                set
+                {
+                    if (!Equals(_message, value))
+                    {
+                        _message = value;
+                        OnPropertyChanged();
+                    }
+                }
+            }
+            string _message = string.Empty;
         }
     }
 }
