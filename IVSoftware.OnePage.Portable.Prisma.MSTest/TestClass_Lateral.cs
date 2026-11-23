@@ -4,6 +4,7 @@ using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
+using IVSoftware.WinOS.MSTest.Extensions;
 using IVSoftware.WinOS.MSTest.Extensions.STA;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -18,6 +19,9 @@ namespace IVSoftware.OnePage.Portable.MSTest
         [TestMethod]
         public async Task Test_PlatformForward()
         {
+            string actual, expected;
+            List<string> builder = new();
+
             using var sta = new STARunner(isVisible: false);
             await sta.RunAsync(localStaTest);
 
@@ -33,6 +37,7 @@ namespace IVSoftware.OnePage.Portable.MSTest
                 #region L o c a l F x
                 void localOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
                 {
+                    builder.Add($"{sender?.GetType().Name } {e.GetType().Name} {e.PropertyName}");
                 }
                 #endregion L o c a l F x
                 using (ctrl.WithOnDispose(
@@ -46,7 +51,19 @@ namespace IVSoftware.OnePage.Portable.MSTest
                     }))
                 {
                     _ = ctrl.Handle;
-                    // Scope
+                    actual = string.Join(Environment.NewLine, builder); builder.Clear();
+                    actual.ToClipboardAssert("Expecting builder content to match.");
+                    { }
+                    expected = @" 
+OnePageControl PlatformPropertyChangedEventArgs Handle";
+
+                    Assert.AreEqual(
+                        expected.NormalizeResult(),
+                        actual.NormalizeResult(),
+                        "Expecting builder content to match."
+                    );
+
+                    { }
                 }
 
 
@@ -129,23 +146,12 @@ namespace IVSoftware.OnePage.Portable.MSTest
         class OnePageControlImpl : OnePageMappableImpl
         {
             public OnePageControlImpl(IOnePagePlatformContext platformContext)
-            {
-            }
+                : base(platformContext) { }
+
+            public new IOnePageControl? PlatformContext =>
+                (IOnePageControl?)base.PlatformContext;
 
             nint Handle => PlatformContext?.Handle ?? nint.Zero;
-
-            public new IOnePageControl? PlatformContext
-            {
-                get => (IOnePageControl?)base.PlatformContext;
-                private set
-                {
-                    if (!ReferenceEquals(base.PlatformContext, value))
-                    {
-                        throw new NotImplementedException("ToDo");
-                        OnPropertyChanged();
-                    }
-                }
-            }
         }
     }
 }

@@ -193,7 +193,9 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             {
                 if (!Equals(_platformContext, value))
                 {
+                    _platformContext?.PropertyChanged -= OnPropertyChanged;
                     _platformContext = value;
+                    _platformContext?.PropertyChanged += OnPropertyChanged;
                     OnPropertyChanged();
                 }
             }
