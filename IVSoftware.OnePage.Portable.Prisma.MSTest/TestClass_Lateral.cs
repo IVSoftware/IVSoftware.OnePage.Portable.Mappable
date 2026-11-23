@@ -12,10 +12,9 @@ using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.MSTest
 {
-    [TestClass]
+    [TestClass, Agent(AgentGuidance.ExplicitApproval)]
     public sealed class TestClass_Lateral
     {
-
         [TestMethod]
         public async Task Test_PlatformForward()
         {

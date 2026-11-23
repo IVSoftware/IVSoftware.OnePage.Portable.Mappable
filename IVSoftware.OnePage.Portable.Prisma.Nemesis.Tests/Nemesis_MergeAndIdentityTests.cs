@@ -1,9 +1,9 @@
-using System.ComponentModel;
 using System.Globalization;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Collections;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
@@ -348,26 +348,41 @@ public sealed class Nemesis_MergeAndIdentityTests
     }
 
     [TestMethod]
-    [Ignore("ReverseLookupXBA is a placeholder in the revised lateral topology.")]
-    public void ReverseLookupUsesReferenceIdentityDirectAttributesAndTheFirstMatch()
+    public void UpgradeRefreshesAllDirectPlatformTagsInPlaceAndReportsChanges()
     {
-        var component = new Nemesis_LookupMappable();
-        var valueEqualOther = new Nemesis_LookupMappable();
-        var parent = new XElement("parent");
-        parent.SetBoundAttributeValue(component, "ancestor", "ancestor");
-        var node = new XElement("component");
-        parent.Add(node);
-        Assert.IsNull(node.ReverseLookupXBA(component), "Peer lookup does not search ancestors.");
-        node.SetBoundAttributeValue(valueEqualOther, "unrelated", "equal-value");
-        node.SetBoundAttributeValue(component, "first", "original");
-        node.SetBoundAttributeValue(component, "second", "another-reference");
-        Assert.IsTrue(component.Equals(valueEqualOther), "The fixture distinguishes equality from identity.");
+        var first = new NemesisPlatformLateral();
+        var previous = new NemesisPlatformLateral();
+        var current = new NemesisPlatformLateral(previous.PortableContext);
+        var headless = new OnePageMappableImpl();
+        var child = new XElement("child");
+        var node = new XElement("component", child).WithBoundOPID(MergeId.Root);
+        var parent = new XElement("parent", node);
+        parent.SetBoundAttributeValue(first.PortableContext, "ancestor", "ancestor");
+        node.SetBoundAttributeValue(first.PortableContext, "first", "portable");
+        node.SetBoundAttributeValue(previous, "second", "previous-platform");
+        node.SetBoundAttributeValue(current, "alreadycurrent", "current-platform");
+        node.SetBoundAttributeValue(headless, "headless", "portable-only");
+        child.SetBoundAttributeValue(first.PortableContext, "descendant", "descendant");
 
-        Assert.AreSame(node.Attribute("first"), node.ReverseLookupXBA(component));
-        node.Attribute("first")!.Remove();
-        Assert.AreSame(node.Attribute("second"), node.ReverseLookupXBA(component));
-        node.Attribute("second")!.Remove();
-        Assert.IsNull(node.ReverseLookupXBA(component));
+        var originalXml = Snapshot(parent);
+        var firstBinding = (XBoundAttribute)node.Attribute("first")!;
+        var secondBinding = (XBoundAttribute)node.Attribute("second")!;
+        var idBinding = node.Attribute("opid");
+
+        Assert.IsTrue(node.TryUpgradePlatformTags());
+
+        Assert.AreSame(firstBinding, node.Attribute("first"));
+        Assert.AreSame(secondBinding, node.Attribute("second"));
+        Assert.AreSame(idBinding, node.Attribute("opid"));
+        Assert.AreSame(first, firstBinding.Tag);
+        Assert.AreSame(current, secondBinding.Tag);
+        Assert.AreSame(current, ((XBoundAttribute)node.Attribute("alreadycurrent")!).Tag);
+        Assert.AreSame(headless, ((XBoundAttribute)node.Attribute("headless")!).Tag);
+        Assert.AreEqual(MergeId.Root, node.ToOPID());
+        Assert.AreSame(first.PortableContext, ((XBoundAttribute)parent.Attribute("ancestor")!).Tag);
+        Assert.AreSame(first.PortableContext, ((XBoundAttribute)child.Attribute("descendant")!).Tag);
+        Assert.AreEqual(originalXml, Snapshot(parent));
+        Assert.IsFalse(node.TryUpgradePlatformTags());
     }
 
     [TestMethod]
@@ -412,26 +427,6 @@ public sealed class Nemesis_MergeAndIdentityTests
 
     private enum MergeId { Create, Root, Other, Child }
     private enum OtherMergeId { Create }
-
-    /// <summary>
-    /// Nemesis-generated mappable stand-in isolates the peer lookup's reference-selection contract.
-    /// </summary>
-    /// <remarks>
-    /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
-    /// - It belongs to neither lateral role and does not participate in type resolution.
-    /// </remarks>
-    private sealed class Nemesis_LookupMappable : IOnePageMappable
-    {
-        public Enum OnePageId { get; set; } = MergeId.Root;
-        public XElement XOP { get; } = new("unused");
-        public XElement PXOP { get; set; } = new("unused-parent");
-        public DualKeyLookup? DKL => null;
-        public IOnePagePortableContext PortableContext => null!;
-        public IOnePagePlatformContext? PlatformContext => null;
-        public event PropertyChangedEventHandler? PropertyChanged;
-        public override bool Equals(object? obj) => obj is Nemesis_LookupMappable;
-        public override int GetHashCode() => 0;
-    }
 
     /// <summary>
     /// Nemesis-generated nongeneric type supplies an uppercase-name convention witness.
