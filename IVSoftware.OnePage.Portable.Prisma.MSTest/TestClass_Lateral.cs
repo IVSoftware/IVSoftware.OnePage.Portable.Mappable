@@ -32,7 +32,7 @@ namespace IVSoftware.OnePage.Portable.MSTest
                     sta.MainForm.InvokeRequired,
                     $"Expecting confirmation of UI thread context. No marshal is needed.");
 
-                var ctrl = new OnePageControl();
+                var ctrl = new LocalOPControl();
 
                 #region L o c a l F x
                 void localOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -52,10 +52,10 @@ namespace IVSoftware.OnePage.Portable.MSTest
                 {
                     _ = ctrl.Handle;
                     actual = string.Join(Environment.NewLine, builder); builder.Clear();
-                    actual.ToClipboardAssert("Expecting builder content to match.");
+                    actual.ToClipboard();
                     { }
                     expected = @" 
-OnePageControl PlatformPropertyChangedEventArgs Handle";
+LocalOPControl PlatformPropertyChangedEventArgs Handle";
 
                     Assert.AreEqual(
                         expected.NormalizeResult(),
@@ -63,6 +63,10 @@ OnePageControl PlatformPropertyChangedEventArgs Handle";
                         "Expecting builder content to match."
                     );
 
+                    Assert.AreEqual(
+                        ctrl.Handle, 
+                        ctrl.PortableContext.Handle,
+                        "Expecting native handle and portable redirect to match.");
                     { }
                 }
 
@@ -71,17 +75,17 @@ OnePageControl PlatformPropertyChangedEventArgs Handle";
             }
         }
 
-        interface IOnePageControl : IOnePageMappable
+        interface ILocalOPControl : IOnePageMappable
         {
             nint Handle { get; }
         }
 
-        class OnePageControl
+        class LocalOPControl
             : Control
-            , IOnePageControl
+            , ILocalOPControl
             , IOnePagePlatformContext
         {
-            public OnePageControl()
+            public LocalOPControl()
             {
                 PortableContext = new(this);
             }
@@ -105,7 +109,7 @@ OnePageControl PlatformPropertyChangedEventArgs Handle";
 
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 
-            OnePageControlImpl PortableContext { get; }
+            internal LocalOPControlImpl PortableContext { get; }
 
             IOnePagePortableContext? IOnePageLateral.PortableContext 
             { 
@@ -143,15 +147,15 @@ OnePageControl PlatformPropertyChangedEventArgs Handle";
             public event PropertyChangedEventHandler? PropertyChanged;
         }
 
-        class OnePageControlImpl : OnePageMappableImpl
+        class LocalOPControlImpl : OnePageMappableImpl
         {
-            public OnePageControlImpl(IOnePagePlatformContext platformContext)
+            public LocalOPControlImpl(IOnePagePlatformContext platformContext)
                 : base(platformContext) { }
 
-            public new IOnePageControl? PlatformContext =>
-                (IOnePageControl?)base.PlatformContext;
+            public new ILocalOPControl? PlatformContext =>
+                (ILocalOPControl?)base.PlatformContext;
 
-            nint Handle => PlatformContext?.Handle ?? nint.Zero;
+            public nint Handle => PlatformContext?.Handle ?? nint.Zero;
         }
     }
 }
