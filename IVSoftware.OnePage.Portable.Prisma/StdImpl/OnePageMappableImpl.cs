@@ -205,7 +205,6 @@ namespace IVSoftware.OnePage.Portable.StdImpl
         IOnePagePlatformContext? _platformContext = default;
 
 
-
         /// <summary>
         /// Adopts the requested parent and reports whether canonical-node admission succeeded.
         /// </summary>
