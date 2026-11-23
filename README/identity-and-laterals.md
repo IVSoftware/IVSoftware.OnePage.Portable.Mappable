@@ -113,18 +113,171 @@ the example. Application composition installs its completed configuration into
 the stable `Framework.Model` root; reading that root alone neither builds a
 configuration nor creates components.
 
-`OnePageMappableImpl` also exposes the virtual `OnIdentityInitializing` and
-`OnIdentityInitialized` lifecycle. A specialization can set
-`InitializingIdentityEventArgs.OPID` before calling the base initializing
-method. These callbacks run during construction; handlers attached after
-construction do not observe that first initialization. The object-initializer
-example avoids requiring a specialization merely to supply an identity.
+## Keep identity reads observational
+
+This section describes the current staged
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageMappableImpl.cs)
+and [InitializingIdentityEventArgs](../IVSoftware.OnePage.Portable.Prisma/Events/InitializingIdentityEventArgs.cs).
+It records the source contract for the almost-literal OPHW migration; the older
+examples and discovery descriptions elsewhere in this guide are not verification
+of that staged implementation.
+
+`OnePageId` must remain a pure read of `_onePageId`:
+
+```csharp
+get => _onePageId;
+```
+
+Reading identity must not allocate a replacement identity, bind an attribute,
+choose a type, construct a counterpart, or raise a notification. The constructor,
+resolver, model inspection, and diagnostic code can all read identity before
+initialization is complete. If a getter silently initializes or promotes it,
+those reads become hidden mutation points, and their order can change the
+construction cascade. A field read makes observation safe without making it a
+second initialization mechanism.
+
+This distinction has direct OPHW history. Commit
+[6d75c14, "inprog Initializing/Initialized events"](https://github.com/IVSoftware/IVSoftware.OnePage.Portable/commit/6d75c144982d4f1c949b5ef6cad0e87c87f25021)
+removed the deck manager's `OnePageId` override that assigned its declared ID
+inside the getter. It moved that assignment into an overridable
+`OnIdentityInitializing` phase and made the base property nonvirtual. The event
+arguments were initially ordinary `EventArgs`; the current typed arguments let
+an override supply an identity explicitly. Preserve that separation when
+porting or specializing the class.
+
+### Construction order and the explicit identity phase
+
+The current source performs these steps on its normal construction paths:
+
+1. Field initialization supplies the automatic identity and provisional `XOP`.
+2. The parameterless constructor performs type resolution and, when selected,
+   constructs and attaches the platform counterpart. The overload accepting a
+   platform counterpart attaches that supplied object directly.
+3. The constructor calls the virtual `OnIdentityInitializing` with the current
+   `OnePageId` in `InitializingIdentityEventArgs.OnePageId`.
+4. The base initializing method assigns `OnePageId = e.OnePageId`, then raises
+   the public `IdentityInitializing` event.
+5. The constructor calls the virtual `OnIdentityInitialized`. Its base method
+   calls `XOP.SetBoundOPID(OnePageId)` through the existing OPID rules, then raises
+   `IdentityInitialized`.
+
+Thus a counterpart can be constructed before the explicit identity phase. These
+virtual calls also occur before the derived constructor body. Neither the
+getter nor the lifecycle names promise that every collaborator is ready, that
+the whole cascade is atomic, or that access from multiple threads is
+synchronized. They identify deliberate points in the existing sequential
+construction flow.
+
+A derived implementation can choose the argument before calling the base
+initializing method:
+
+```csharp
+protected override void OnIdentityInitializing(InitializingIdentityEventArgs e)
+{
+    e.OnePageId = ExampleViews.Details;
+    base.OnIdentityInitializing(e);
+}
+```
+
+It can also call the base first and then assign `OnePageId` explicitly, as the
+OPHW deck manager does. That ordering is observably different: the public
+`IdentityInitializing` event has already run when the later setter runs.
+Assignments remain subject to the existing setter and OPID rules in either
+case.
+
+The setter owns the side effects: an allowed change stores the new enum, invokes
+`SetBoundOPID`, and raises property notification. Reaffirming the stored value
+is benign. The getter owns none of that work. Existing bound-identity and alias
+rules still apply; this invariant does not impose a new universal equality
+between the field and every previously bound or merged `XOP` identity.
+
+The public initializing event currently observes the argument **after** the
+base method applies it. Editing only `e.OnePageId` in an event handler does not
+cause the base method to apply that edit again. A handler can make an explicit
+allowed property assignment, but the argument is not a deferred commit token.
+Subscriptions attached after construction do not receive a replay of either
+initial identity event.
+
+### Observations for future verification
+
+These are verification targets derived from the source contract, not checks
+executed for this documentation change:
+
+- Repeated identity reads, with no intervening assignment, return the stored
+  enum without XML changes, property notifications, lifecycle events, another
+  automatic ID allocation, or counterpart construction.
+- Both constructor paths reach the two identity phases in the documented order;
+  an attached counterpart is already available to the initializing override.
+  A normal portable-only construction still reaches both phases.
+- A fresh component whose override chooses a declared argument before the base
+  call exposes that choice to `IdentityInitializing` and receives its initial
+  bound OPID through the existing binding rules.
+- A post-base assignment has its distinct notification order. Changing only the
+  public event argument is not reapplied, and a late subscription receives no
+  initialization replay.
+- Identity assignment still follows the existing benign-reentry, immutability,
+  and alias behavior. A read-only observation must not be what triggers any of
+  those decisions.
+
+## Explicit component events and legacy initialization catch-up
+
+The current staged
+[CreateComponentEventArgs](../IVSoftware.OnePage.Portable.Prisma/Events/CreateComponentEventArgs.cs)
+retains the caller's enum in its read-only `OnePageId` property, preserving the
+OPHW payload behavior. It does not create a component or assign that identity
+to an instance. Construction, notification timing, and the payload are separate
+concerns.
+
+The current
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageMappableImpl.cs)
+has an ordinary field-backed `CreateComponent` event and an explicit instance
+`RaiseEvent` method. The method first recognizes
+[`MappableEventType.CreateComponent`](../IVSoftware.OnePage.Portable.Prisma/Enums/MappableEventType.cs),
+or otherwise recognizes a `CreateComponentEventArgs` argument. It invokes the
+instance event synchronously with the supplied sender and original arguments,
+sets `handled` to true, and returns those same arguments. When both forms match,
+dispatch occurs once. `handled` records recognition of the route, including when
+no handler is attached; it does not assert that a component was constructed.
+An unrecognized event returns unchanged with `handled == false`.
+
+This instance dispatch does not call the separate static
+[`Framework.RaiseEvent`](../IVSoftware.OnePage.Portable.Prisma/Framework.cs)
+dispatcher. The constructor's `IdentityInitializing` and `IdentityInitialized`
+hooks also do not raise `CreateComponent`. Adding a subscriber alone does not
+run it, replay initialization, or defer it until an origin-token scope ends.
+
+The legacy
+[OnePageStdMappableOR custom accessor](../../../OnePage/IVSoftware.OnePage.Portable/IVSoftware.OnePage.Portable/Laterals/OnePageStdMappableOR.cs)
+supplies different timing. It waits for an active `OriginTokenHost` to dispose,
+then either invokes the newly added handler immediately when identity exists,
+or retains that handler for the first identity assignment. Without an active
+token scope, it makes that decision synchronously during subscription. The
+first identity assignment raises the retained delegates; an auto-to-declared
+identity promotion deliberately does not raise them again. This is initialization
+catch-up for each subscriber, with construction-scope deferral where needed.
+It is not background scheduling. The newer explicit instance event preserves
+its own dispatch behavior; copying the payload does not install the OR accessor
+or its token subsystem.
+
+Future verification should observe the following. These are source-derived
+targets, not passing test claims for this increment:
+
+- The payload retains the supplied enum, including its declaring enum type,
+  without changing a component's `OnePageId` or `XOP`.
+- `MappableEventType` dispatch and typed-argument dispatch each invoke an attached
+  handler once, retain the exact sender and argument objects, and return the same object.
+  Supplying both discriminators still invokes once.
+- Recognized dispatch sets `handled` when there are no subscribers; unknown
+  arguments with no recognized event name leave it false and notify nobody.
+- Subscribing after construction produces no catch-up invocation. Constructor
+  identity hooks do not raise the component event, and instance component
+  dispatch does not emit a framework broadcast.
 
 ## Portable and platform counterparts
 
 `IOnePageMappable` describes identity, model admission, lookup, and property
-notifications. Its two context properties expose whichever counterparts are
-present:
+notifications. `IOnePageLateral` adds the two context properties exposing the
+counterparts:
 
 - `IOnePagePortableContext` owns executable portable behavior and can retain a
   `PlatformContext`.
@@ -132,55 +285,106 @@ present:
   contracts. A platform adapter can delegate identity, `XOP`, `PXOP`, and `DKL`
   to its retained `PortableContext`.
 
-`OnePageMappableImpl.PortableContext` returns the implementation itself. A
-portable-only instance normally has `PlatformContext == null`. The interface
+`OnePageLateralImpl` composes a `OnePageMappableImpl` instead of inheriting it.
+Both endpoints retain the exact same `MappableContext` instance; sharing only an
+`XElement` is insufficient. OPID, XOP, parent admission, lookup and component-event
+dispatch delegate to that owner. Owner property changes reach the portable
+endpoint and cross to the platform once through the lateral subscription.
+
+On a portable endpoint, `PortableContext` returns itself. On a platform endpoint,
+`PlatformContext` returns itself. A portable-only instance normally has
+`PlatformContext == null`. The interface
 contracts do not require an ordinary application's binding context to inherit
 from either counterpart, and the low-level implementation does not set a native
 `BindingContext` or `DataContext`.
 
 The counterparts form a direct typed relationship. They do not need to find one
 another through an application's business-model binding. The
-[lateral fixtures](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_Fixtures.cs)
+[composition fixtures](../IVSoftware.OnePage.Portable.Prisma.MSTest/LateralCompositionTests.cs)
 show both construction directions using portable stand-ins for native controls.
+
+### ReverseLookupXBA is the bilateral construction linchpin
+
+**Preserve the original peer binding across the portable/platform handoff.**
+The canonical
+[`ReverseLookupXBA`](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
+is central to that contract. It finds the existing `XBoundAttribute` by the
+object reference in its `Tag`. A supplied `IOnePageMappable` can match its own
+reference. A supplied `IOnePageLateral` can also match its current
+`PlatformContext` reference.
+
+Once the peer binding exists, a handoff retains that exact attribute object.
+Its `Tag` can become the platform counterpart while the portable implementation
+remains the behavior owner. Both construction directions must preserve those
+object relationships. Creating a second peer attribute or another portable
+implementation would split the component's identity instead of completing its
+bilateral connection. When no peer binding exists yet, attachment creates the
+first one; subsequent handoffs preserve it.
+
+The current helper preserves OPHW's first-match rule over the current `XOP`'s
+direct bound attributes, in attribute order, using reference equality. It does
+not traverse other nodes or change the matching rule to enforce uniqueness.
+It is a lookup, not a constructor, type resolver, or attachment operation.
+
+The surrounding construction contract remains essential. For portable-first
+construction, the selected platform type's public constructor accepting exactly
+`IOnePagePortableContext` must retain the supplied portable instance. For
+platform-first construction, the adapter retains the portable specialization it
+creates with the supplied platform counterpart; that portable constructor
+adopts the counterpart and skips discovery. The lookup does not establish
+those reciprocal references by itself.
+
+When replacing an attached platform counterpart,
+[`PlatformContext`](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageLateralImpl.cs)
+must capture the binding **before** changing the stored platform reference.
+Otherwise the helper cannot recognize the attribute whose `Tag` is the previous
+counterpart. The setter then retags that captured attribute rather than adding
+a competing binding under the new counterpart's name.
+
+Concrete future verification targets are below. They record the source contract;
+they have not been executed for this documentation increment:
+
+- In each construction direction, the platform retains the original portable
+  instance, `portable.PortableContext` remains that same implementation, and
+  `portable.PlatformContext` identifies the original platform counterpart.
+- Both counterparts expose the same canonical `XOP`. An existing peer attribute
+  survives the handoff by reference, with its `Tag` referring to the platform
+  counterpart afterward. Initial attachment without a binding creates only one.
+- Construction does not add a second portable implementation or an extra peer
+  attribute, and reaffirming the same counterpart does not create either one.
+- Replacing the platform counterpart retags the original attribute by reference;
+  the retired counterpart is no longer the peer exposed by that binding.
 
 ## Optional discovery and the constructor contract
 
-The parameterless `OnePageMappableImpl` constructor asks for an optional platform
-type through `ActivatePlatformTypeEventArgs`. Its conventional name comes from
-the portable type name: for example, `DetailsImpl` seeks `Details`.
-`OnePageDiscoveryHintAttribute` can supply ordered explicit names.
+The parameterless `OnePageLateralImpl` constructor invokes
+`Framework.OnePageTypeResolver.Resolve(OnePageId, GetType())`. A portable role
+consumes `BestUI`; a concrete platform role consumes `BestImpl`. Thus either
+endpoint can initiate construction without creating another copy of itself.
 
-Discovery reads Common's maintained loaded-type inventory and filters it to
-concrete, closed classes implementing `IOnePagePlatformContext`. A unique
-matching name supplies `BestMatch`. An ambiguous name leaves it unset; a
-differently named subclass does not silently replace the conventional match.
-This is type discovery, separate from XBoundObject's enum nesting and XML graph
-construction.
+The existing resolver uses Common's maintained application-domain type inventory,
+declarations, conventional names such as `Details`/`DetailsImpl`, and the
+`Framework.PreviewType` arbitration event. This remains separate from
+XBoundObject's enum nesting and XML graph construction. The composition layer
+does not introduce another discovery inventory or cache.
 
-`Framework.ActivatePlatformType` gives the developer the existing arbitration
-point before construction: inspect `Candidates`, choose `BestMatch`, or set it
-to `null` to leave the component portable-only. A temporary subscription should
-be removed when its owner no longer needs it. No new route registry or separate
-type cache is required.
+For portable-first construction, the selected platform type must expose a public
+constructor accepting exactly `IOnePagePortableContext`. For platform-first
+construction, the selected portable type must expose a public constructor
+accepting exactly `IOnePagePlatformContext`. The original endpoint is passed
+through that contract. The supplied-counterpart constructors retain the shared
+owner, complete attachment, and skip discovery. No selected counterpart is normal;
+a selected type without the required constructor is a contract violation.
 
-If a type is selected, it must have a **public instance constructor accepting
-exactly `IOnePagePortableContext`**. That constructor receives the portable
-instance already being created and should retain it. A parameterless
-constructor, a constructor taking a concrete implementation, or one taking a
-more specialized interface does not satisfy this activation signature. The
-selected type must also implement `IOnePagePlatformContext` and be concrete and
-closed. Invalid selections are contract violations; no selection is normal.
+The explicit `OnePageMappableImpl` constructor overload supports deliberate
+composition without discovery. Native adapters can retain the portable endpoint
+and delegate identity/model members to its `MappableContext`. Avoid reading
+portable-backed adapter properties until the reciprocal connection is established.
 
-For platform-first construction, the adapter retains the portable specialization
-it constructs through `OnePageMappableImpl(IOnePagePlatformContext)`. That
-overload adopts the supplied platform object and skips discovery, so it does not
-construct a second platform counterpart. Avoid using portable-backed adapter
-properties before that reciprocal connection has been established.
-
-See [activation and name matching](../IVSoftware.OnePage.Portable.Prisma/Events/ActivatePlatformTypeEventArgs.cs)
-and [discovery peer tests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_DiscoveryTests.cs).
-The current dependency graph uses Common and XBoundObject for these respective
-jobs; it has no TypeExchangeAbstractions dependency.
+See the [resolver](../IVSoftware.OnePage.Portable.Prisma/Framework.OnePageTypeResolver.cs),
+[preview arbitration](../IVSoftware.OnePage.Portable.Prisma/Events/PreviewTypeEventArgs.cs),
+and [composition regression cases](../IVSoftware.OnePage.Portable.Prisma.MSTest/LateralCompositionTests.cs).
+The new cases remain unbuilt and unexecuted under the FAF stopping point.
 
 ## Attachment does not mean visible
 
@@ -211,19 +415,22 @@ The low-level implementation preserves where a property notification came from:
 | The attached platform counterpart raises an ordinary property notification. | The portable event forwards it as `PlatformPropertyChangedEventArgs`, retaining the original event sender and property name. |
 | A portable-origin marker returns through the platform counterpart. | The portable forwarder ignores that returned marker instead of echoing it. |
 
-There is also a synchronous reentry guard around platform forwarding. It does
-not supply UI-thread dispatch, general asynchronous synchronization, or automatic
+There are per-property synchronous reentry guards in both forwarding directions.
+Platform-origin markers returning through the portable event are ignored by the
+platform receiver, just as portable-origin markers are ignored by the portable
+receiver. These guards do not supply UI-thread dispatch, general asynchronous synchronization, or automatic
 copying of arbitrary property values. Those operations remain with the relevant
 behavior and presentation owners.
 
-`WithPropertyChangedInterop` is a convenience subscription to `PropertyChanged`,
-not a second binding engine. Its caller owns the subscription lifetime. Replacing
-a platform counterpart removes the old platform event subscription, so later
-notifications from that old object no longer flow through the portable peer.
+Implementing a lateral role opts into the base attachment and notification
+machinery. Replacing a platform counterpart removes the old platform event
+subscription and, for `OnePageLateralImpl` endpoints, its portable subscription.
+Reaffirming the same counterpart does not add subscriptions. A portable owner
+cannot be replaced or detached through these setters.
 
 The marker types are defined in
-[IdentityEventArgs.cs](../IVSoftware.OnePage.Portable.Prisma/Events/IdentityEventArgs.cs).
-[Lateral peer tests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_LateralTests.cs)
-exercise portable-only execution, reciprocal construction, replacement, and
-notification feedback. These portable checks do not establish Android or iOS
-runtime behavior.
+[PropertyChangedEventArgs.cs](../IVSoftware.OnePage.Portable.Prisma/Events/PropertyChangedEventArgs.cs).
+[Composition tests](../IVSoftware.OnePage.Portable.Prisma.MSTest/LateralCompositionTests.cs)
+cover reciprocal construction, the shared owner, replacement and notification
+feedback. They were added at FAF and remain unbuilt and unexecuted; they do not
+establish Android or iOS runtime behavior.

@@ -80,3 +80,46 @@ not establish rollback, persistence, or a universal parent-pop rule.
 The portable model, a visible platform view, an accepted local edit, and confirmed
 cloud persistence are distinct outcomes. These presentation concepts do not turn
 the OnePage foundation into an application data or synchronization owner.
+
+## Clickable sinks own visits and descendant notification
+
+`WalkSinksAsync` awaits sinks along the source's XML ancestry and stops when input
+is handled. Each participating sink owns its entry in `ClickableEventArgs.Visited`
+and its `DescendantClickableEvent` notification. The walker does not record visits.
+
+The reusable `StdImpl.OnePageClickableSinkImpl` implements the OG decision tree:
+
+```csharp
+public virtual Task SinkClickableEvent(object sender, ClickableEventArgs e)
+{
+    if (e.Visited.Add(this))
+    {
+        DescendantClickableEvent?.Invoke(this, e);
+    }
+    else
+    {
+        this.ThrowHard<InvalidOperationException>(
+            "CRITICAL FAULT: Unexpected Reentry");
+    }
+
+    return Task.CompletedTask;
+}
+```
+
+`ThrowHard` comes from `IVSoftware.Portable.Common.Exceptions`. A duplicate visit
+is an unexpected reentry fault, not ordinary cancellation. Even if Common's fault
+notification is intercepted, the duplicate branch does not notify subscribers again.
+Preserve the explicit `if/else` decision-tree style; avoid early returns unless
+strictly necessary.
+
+The event sender is the notifying sink; subscribers receive the same event args.
+`Visited` records membership, not an ordered history. The set lives with that event
+and is not cleared by the relay. This reusable sink does not automatically attach
+itself to an XOP or replace an existing sink.
+
+The flow owns asynchronous completion, including intermediate modal interactions.
+`ClickableEventArgs` is timing agnostic: `Handled` claims input, and a non-null
+flow-defined `Enum? Result` also implies handled input. Neither property signals
+completion, and the args own no TCS. A sink owning a flow awaits it through its
+returned `Task`; the relay's synchronous event notification alone does not await
+asynchronous subscribers. Source and sink contract signatures remain unchanged.

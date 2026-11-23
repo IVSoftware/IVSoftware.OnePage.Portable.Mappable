@@ -78,9 +78,9 @@ has no substantive content. Neither is a stronger documentation baseline.
   the canonical portable `Framework.Model` keeps its root identity.
 - [OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/Laterals/OnePageMappableImpl.cs):
   current identity, admission, and lateral attachment behavior.
-- [Components.Portable README](D:/Codex/IVSoftware/Quatch/IVSoftware.OnePage.Components.Portable/README.md):
+- [Components.Portable README](D:/Codex/IVSoftware/Quatch/IVSoftware.SasQuatch.Components.Portable/README.md):
   modern ownership and model explanations mixed with dated implementation records.
-- [Components.MAUI README](D:/Codex/IVSoftware/Quatch/IVSoftware.OnePage.Components.MAUI/README.md):
+- [Components.MAUI README](D:/Codex/IVSoftware/Quatch/IVSoftware.SasQuatch.Components.MAUI/README.md):
   platform presentation evidence. Older framework-in-`BindingContext` passages
   precede the current independent-context direction.
 - [First Principles](D:/Codex/IVSoftware/Quatch/Gabriel.Reference/FIRST-PRINCIPLES.md):

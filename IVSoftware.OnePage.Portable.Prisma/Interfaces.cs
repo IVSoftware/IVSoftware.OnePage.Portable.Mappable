@@ -1,67 +1,152 @@
+
+using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.Portable.Common.Attributes;
+using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.Portable.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable;
-
-public enum MappableEventType { CreateComponent }
-
-/// <summary>
-/// Shares a component's enum identity, canonical node, and optional lateral contexts.
-/// </summary>
-[OnePageDerivedType(false)]
-public interface IOnePageMappable : INotifyPropertyChanged
+namespace IVSoftware.OnePage.Portable
 {
     /// <summary>
-    /// Promotes a temporary identity once and preserves the declared identity thereafter.
+    /// Declares a OnePage Framework object that participates in the global XElement model,
+    /// gaining direct access to hierarchical context, identity, visibility, and cross-object interaction.
+    /// Once within the framework root, all objects become mutually addressable.
     /// </summary>
-    Enum OPID { get; set; }
+    [OnePageDerivedType(false)]
+    public interface IOnePageMappable
+        : INotifyPropertyChanged
+    {
+        /// <summary>
+        /// Identity of a mappable object — treated as immutable once validation conditions are met.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated IDs remain mutable until replaced.  
+        /// An ID is considered immutable when: XOP.Parent is not null && !OnePageId.IsAuto().
+        /// </remarks>
+        Enum OnePageId { get; }
+
+        /// <summary>
+        /// The XElement that contains OnePage identity information
+        /// and often features multiple XBoundAttributes that expose
+        /// related interfaces for the common OnePageID.
+        /// </summary>
+        XElement XOP { get; }
+
+        /// <summary>
+        /// - get: Returns XOP.Parent ?? XOP 
+        /// - set: Adds unique OnePageId to parent or merges with existing.
+        /// </summary>
+        XElement PXOP { get; }
+
+        /// <summary>
+        /// O(1) Navigation with cached access to the XBound opid attribute.
+        /// </summary>
+        DualKeyLookup? DKL { get; }
+
+        IOnePagePortableContext PortableContext { get; }
+
+        IOnePagePlatformContext? PlatformContext { get; }
+    }
 
     /// <summary>
-    /// Exposes the component's current canonical model node.
+    /// Defines the portable peer and its writable platform companion reference.
     /// </summary>
-    XElement XOP { get; }
+    [OnePageDerivedType(false)]
+    public interface IOnePagePortableContext : IOnePageMappable
+    {
+        /// <summary>
+        /// Allows the paired platform peer to attach itself.
+        /// </summary>
+        /// <remarks>
+        /// Implement this property explicitly.
+        /// </remarks>
+        [Careful("Explicit call only")]
+        new IOnePagePlatformContext? PlatformContext { get; set; }
+    }
 
     /// <summary>
-    /// Admits or merges the component beneath its parent; an unattached component returns itself.
+    /// Defines the platform peer and its writable portable companion reference.
     /// </summary>
-    XElement PXOP { get; set; }
+    [OnePageDerivedType(false)]
+    public interface IOnePagePlatformContext : IOnePageMappable
+    {
+        /// <summary>
+        /// Allows the paired portable peer to attach itself.
+        /// </summary>
+        /// <remarks>
+        /// Implement this property explicitly.
+        /// </remarks>
+        [Careful("Explicit call only")]
+        new IOnePagePortableContext PortableContext { get; set; }
+
+        /// <summary>
+        /// Receives a property change from the portable peer.
+        /// </summary>
+        /// <remarks>
+        /// Implement this method explicitly.
+        /// </remarks>
+        [Careful("Explicit call only")]
+        void OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e);
+    }
+
+    [OnePageDerivedType(false)]
+    public interface IOnePageClickableSource : IOnePageMappable
+    {
+        /// <summary>
+        /// Dispatches clickable input and awaits its owned processing.
+        /// </summary>
+        /// <remarks>
+        /// Preserve the awaited sink and flow chain through any intermediate modals.
+        /// ClickableEventArgs carries state and results; the returned Task supplies
+        /// the completion boundary for the processing this source awaits.
+        /// </remarks>
+        Task PerformClickableEvent(object? sender, ClickableEventArgs e);
+
+        OnePageModifier Modifiers { get; }
+    }
+
+    public interface IOnePageClickable : IOnePageClickableSource
+    {
+        event EventHandler? Clicked;
+        event EventHandler? Pressed;
+        event EventHandler? LongPressed;
+        event EventHandler? Released;
+
+        bool WidthTracksHeight { get; set; }
+
+        /// <summary>
+        /// Gets or sets the font, using the native font property on a platform peer.
+        /// </summary>
+        string FontFamily { get; set; }
+    }
 
     /// <summary>
-    /// Shares the nearest containing lookup after admission.
+    /// Acts as a clickable sink, optionally intercepting or reacting to click
+    /// events bubbling up from XML-bound OnePageClickable descendants.
     /// </summary>
-    DualKeyLookup? DKL { get; }
+    public interface IOnePageClickableSink
+    {
+        /// <summary>
+        /// Processes descendant input and awaits any flow this sink owns.
+        /// </summary>
+        /// <remarks>
+        /// Claim input with Handled before awaiting owned work. Await the complete
+        /// flow, including intermediate modal results, before returning. The flow
+        /// owns asynchronous settlement; setting Result or Handled is not a
+        /// completion signal. Expected cancellation and supersession settle normally.
+        ///
+        /// The sink records itself with e.Visited.Add(this). On the first visit,
+        /// raise DescendantClickableEvent with this sink as sender and the same args.
+        /// On reentry, use Common's this.ThrowHard&lt;InvalidOperationException&gt;
+        /// with "CRITICAL FAULT: Unexpected Reentry" instead of notifying again.
+        /// Preserve the if/else decision tree; avoid early returns unless strictly necessary.
+        /// </remarks>
+        Task SinkClickableEvent(object sender, ClickableEventArgs e);
 
-    /// <summary>
-    /// Completes low-level lookup registration when the component joins the model.
-    /// </summary>
-    void OnFrameworkAddedXOP(DualKeyLookup? dklScope);
-
-    IOnePagePortableContext? PortableContext { get; }
-    IOnePagePlatformContext? PlatformContext { get; }
+        /// <summary>
+        /// Relays descendant input once per event, with this sink as sender and the same args.
+        /// </summary>
+        event EventHandler<ClickableEventArgs>? DescendantClickableEvent;
+    }
 }
-
-/// <summary>
-/// Owns executable portable behavior independently of the optional platform peer.
-/// </summary>
-public interface IOnePagePortableContext : IOnePageMappable
-{
-    T RaiseEvent<T>(object? sender, T e, Enum? stdEventName) where T : EventArgs;
-    T RaiseEvent<T>(object? sender, T e) where T : EventArgs;
-    T RaiseEvent<T>(object? sender, T e, out bool handled) where T : EventArgs;
-    T RaiseEvent<T>(object? sender, T e, Enum? stdEventName, out bool handled) where T : EventArgs;
-
-    /// <summary>
-    /// Attaches a platform peer without consuming the application's binding context.
-    /// </summary>
-    new IOnePagePlatformContext? PlatformContext { get; set; }
-
-    event EventHandler<InitializingIdentityEventArgs>? IdentityInitializing;
-    event EventHandler? IdentityInitialized;
-}
-
-/// <summary>
-/// Exposes the platform half of a low-level lateral pair through portable contracts.
-/// </summary>
-public interface IOnePagePlatformContext : IOnePageMappable { }

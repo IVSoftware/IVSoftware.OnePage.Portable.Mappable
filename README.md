@@ -1,3 +1,22 @@
+> [!WARNING]
+> ```text
+>             VERSION 1.0.0 — BETA
+>        MORE BETA VERSIONS ARE COMING
+>
+> ALL METHODS AND PROPERTIES IN THIS PACKAGE --
+>        EVEN THOSE BASED ON REAL CODE --
+>           ARE ENTIRELY FICTIONAL.
+>
+>    REFERENCES TO PUBLISHED NUGET BUNDLES
+>        IN THE REAL IVS ECOSYSTEM ARE
+>            IMPERSONATED...POORLY.
+>
+>       THE FOLLOWING CODEBASE CONTAINS
+>  COARSE WORKING ASSUMPTIONS AND DUE TO ITS BETA
+>       NATURE IT SHOULD NOT BE ADOPTED
+>                  BY ANYONE.
+> ```
+
 # IVSoftware.OnePage.Portable — Prisma RC
 
 The standalone .NET Standard 2.0 foundation for OnePage identity and lateral
@@ -5,6 +24,9 @@ composition. The project and repository use the Prisma generation label;
 the assembly, NuGet package, and public namespace are `IVSoftware.OnePage.Portable`.
 
 Permanent repository home: https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git.
+
+For active development alongside the legacy Hello World ecosystem, see the
+[Hello World source coexistence arrangement](README/hello-world-source-cutover.md).
 
 The package owns `OnePageMappableImpl`, the portable/platform contracts, OPID and
 XOP admission, low-level notifications, optional automatic lateral discovery and
@@ -22,6 +44,25 @@ The application business model remains independent of the framework contexts.
 The foundation has no platform UI dependency and permits portable-only use.
 An absent platform lateral is normal. Actual iOS compilation, trimming/AOT, and
 runtime behavior require platform validation beyond this portable increment.
+
+## Portable clickable owner
+
+The maintained portable source owns `OPClickableImpl`, derived directly from
+`OnePageMappableImpl`. It also owns `IOnePageClickable`, the clickable event
+arguments, and the input/completion enums. These types do not depend on Components
+or a platform UI. The established WatchdogTimer supplies the local hold deadline;
+gesture retirement preserves release delivery, long-press click recognition and
+independently owned deferred completion.
+
+Glyph presentation and command/sink routing remain with their existing higher-level
+owners. Components' `OPStdImpl` is a compatibility adapter over the canonical
+mappable implementation, not the base of the portable clickable owner.
+
+The six clickable peer checks live in the repository-local
+`IVSoftware.OnePage.Portable.Prisma.Clickable.Nemesis.Tests` project, reference this
+foundation directly, and are included in this solution. No project in this solution
+requires the Components checkout. This source relocation prepares
+the next package version; it does not update or publish the existing beta package.
 
 ## Contract resolution
 
@@ -100,8 +141,15 @@ historical documentation gaps. Older API examples remain subject to Prisma revie
 
 ## Source development and verification
 
-Open `IVSoftware.OnePage.Portable.Prisma.sln`. Its handwritten and Nemesis peer
-projects reference the library source directly.
+Open `IVSoftware.OnePage.Portable.Prisma.sln` for the maintained foundation and
+Nemesis peers. The verification projects reference the library source directly.
+
+The [WinForms Nemesis bench](IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests/README.md)
+adds real native Button/TextBox lateral verification alongside the portable Nemesis
+suite. Both Nemesis suites are included in this solution; the handwritten project
+currently remains outside it and is reported separately. Run the native and portable
+checks with `verification/run-winforms-nemesis.ps1`; its README describes the optional
+handwritten run, installed-package verification and platform limits.
 
 As of November 18, 2026, OPC Portable, OPC MAUI, ESP Portable and ESP MAUI also
 reference this project directly instead of the `IVSoftware.OnePage.Portable`

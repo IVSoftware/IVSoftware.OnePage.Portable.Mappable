@@ -1,0 +1,164 @@
+[
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\ivsoftware.portable.common\\1.1.2\\ivsoftware.portable.common.1.1.2.nupkg",
+    "ContentHash": "4gbN8KlcOjNIjI9COR+CGDzGoRpsVwFqrlj6D2RNYbPnlri3JwbOy2OzvgCAvB/JrcFClxBPa2kvMEYElTXJ5g==",
+    "Identity": "IVSoftware.Portable.Common/1.1.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\ivsoftware.portable.disposable\\2.0.0\\ivsoftware.portable.disposable.2.0.0.nupkg",
+    "ContentHash": "2QKPaEwZggsFVV9/1O2lxda7ngRiurhy+Lgr6E13OqG64fifnOnI/PACq7MFKaLo9lCb4xvScHxvCYOWyVPOPw==",
+    "Identity": "IVSoftware.Portable.Disposable/2.0.0"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\ivsoftware.portable.threading\\2.0.0\\ivsoftware.portable.threading.2.0.0.nupkg",
+    "ContentHash": "r5fJvydXe05GrCWaShpsHcUDAGfCA8MKanNWEEea+4Mwln3EotycmKegRI9vAGDa8aAg2MLtxwPkP0pRRiTD2Q==",
+    "Identity": "IVSoftware.Portable.Threading/2.0.0"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\ivsoftware.portable.watchdogtimer\\2.0.0-rc\\ivsoftware.portable.watchdogtimer.2.0.0-rc.nupkg",
+    "ContentHash": "mWWjq4CtUvk7EYCAxSN8iGtOWYpZMMXHG66ssRSpZ8s1XbPJFcJ5j7QkWExmN/nhyzl/PLzi8la27WqmHxqq8A==",
+    "Identity": "IVSoftware.Portable.WatchdogTimer/2.0.0-rc"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\ivsoftware.portable.xml.linq.xboundobject\\2.1.1-beta\\ivsoftware.portable.xml.linq.xboundobject.2.1.1-beta.nupkg",
+    "ContentHash": "A2iRs3SaFCKlRDFaGyGp7+xz83Wwd+S/V5Xxo4mRF7Nqd+QI4cNA7WvyOSJAhmrx2N5f7fgbdrJMILneguOaaA==",
+    "Identity": "IVSoftware.Portable.Xml.Linq.XBoundObject/2.1.1-beta"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.applicationinsights\\2.23.0\\microsoft.applicationinsights.2.23.0.nupkg",
+    "ContentHash": "nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw==",
+    "Identity": "Microsoft.ApplicationInsights/2.23.0"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.codecoverage\\18.0.1\\microsoft.codecoverage.18.0.1.nupkg",
+    "ContentHash": "O+utSr97NAJowIQT/OVp3Lh9QgW/wALVTP4RG1m2AfFP4IyJmJz0ZBmFJUsRQiAPgq6IRC0t8AAzsiPIsaUDEA==",
+    "Identity": "Microsoft.CodeCoverage/18.0.1"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.diasymreader\\2.0.0\\microsoft.diasymreader.2.0.0.nupkg",
+    "ContentHash": "QcZrCETsBJqy/vQpFtJc+jSXQ0K5sucQ6NUFbTNVHD4vfZZOwjZ/3sBzczkC4DityhD3AVO/+K/+9ioLs1AgRA==",
+    "Identity": "Microsoft.DiaSymReader/2.0.0"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.extensions.dependencymodel\\6.0.2\\microsoft.extensions.dependencymodel.6.0.2.nupkg",
+    "ContentHash": "HS5YsudCGSVoCVdsYJ5FAO9vx0z04qSAXgVzpDJSQ1/w/X9q8hrQVGU2p+Yfui+2KcXLL+Zjc0SX3yJWtBmYiw==",
+    "Identity": "Microsoft.Extensions.DependencyModel/6.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.net.test.sdk\\18.0.1\\microsoft.net.test.sdk.18.0.1.nupkg",
+    "ContentHash": "WNpu6vI2rA0pXY4r7NKxCN16XRWl5uHu6qjuyVLoDo6oYEggIQefrMjkRuibQHm/NslIUNCcKftvoWAN80MSAg==",
+    "Identity": "Microsoft.NET.Test.Sdk/18.0.1"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.netcore.platforms\\1.1.0\\microsoft.netcore.platforms.1.1.0.nupkg",
+    "ContentHash": "kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A==",
+    "Identity": "Microsoft.NETCore.Platforms/1.1.0"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.extensions.codecoverage\\18.1.0\\microsoft.testing.extensions.codecoverage.18.1.0.nupkg",
+    "ContentHash": "FJUCocHSPSjbeoGE/OojOhVUXwDng3VdNlwqzif9hMS2eFcG0f8RdjLM537aBsjP7zLHvGnWXbnUnc61v/EFCA==",
+    "Identity": "Microsoft.Testing.Extensions.CodeCoverage/18.1.0"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.extensions.telemetry\\2.0.2\\microsoft.testing.extensions.telemetry.2.0.2.nupkg",
+    "ContentHash": "H580BvHyuADoWzlH9zRk5fqVyGucm6mhph+k40CQc9O4ie+Buxa4Pk9Q92BEClqIICqi25J7fuMII9qFYYgKtw==",
+    "Identity": "Microsoft.Testing.Extensions.Telemetry/2.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.extensions.trxreport.abstractions\\2.0.2\\microsoft.testing.extensions.trxreport.abstractions.2.0.2.nupkg",
+    "ContentHash": "MrHYdPZ1CiyYp5bfjzNSghfVwl/I9osMazcZMAbwZY0BhR32i70YLf4zSXECvU2qt2PvDdrjYpGRgBscFbjDpw==",
+    "Identity": "Microsoft.Testing.Extensions.TrxReport.Abstractions/2.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.extensions.trxreport\\2.0.2\\microsoft.testing.extensions.trxreport.2.0.2.nupkg",
+    "ContentHash": "6Tz2wZTNH/3hiskarOM5X9JaHV0QpIdIvEiLv6BJeJvtPS6AY+S47rg4K+czGSjQTkIgu5kT9SgZOwbfdhDD9Q==",
+    "Identity": "Microsoft.Testing.Extensions.TrxReport/2.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.extensions.vstestbridge\\2.0.2\\microsoft.testing.extensions.vstestbridge.2.0.2.nupkg",
+    "ContentHash": "6WSUZyv71NmF1bhFWpNht2bskVWL/5Lcu9qxDUnnboYRiujh9w4swn/cPSbVCSGXwyMq9uKRlI9zZ+ReBO8e+Q==",
+    "Identity": "Microsoft.Testing.Extensions.VSTestBridge/2.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.platform.msbuild\\2.0.2\\microsoft.testing.platform.msbuild.2.0.2.nupkg",
+    "ContentHash": "2zKkQKaUoaKgb/3AekboWOdLMh4upCo1nLWQnjGzp8r9YjiNOZRrzTsJQ3A4U03AcbH0evlIvFDKYSUqmTVuug==",
+    "Identity": "Microsoft.Testing.Platform.MSBuild/2.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testing.platform\\2.0.2\\microsoft.testing.platform.2.0.2.nupkg",
+    "ContentHash": "43NCOTEENtdc9fmlzX9KHQR14AZEYek5r4jOJlWPhTyV1+aYAQYl4x773nYXU5TKxV6+rMuniJ7wcj9C9qrP1A==",
+    "Identity": "Microsoft.Testing.Platform/2.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testplatform.adapterutilities\\18.0.1\\microsoft.testplatform.adapterutilities.18.0.1.nupkg",
+    "ContentHash": "gXIugDKnACB8p93+9dFnMdE7vvs0ZrjjDltdGC4VylbKK7gPegWYASGjryVkIDvFr56Ulx4UDIKsB71qYHJBWg==",
+    "Identity": "Microsoft.TestPlatform.AdapterUtilities/18.0.1"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testplatform.objectmodel\\18.0.1\\microsoft.testplatform.objectmodel.18.0.1.nupkg",
+    "ContentHash": "qT/mwMcLF9BieRkzOBPL2qCopl8hQu6A1P7JWAoj/FMu5i9vds/7cjbJ/LLtaiwWevWLAeD5v5wjQJ/l6jvhWQ==",
+    "Identity": "Microsoft.TestPlatform.ObjectModel/18.0.1"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\microsoft.testplatform.testhost\\18.0.1\\microsoft.testplatform.testhost.18.0.1.nupkg",
+    "ContentHash": "uDJKAEjFTaa2wHdWlfo6ektyoh+WD4/Eesrwb4FpBFKsLGehhACVnwwTI4qD3FrIlIEPlxdXg3SyrYRIcO+RRQ==",
+    "Identity": "Microsoft.TestPlatform.TestHost/18.0.1"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\mstest.analyzers\\4.0.2\\mstest.analyzers.4.0.2.nupkg",
+    "ContentHash": "83PHm/97WR6XuciUicakLXSPDFubMsphUHxQHgkUfHcF8rOjpnlKSjRazhuvcGeqy2co8ZudUNbTM+u5e5Ujow==",
+    "Identity": "MSTest.Analyzers/4.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\mstest.testadapter\\4.0.2\\mstest.testadapter.4.0.2.nupkg",
+    "ContentHash": "AHyUqtL2GUB5Of0LRvYtz1DvNHIP7KBItI1uX4Cfvgv3Vbdc1ZaCGCN2Zac/bz0S8pQpmnf7xn5K4zrL25NERg==",
+    "Identity": "MSTest.TestAdapter/4.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\mstest.testframework\\4.0.2\\mstest.testframework.4.0.2.nupkg",
+    "ContentHash": "ANLNvVh13tfi4ou0Xu0bZ5J83brlLufxMVVp1feUm99cWtfEn8i8PH4kskD0HSp1bFl8goZiHoCwd+fu/0L2hA==",
+    "Identity": "MSTest.TestFramework/4.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\mstest\\4.0.2\\mstest.4.0.2.nupkg",
+    "ContentHash": "8kSG2Rad6oFJQvqlw8eubMNFCLsB7dNq/z5wHHWDhibz30ajGBS+td2IzCAfN/1zS+SFOOjO7Wda0VM+qUTeWA==",
+    "Identity": "MSTest/4.0.2"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\netstandard.library\\2.0.3\\netstandard.library.2.0.3.nupkg",
+    "ContentHash": "st47PosZSHrjECdjeIzZQbzivYBJFv6P2nv4cj2ypdI204DO+vZ7l5raGMiX4eXMJ53RfOIg+/s4DHVZ54Nu2A==",
+    "Identity": "NETStandard.Library/2.0.3"
+  },
+  {
+    "Source": "https://api.nuget.org/v3/index.json",
+    "Package": "C:\\Users\\tgreg\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg",
+    "ContentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ==",
+    "Identity": "Newtonsoft.Json/13.0.3"
+  }
+]

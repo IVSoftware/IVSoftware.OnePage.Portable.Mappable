@@ -1,0 +1,93 @@
+SasQuatch Components identity rename — November 22, 2026
+Gabriel; ASTRALIS
+
+Status
+------
+The agreed local identity rename is complete. FWBOK and relevant Components tests
+are blocked by existing Components/Foundation API incompatibilities. The developer
+selected a separate compatibility-ticket preview; no compatibility implementation
+or behavioral changes were added to the rename.
+
+New checkouts
+-------------
+D:\Codex\IVSoftware\Quatch\IVSoftware.SasQuatch.Components.MAUI
+D:\Codex\IVSoftware\Quatch\IVSoftware.SasQuatch.Components.Portable
+
+Both checkout, project-directory, project-file and solution-file names were
+updated. Namespace declarations/imports, assembly/package identities, XAML
+classes and assembly mappings, active project/solution/source references and
+current documentation received the two exact identity substitutions.
+
+Affected local repositories
+---------------------------
+Quatch/IVSoftware.SasQuatch.Components.MAUI
+Quatch/IVSoftware.SasQuatch.Components.Portable
+Quatch/SasQuatch.Prisma
+Quatch/IVSoftware.Maui.Quatch
+Quatch/Dalikt
+Quatch/Dalikt.Portable
+EchoesSyncProxy/IVSoftware.Maui.EchoesSyncProxy
+EchoesSyncProxy/IVSoftware.Portable.EchoesSyncProxy
+sqfa-10/sqfa-net-10 (solution reference)
+Quatch/Gabriel.Reference (active documentation paths/identities)
+Quatch/IVSoftware.OnePage.Portable.Prisma (documentation and this handoff)
+
+Verification
+------------
+356 edited files match byte-for-byte the exact two approved identity substitutions
+from their pre-edit content. This includes protected test imports and
+identity-dependent strings; assertion logic and other expected content were
+preserved. Existing source edits in SasQuatch.Prisma, Dalikt and SQFA 10 were kept.
+
+142 active project/solution references were checked; all targets exist.
+The active-source inventory found zero remaining old-identity references under
+the reviewed exclusions. Historical records and recovery copies were excluded
+deliberately; this is not a claim that the old names no longer occur on disk.
+
+Build attempt 1: the renamed Portable Components developer solution restored
+offline using installed packages, then failed compilation with 12 errors and
+38 visible warnings. Errors include removed completion/resolver types, obsolete
+lateral contracts and notification signatures. Source/committed-code inspection
+established these assumptions existed before the rename. No unchanged failing
+build was repeated and no dependent Windows build was represented as passing.
+
+FWBOK was not achieved. Components portable tests were not executed from stale
+outputs after the failed build. No application deployment or launch occurred.
+
+Git and remote access
+---------------------
+Authorized local origin settings now read:
+https://github.com/IVSoftware/IVSoftware.SasQuatch.Components.MAUI.git
+https://github.com/IVSoftware/IVSoftware.SasQuatch.Components.Portable.git
+Fetch/default-push URL presentation was verified locally; no fetch or push ran.
+
+Both repositories had existing linked worktrees beneath Quatch/.cutover. After
+the main checkout moves, the developer separately approved local git worktree
+repair for those two links. Historical folder/source names were retained, their
+Git pointers now resolve, and each linked index's SHA256 remained unchanged.
+
+Recorded HEADs and staged-file lists across all 11 inspected repositories
+(including unchanged IVSoftware.Portable.Quatch) were preserved. No staging,
+commit, checkout, branch/ref change or remote GitHub access/publication occurred.
+The developer performed the cloud renames separately.
+
+Interrupted Windows directory move
+----------------------------------
+The initial MAUI top-level move stopped partially while Visual Studio instances
+were open. After the developer closed them, atomic moves consolidated the renamed
+source checkout. Only verified generated/IDE remnants were preserved under:
+verification/component-identity-rename/preserved-maui-remainder
+No files were overwritten or deleted to complete this recovery. Both old main
+checkout paths are absent; the linked historical .cutover names remain intact.
+
+No package locks, package-store redirects, package-version overrides, generated
+packages, signing-key changes or compensatory MSBuild hooks were introduced.
+Verification scripts used the maintained Windows target selector and an explicit
+offline config; they did not change normal repository package policy.
+
+Desk handoff
+------------
+Consolidated commit text: verification/COMPONENT-IDENTITY-RENAME-COMMIT.txt
+Separate ticket preview: verification/SASQUATCH-COMPONENTS-COMPATIBILITY-PREVIEW.txt
+Operator hashes, paths, status captures and build logs remain under the ignored
+verification/component-identity-rename directory.

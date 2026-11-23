@@ -1,0 +1,99 @@
+PREVIEW ONLY — Restore SasQuatch Components compatibility with maintained OnePage
+November 22, 2026; Gabriel
+
+Problem and purpose
+-------------------
+The renamed SasQuatch Components source references an older OnePage API than the
+maintained IVSoftware.OnePage.Portable.Prisma checkout currently supplies. The
+first rename build failed with 12 compiler errors. The two Components repositories
+were clean before the rename, their committed declarations contain the same stale
+API assumptions, and the rename altered only the two approved identity strings.
+This blocks source-consuming applications and all three component test projects.
+
+Restore source compatibility so the SasQuatch application can use these libraries
+with the maintained foundation. This is a separate compatibility increment; it
+does not certify all components as curated OnePage implementations.
+
+Proposed implementation boundaries — require separate implementation approval
+-------------------------------------------------------------------------
+1. Identity and lateral ownership in Components.Portable
+   Inspect OPStdImpl, OPContentDeckImpl and OPClickableStackImpl at their actual
+   composition points. Retain plain mappable owners where only identity/model
+   behavior is required. For actual lateral peers, use the maintained
+   OnePageLateralImpl and its shared OnePageMappableImpl ownership/counterpart
+   constructors. Retain canonical XOP and bound-attribute identity, optional
+   portable-only operation, supplied-peer retention and application BindingContext.
+   Map retired OPID member usages to the current OnePageId contract without
+   changing declared enum identities. Do not change the maintained foundation to
+   imitate the obsolete component API or manufacture inert interface members.
+
+2. Retired initialization and notification assumptions
+   Replace ActivatePlatformType/OnFrameworkAddedXOP assumptions at existing explicit
+   composition/admission points. Preserve completed XML integrity before platform
+   publication. Do not restore initialization through property reads or new global
+   hooks. Adapt notification overrides to current sender/event-argument signatures
+   while preserving notification origin, dependent-property ordering and single
+   delivery across the pair.
+
+3. Resolver integration
+   Replace the removed constructible OnePageTypeResolver usage in deck construction,
+   selection and preparation with Framework.OnePageTypeResolver.Resolve and its
+   current PreviewTypeEventArgs result. Select BestUI/BestImpl according to the
+   caller's role; retain the maintained application PreviewType arbitration hook.
+   Do not introduce another inventory/cache/resolver. Existing instance-resolver
+   injection is an API migration requiring deliberate review of its callers and
+   tests, not a mechanical class-name replacement.
+
+4. Clickable flow completion — explicit ownership migration
+   The removed OnePageClickableCompletion/Outcome contract is not an alias typo.
+   Current ClickableEventArgs holds input, Handled and Result; its source/sink
+   Tasks and owning flows carry asynchronous completion. Inspect
+   OnePageClickableRouting and its callers, move obsolete completion assumptions
+   to the appropriate existing flow owner, and preserve normal completion,
+   cancellation, supersession and modal return. Do not recreate completion
+   sources inside event args, use exception-driven expected outcomes, or merely
+   delete guards until compilation succeeds.
+
+5. Native adapters and consumers
+   Align existing MAUI adapters with the chosen portable counterpart contracts.
+   Preserve native controls, layouts, sizing, glyphs/fonts, command/navigation
+   ownership and ordinary application binding contexts. Keep shared APIs and a
+   viable iOS path. Adapt downstream consumers only as required by this migration.
+   No data migration, synchronization work, publication or replacement framework.
+
+Validation and stopping point
+-----------------------------
+- Start with IVSoftware.SasQuatch.Components.Portable.slnx and its three included
+  direct executable suites: ContentPresenter.Checks, GestureSurface.Checks, and
+  ConfigurableStack.Nemesis.Tests.
+- Verify reference identity, both construction directions, binding retention,
+  notification origin/count, retirement, real resolver arbitration, retained deck
+  selection/configuration, and owned clickable operation settlement where touched.
+- Build the renamed MAUI dependency through SasQuatch.Prisma's Windows Debug scope,
+  then validate affected downstream portable consumers such as Dalikt and ESP.
+- Preserve protected assertions and snapshots. The rename's permission covers
+  identity substitutions only; behavioral expectation changes need exact review
+  and approval. Add justified Nemesis cases in existing peer spaces when needed.
+- Use the direct executable MSTest runner inside the sandbox and installed
+  canonical dependencies. No package locks, compensatory build hooks, version
+  overrides, repacking or source/binary substitutions to mask conflicts.
+- Stop at FWBOK plus relevant portable tests; no deployment or application launch.
+  Report Windows compilation and portable test evidence separately from Android
+  and iOS assessment. No mobile build/runtime success is established by this plan.
+- Apply the standing bounded build recovery allowance once this ticket is
+  authorized; stop for new ownership decisions or external dependencies.
+
+Observed starting failures
+-------------------------
+FoundationImports.cs: removed OnePageClickableCompletion enum alias.
+OPStdImpl.cs and OPClickableStackImpl.cs: missing current lateral interface members.
+OPStatusBarImpl.cs and OPContentPresenterImpl.cs: retired notification override.
+OPContentDeckImpl.cs / OPContentDeckImpl.Behavior.cs: removed resolver instance type.
+Additional stale API usages were found by source inspection; the first 12 compiler
+errors are not an exhaustive compatibility inventory.
+
+Current rename build evidence
+-----------------------------
+verification/component-identity-rename/results/components-portable-build.log
+The directory contains local operator evidence and is intentionally ignored by Git.
+No compatibility implementation was performed while preparing this preview.
