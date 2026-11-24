@@ -23,7 +23,7 @@
     <PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git</PackageProjectUrl>
     <BaseVersion>1.0.0</BaseVersion>
     <VersionPrefix>$(BaseVersion)</VersionPrefix>
-    <VersionSuffix>beta.1</VersionSuffix>
+    <VersionSuffix>beta.2</VersionSuffix>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>Thomas C. Gregor</Authors>
     <Owners>IVSoftware LLC</Owners>
@@ -33,7 +33,11 @@
     <PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageReleaseNotes>1.0.0-beta: standalone low-level OnePage Prisma foundation extracted from POC, with consolidated namespaces, Common-backed type discovery, XBoundObject enum models, canonical Framework.Model, and portable lateral verification. Higher-level consumer migration is a separate increment.</PackageReleaseNotes>
+    <PackageReleaseNotes>1.0.0-beta.2
+
+- Exposes validated OnePageId assignment and PXOP admission through IOnePageMappable.
+- Assign the declared OPID before setting PXOP so admission can adopt the existing canonical XOP for that identity.
+- Custom IOnePageMappable implementations must provide both setters. Platform peers can forward them to their portable context.</PackageReleaseNotes>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
