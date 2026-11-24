@@ -37,9 +37,17 @@ public sealed class Nemesis_LateralTextBox : TextBox, IOnePagePlatformContext, I
     public XElement XOP => PortableContext.XOP;
     public DualKeyLookup? DKL => PortableContext.DKL;
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Enum OnePageId => PortableContext.OnePageId;
+    public Enum OnePageId
+    {
+        get => PortableContext.OnePageId;
+        set => PortableContext.OnePageId = value;
+    }
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public XElement PXOP => PortableContext.PXOP;
+    public XElement PXOP
+    {
+        get => PortableContext.PXOP;
+        set => PortableContext.PXOP = value;
+    }
     public event PropertyChangedEventHandler? PropertyChanged;
 
     IOnePagePortableContext? IOnePagePlatformContext.PortableContext

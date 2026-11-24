@@ -143,11 +143,21 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
                 OnPropertyChanged(nameof(Handle));
             }
 
-            public Enum OnePageId => ((IOnePageMappable)PortableContext).OnePageId;
+            [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+            public Enum OnePageId
+            {
+                get => ((IOnePageMappable)PortableContext).OnePageId;
+                set => ((IOnePageMappable)PortableContext).OnePageId = value;
+            }
 
             public XElement XOP => ((IOnePageMappable)PortableContext).XOP;
 
-            public XElement PXOP => ((IOnePageMappable)PortableContext).PXOP;
+            [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+            public XElement PXOP
+            {
+                get => ((IOnePageMappable)PortableContext).PXOP;
+                set => ((IOnePageMappable)PortableContext).PXOP = value;
+            }
 
             public DualKeyLookup? DKL => ((IOnePageMappable)PortableContext).DKL;
 

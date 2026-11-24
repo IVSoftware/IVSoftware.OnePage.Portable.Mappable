@@ -112,9 +112,17 @@ public sealed class Nemesis_ClickableInteropTests
 
         public OnePageClickableImpl PortableContext { get; }
         public IOnePagePlatformContext PlatformContext => this;
-        public Enum OnePageId => PortableContext.OnePageId;
+        public Enum OnePageId
+        {
+            get => PortableContext.OnePageId;
+            set => PortableContext.OnePageId = value;
+        }
         public XElement XOP => PortableContext.XOP;
-        public XElement PXOP => PortableContext.PXOP;
+        public XElement PXOP
+        {
+            get => PortableContext.PXOP;
+            set => PortableContext.PXOP = value;
+        }
         public DualKeyLookup? DKL => PortableContext.DKL;
         IOnePagePortableContext IOnePageMappable.PortableContext => PortableContext;
 

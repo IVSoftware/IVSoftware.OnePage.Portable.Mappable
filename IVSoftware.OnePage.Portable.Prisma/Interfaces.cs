@@ -24,7 +24,7 @@ namespace IVSoftware.OnePage.Portable
         /// Auto-generated IDs remain mutable until replaced.  
         /// An ID is considered immutable when: XOP.Parent is not null && !OnePageId.IsAuto().
         /// </remarks>
-        Enum OnePageId { get; }
+        Enum OnePageId { get; set; }
 
         /// <summary>
         /// The XElement that contains OnePage identity information
@@ -37,7 +37,7 @@ namespace IVSoftware.OnePage.Portable
         /// - get: Returns XOP.Parent ?? XOP 
         /// - set: Adds unique OnePageId to parent or merges with existing.
         /// </summary>
-        XElement PXOP { get; }
+        XElement PXOP { get; set; }
 
         /// <summary>
         /// O(1) Navigation with cached access to the XBound opid attribute.

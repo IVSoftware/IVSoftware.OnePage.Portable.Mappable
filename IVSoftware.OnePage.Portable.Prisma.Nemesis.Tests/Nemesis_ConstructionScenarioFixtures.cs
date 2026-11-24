@@ -34,9 +34,17 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
         portable.PlatformContext = this;
     }
 
-    public Enum OnePageId => _portable.OnePageId;
+    public Enum OnePageId
+    {
+        get => _portable.OnePageId;
+        set => _portable.OnePageId = value;
+    }
     public XElement XOP => _portable.XOP;
-    public XElement PXOP => _portable.PXOP;
+    public XElement PXOP
+    {
+        get => _portable.PXOP;
+        set => _portable.PXOP = value;
+    }
     public DualKeyLookup? DKL => _portable.DKL;
     public IOnePagePortableContext PortableContext => _portable;
     public IOnePagePlatformContext PlatformContext => this;

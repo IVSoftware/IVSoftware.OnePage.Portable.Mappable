@@ -68,7 +68,7 @@ namespace IVSoftware.OnePage.Portable.StdImpl
             // A read is observation only. Do not restore lazy identity initialization here.
             get => _onePageId;
 
-            private set
+            set
             {
                 if (Equals(_onePageId, value))
                 {
