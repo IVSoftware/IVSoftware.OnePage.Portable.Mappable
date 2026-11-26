@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IVSoftware.OnePage.Portable.Attributes;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -48,7 +49,7 @@ namespace IVSoftware.OnePage.Portable.Enums
         /// <summary>
         /// Displays the Menu button for navigation options.
         /// </summary>
-        [OnePageGlyph(GlyphName = "menu")]
+        [OnePageGlyph(cssName: "menu")]
         Menu = 0x00400000,
     }
 

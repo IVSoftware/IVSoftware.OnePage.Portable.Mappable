@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IVSoftware.OnePage.Portable.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,13 +9,21 @@ namespace IVSoftware.OnePage.Portable.Attributes
     [AttributeUsage(AttributeTargets.Field)]
 public class OnePageGlyphAttribute : OnePageAttribute
 {
-    public OnePageGlyphAttribute(Type type, string member)
-    {
-    }
     public OnePageGlyphAttribute(string cssFamily, string cssName)
+        : this(cssName)
     {
         FontFamily = cssFamily;
+    }
+    public OnePageGlyphAttribute(string cssName)
+    {
         GlyphName = cssName;
+    }
+    public OnePageGlyphAttribute(OnePageIcon glyph)
+    {
+
+    }
+    public OnePageGlyphAttribute(Type type, string member)
+    {
     }
 
     public string FontFamily
