@@ -3,7 +3,9 @@ using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Xml.Linq;
+using Newtonsoft.Json.Converters;
 using System.ComponentModel;
+using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable
@@ -149,4 +151,44 @@ namespace IVSoftware.OnePage.Portable
         /// </summary>
         event EventHandler<ClickableEventArgs>? DescendantClickableEvent;
     }
+
+    public interface IConfigurable
+    {
+        void Configure<T>();
+    }
+
+    public interface IClickableStack : IConfigurable
+    { }
+    public interface IMenuDrawer
+    { }
+
+    public interface IOnePageDeckHost
+    {
+        IDisposable GetBusyToken();
+        IDisposable SetEphemeralBorder(int color, uint width, TimeSpan? dwell);
+        Task DisplayEphemeralMessage(string msg, TimeSpan? dwell);
+        void DisplayStatusMessage(string status, TimeSpan? dwell);
+
+        IOnePageDeck Deck { get; }
+
+        bool IsBusy { get; }
+    }
+
+    public interface IOnePageDeck
+    {
+    }
+
+    public interface DeclarationToPresentation
+    {
+        IOnePageNavSearchBar NavSearchBar { get; }
+        IOnePageView Content { get; }
+        IClickableStack ModalStack { get; }
+        IClickableStack CommandBarStack { get; }
+    }
+    public interface IOnePageNavSearchBar : IConfigurable
+    {
+    }
+
+    public interface IOnePageView 
+    { }
 }
