@@ -38,9 +38,9 @@ The Prisma copy changes only factual or scope problems:
   or a manager implementation. Operation-owned return history remains separate
   from the declared hierarchy.
 - Use the RC's actual portable/platform interface names in the contract examples.
-- Retain VAC and Genesis Echo as probationary historical material. Their prototype
-  API spellings are not current RC APIs; attachment is replaceable and does not
-  establish that a view is visible or that later access has no cost.
+- Describe bilateral instantiation through the current portable/platform
+  constructor contracts. Keep VAC probationary, using current context properties;
+  attachment does not establish that a view is visible.
 - Restore the original tutorial invitation now that Nested Enums 101 has a substantive Prisma guide.
 
 ## Existing explanations to carry forward

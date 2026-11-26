@@ -164,51 +164,31 @@ You're not alone. The answers are both simpler and richer than you might expect.
 
 ___
 
-## Appendix: Emerging Patterns (Probationary)
+## Bilateral instantiation
 
-The following ideas and code snippets are preserved as historical, probationary
-patterns. `PreferUI`, `GetInterops`, `IOnePageImpl`, and `IOnePageUI` are prototype
-names, not APIs supplied by the Prisma portable RC. Platform attachment can
-provide a UI-facing bound reference, but attachment does not establish visibility
-or a permanent binding.
+A component can begin construction from either its portable implementation or
+its platform counterpart. The initiating object passes itself to the other
+side, which retains that supplied peer rather than creating another pair.
+
+- **Portable first**: `OnePageMappableImpl` resolves a platform type and, when
+  selected, invokes its public constructor accepting `IOnePagePortableContext`.
+- **Platform first**: the platform implementation constructs its portable peer
+  with itself as the `IOnePagePlatformContext`. The supplied-peer portable
+  constructor skips discovery.
+- **Shared identity**: the platform delegates identity and model access to the
+  retained portable peer. `PortableContext` and `PlatformContext` expose the pair.
+- **Optional presentation**: no discovered platform type is a valid portable-only
+  outcome. Pairing does not select or display a view, and requires no deck.
+
+See [Identity and lateral composition](identity-and-laterals.md#bilateral-instantiation)
+for the constructor contract.
+
+## Appendix: Emerging Patterns (Probationary)
 
 ### Visibility-as-Contract (VAC)
 
-> A declarative preference—expressed at strategic call sites—that binds or instantiates visual identity on demand, promoting that lateral as the canonical reference point from then on.
-
-- **Trigger**: Called intentionally (not event-driven)
-- **Effect**: Elevates `IOnePageImpl` to `IOnePageUI` where valid
-- **Caching**: The XBoundAttribute.Tag can refer to the attached platform lateral; that attachment is replaceable
-- **Outcome**: Accessors can prefer the attached visual lateral; this does not itself select or show a view
-
-#### Example: Visibility-biased iteration
-
-```csharp
-public IEnumerator<IOnePageClickable> GetEnumerator()
-    => _clickables.PreferUI().GetEnumerator();
-```
-
-- A call may realize or bind the platform lateral.
-- Later calls can reuse that lateral; bound does not mean visible.
-
-> "Visibility is not a behavior—it is a contract, honored at call sites."
-
----
-
-### Genesis Echo
-
-> A structural activation pattern that mimics Genesis, but is driven by portable logic rather than passive XML change.
-
-- **Origin**: `PreferUI` internally calls `GetInterops`
-- **Scope**: Binds or instantiates on demand, within a valid deck context
-- **Key Difference**: Genesis responds to change; this **requests realization**
-- **Philosophical Note**: Genesis is the first breath. Genesis Echo is the **will to be seen**.
-
-> "If Genesis is the heartbeat, Genesis Echo is the choice to appear."
-
-```csharp
-var ui = mappable.PreferUI();
-```
-
-> This moment may silently instantiate a platform lateral, changing the live model.
+A call site that needs platform presentation can use the attached
+`PlatformContext`. Reading that reference does not construct a counterpart,
+select a view, or make it visible. Portable behavior remains available through
+`PortableContext`.
 

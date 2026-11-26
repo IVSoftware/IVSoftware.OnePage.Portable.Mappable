@@ -169,8 +169,9 @@ public static partial class Framework
     /// Registers an ordered group of dedicated framework event handlers.
     /// </summary>
     /// <remarks>
-    /// Registrations last for the application process. The first handler registered
-    /// for the exact runtime argument type runs before FrameworkEventRaised.
+    /// - Registrations last for the application process. The first handler registered
+    ///   for the exact runtime argument type runs before FrameworkEventRaised.
+    /// - This is to avoid declaring permanent dedicated events in the Framework public contract.
     /// </remarks>
     public static void RegisterEventHandlers(params (Type ArgumentType, EventHandler Handler)[] handlers)
     {

@@ -275,9 +275,8 @@ targets, not passing test claims for this increment:
 
 ## Portable and platform counterparts
 
-`IOnePageMappable` describes identity, model admission, lookup, and property
-notifications. `IOnePageLateral` adds the two context properties exposing the
-counterparts:
+`IOnePageMappable` describes identity, model admission, lookup, property
+notifications, and the two context properties exposing the counterparts:
 
 - `IOnePagePortableContext` owns executable portable behavior and can retain a
   `PlatformContext`.
@@ -285,11 +284,9 @@ counterparts:
   contracts. A platform adapter can delegate identity, `XOP`, `PXOP`, and `DKL`
   to its retained `PortableContext`.
 
-`OnePageLateralImpl` composes a `OnePageMappableImpl` instead of inheriting it.
-Both endpoints retain the exact same `MappableContext` instance; sharing only an
-`XElement` is insufficient. OPID, XOP, parent admission, lookup and component-event
-dispatch delegate to that owner. Owner property changes reach the portable
-endpoint and cross to the platform once through the lateral subscription.
+`OnePageMappableImpl` implements the portable role. A platform adapter retains
+that portable peer and delegates identity and model access to it. Sharing only
+an `XElement` does not establish the reciprocal context references.
 
 On a portable endpoint, `PortableContext` returns itself. On a platform endpoint,
 `PlatformContext` returns itself. A portable-only instance normally has
@@ -300,67 +297,35 @@ from either counterpart, and the low-level implementation does not set a native
 
 The counterparts form a direct typed relationship. They do not need to find one
 another through an application's business-model binding. The
-[composition fixtures](../IVSoftware.OnePage.Portable.Prisma.MSTest/LateralCompositionTests.cs)
+[construction fixtures](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ConstructionScenarioFixtures.cs)
 show both construction directions using portable stand-ins for native controls.
 
-### ReverseLookupXBA is the bilateral construction linchpin
+### Platform bindings
 
 **Preserve the original peer binding across the portable/platform handoff.**
-The canonical
-[`ReverseLookupXBA`](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
-is central to that contract. It finds the existing `XBoundAttribute` by the
-object reference in its `Tag`. A supplied `IOnePageMappable` can match its own
-reference. A supplied `IOnePageLateral` can also match its current
-`PlatformContext` reference.
+[`TryUpgradePlatformTags`](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
+examines the direct `XBoundAttribute` bindings on an `XOP`. Where a bound object
+has a current platform peer, the helper updates the existing attribute's `Tag`
+to that peer. It preserves the attribute objects and returns whether any tag
+changed.
 
 Once the peer binding exists, a handoff retains that exact attribute object.
 Its `Tag` can become the platform counterpart while the portable implementation
 remains the behavior owner. Both construction directions must preserve those
 object relationships. Creating a second peer attribute or another portable
 implementation would split the component's identity instead of completing its
-bilateral connection. When no peer binding exists yet, attachment creates the
-first one; subsequent handoffs preserve it.
+bilateral connection.
 
-The current helper preserves OPHW's first-match rule over the current `XOP`'s
-direct bound attributes, in attribute order, using reference equality. It does
-not traverse other nodes or change the matching rule to enforce uniqueness.
-It is a lookup, not a constructor, type resolver, or attachment operation.
+The helper does not construct counterparts, establish their reciprocal context
+references, or select a view. Call it explicitly where platform tag upgrades
+are needed; assigning `PlatformContext` alone does not perform that pass.
 
-The surrounding construction contract remains essential. For portable-first
-construction, the selected platform type's public constructor accepting exactly
-`IOnePagePortableContext` must retain the supplied portable instance. For
-platform-first construction, the adapter retains the portable specialization it
-creates with the supplied platform counterpart; that portable constructor
-adopts the counterpart and skips discovery. The lookup does not establish
-those reciprocal references by itself.
+## Bilateral instantiation
 
-When replacing an attached platform counterpart,
-[`PlatformContext`](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageLateralImpl.cs)
-must capture the binding **before** changing the stored platform reference.
-Otherwise the helper cannot recognize the attribute whose `Tag` is the previous
-counterpart. The setter then retags that captured attribute rather than adding
-a competing binding under the new counterpart's name.
-
-Concrete future verification targets are below. They record the source contract;
-they have not been executed for this documentation increment:
-
-- In each construction direction, the platform retains the original portable
-  instance, `portable.PortableContext` remains that same implementation, and
-  `portable.PlatformContext` identifies the original platform counterpart.
-- Both counterparts expose the same canonical `XOP`. An existing peer attribute
-  survives the handoff by reference, with its `Tag` referring to the platform
-  counterpart afterward. Initial attachment without a binding creates only one.
-- Construction does not add a second portable implementation or an extra peer
-  attribute, and reaffirming the same counterpart does not create either one.
-- Replacing the platform counterpart retags the original attribute by reference;
-  the retired counterpart is no longer the peer exposed by that binding.
-
-## Optional discovery and the constructor contract
-
-The parameterless `OnePageLateralImpl` constructor invokes
-`Framework.OnePageTypeResolver.Resolve(OnePageId, GetType())`. A portable role
-consumes `BestUI`; a concrete platform role consumes `BestImpl`. Thus either
-endpoint can initiate construction without creating another copy of itself.
+The parameterless `OnePageMappableImpl` constructor delegates to its
+supplied-peer overload with `null`. When no platform peer is supplied, that
+overload calls `Framework.OnePageTypeResolver.Resolve(OnePageId, GetType())`
+and constructs the selected `BestUI`, if any, with the existing portable instance.
 
 The existing resolver uses Common's maintained application-domain type inventory,
 declarations, conventional names such as `Details`/`DetailsImpl`, and the
@@ -369,41 +334,44 @@ XBoundObject's enum nesting and XML graph construction. The composition layer
 does not introduce another discovery inventory or cache.
 
 For portable-first construction, the selected platform type must expose a public
-constructor accepting exactly `IOnePagePortableContext`. For platform-first
-construction, the selected portable type must expose a public constructor
-accepting exactly `IOnePagePlatformContext`. The original endpoint is passed
-through that contract. The supplied-counterpart constructors retain the shared
-owner, complete attachment, and skip discovery. No selected counterpart is normal;
-a selected type without the required constructor is a contract violation.
+constructor accepting exactly `IOnePagePortableContext` and retain that supplied
+instance. A selected type without that constructor is a contract violation.
+If no platform type is selected, portable-only construction succeeds.
+
+For platform-first construction, the platform implementation constructs its
+portable specialization with itself as the `IOnePagePlatformContext`. The
+portable constructor retains the supplied platform peer and skips discovery.
+The platform retains the portable result, completing the same pair without
+constructing another portable instance. This pairing requires no deck or XML
+change notification.
 
 The explicit `OnePageMappableImpl` constructor overload supports deliberate
-composition without discovery. Native adapters can retain the portable endpoint
-and delegate identity/model members to its `MappableContext`. Avoid reading
+composition without discovery when a non-null peer is supplied. Native adapters
+delegate identity/model members to their retained `PortableContext`. Avoid reading
 portable-backed adapter properties until the reciprocal connection is established.
 
 See the [resolver](../IVSoftware.OnePage.Portable.Prisma/Framework.OnePageTypeResolver.cs),
 [preview arbitration](../IVSoftware.OnePage.Portable.Prisma/Events/PreviewTypeEventArgs.cs),
-and [composition regression cases](../IVSoftware.OnePage.Portable.Prisma.MSTest/LateralCompositionTests.cs).
-The new cases remain unbuilt and unexecuted under the FAF stopping point.
+and [construction fixtures](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ConstructionScenarioFixtures.cs).
 
 ## Attachment does not mean visible
 
-Assigning `PlatformContext` connects the counterparts, subscribes to platform
-notifications, and makes the existing model binding UI-forward when applicable.
-It does not select a view, place a native control, or make it visible.
+Assigning `PlatformContext` retains the platform peer and transfers the portable
+implementation's platform notification subscription. The platform implementation
+retains its portable peer separately. A platform tag upgrade is a separate
+operation. Pairing does not select a view, place a native control, or make it visible.
 
-The attached platform object must have no portable owner yet or refer back to
-the same portable instance. Reassigning the same platform object does not add a
-second subscription. Replacing it transfers the subscription and bound reference
-to the new platform object; it does not dispose the old object. Although the
-property is nullable to represent absence, assigning `null` after attachment is
-not a supported detach operation.
+The platform adapter retains its portable owner. Reassigning the same platform
+object does not add a second subscription. Replacing it transfers the portable
+implementation's notification subscription; it does not dispose the old object
+or update bound tags. Assigning `null` removes that subscription and clears the
+portable implementation's platform reference. It does not clear the retired
+platform object's retained portable reference.
 
 Use `PortableContext` when portable behavior is needed and `PlatformContext`
 when platform presentation is needed. A UI-forward model binding does not erase
 the portable counterpart or consume the application business model's binding
-context. Historical `PreferUI`, `GetInterops`, `OriginToken`, `IOnePageImpl`,
-and `IOnePageUI` examples are not the APIs for establishing this RC's pair.
+context.
 
 ## Notification origins and ownership
 
@@ -412,25 +380,23 @@ The low-level implementation preserves where a property notification came from:
 | Notification | What observers receive |
 | --- | --- |
 | The portable implementation calls its protected `OnPropertyChanged` helper. | `PortablePropertyChangedEventArgs`, with the portable origin and property name. |
-| The attached platform counterpart raises an ordinary property notification. | The portable event forwards it as `PlatformPropertyChangedEventArgs`, retaining the original event sender and property name. |
+| The attached platform counterpart raises `PlatformPropertyChangedEventArgs`. | The portable event forwards the original arguments and event sender. |
 | A portable-origin marker returns through the platform counterpart. | The portable forwarder ignores that returned marker instead of echoing it. |
 
-There are per-property synchronous reentry guards in both forwarding directions.
-Platform-origin markers returning through the portable event are ignored by the
-platform receiver, just as portable-origin markers are ignored by the portable
-receiver. These guards do not supply UI-thread dispatch, general asynchronous synchronization, or automatic
-copying of arbitrary property values. Those operations remain with the relevant
-behavior and presentation owners.
+The portable implementation forwards portable-origin notifications through
+`OnPortablePropertyChanged` and ignores portable-origin markers returned by the
+platform. Platform adapters own their projection and echo handling. This path
+does not supply UI-thread dispatch, general asynchronous synchronization, or
+automatic copying of arbitrary property values.
 
 Implementing a lateral role opts into the base attachment and notification
 machinery. Replacing a platform counterpart removes the old platform event
-subscription and, for `OnePageLateralImpl` endpoints, its portable subscription.
-Reaffirming the same counterpart does not add subscriptions. A portable owner
-cannot be replaced or detached through these setters.
+subscription. Platform adapters own any additional subscriptions they create.
+Reaffirming the same counterpart does not add subscriptions. A platform adapter
+owns the policy for retaining its portable owner.
 
 The marker types are defined in
 [PropertyChangedEventArgs.cs](../IVSoftware.OnePage.Portable.Prisma/Events/PropertyChangedEventArgs.cs).
-[Composition tests](../IVSoftware.OnePage.Portable.Prisma.MSTest/LateralCompositionTests.cs)
-cover reciprocal construction, the shared owner, replacement and notification
-feedback. They were added at FAF and remain unbuilt and unexecuted; they do not
-establish Android or iOS runtime behavior.
+[Lifecycle tests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_MappableLifecycleTests.cs)
+exercise reciprocal construction, replacement and notification feedback using
+portable stand-ins. These do not establish Android or iOS runtime behavior.
