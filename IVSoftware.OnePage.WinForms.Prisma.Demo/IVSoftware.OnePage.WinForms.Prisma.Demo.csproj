@@ -12,4 +12,11 @@
     <EmbeddedResource Include="Resources\onepage.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Clickables\IVSoftware.OnePage.WinForms.Clickables\IVSoftware.OnePage.WinForms.Clickables.csproj" />
+    <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Deck\IVSoftware.OnePage.WinForms.Deck\IVSoftware.OnePage.WinForms.Deck.csproj" />
+    <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.NavSearchBar\IVSoftware.OnePage.WinForms.NavSearchBar\IVSoftware.OnePage.WinForms.NavSearchBar.csproj" />
+    <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
+  </ItemGroup>
+
 </Project>
