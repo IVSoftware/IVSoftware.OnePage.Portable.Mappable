@@ -1,9 +1,12 @@
 
 using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Common.Attributes;
+using IVSoftware.Portable.SQLiteMarkdown;
 using IVSoftware.Portable.Xml.Linq;
 using Newtonsoft.Json.Converters;
+using System.Collections;
 using System.ComponentModel;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
@@ -152,24 +155,24 @@ namespace IVSoftware.OnePage.Portable
         event EventHandler<ClickableEventArgs>? DescendantClickableEvent;
     }
 
-    public interface IConfigurable
+    public interface IOnePageConfigurable
     {
         void Configure<T>();
     }
 
-    public interface IClickableStack : IConfigurable
-    { }
-    public interface IMenuDrawer
+    public interface IClickableStack : IOnePageConfigurable
     { }
 
     public interface IOnePageDeckHost
     {
         IDisposable GetBusyToken();
-        IDisposable SetEphemeralBorder(int color, uint width, TimeSpan? dwell);
+        IDisposable DisplayEphemeralBorder(int color, uint width, TimeSpan? dwell);
         Task DisplayEphemeralMessage(string msg, TimeSpan? dwell);
         void DisplayStatusMessage(string status, TimeSpan? dwell);
 
         IOnePageDeck Deck { get; }
+
+        IOnePageMenuDrawer MenuDrawer { get; }
 
         bool IsBusy { get; }
     }
@@ -178,17 +181,42 @@ namespace IVSoftware.OnePage.Portable
     {
     }
 
-    public interface DeclarationToPresentation
+    /// <summary>
+    /// Declaration to Presention
+    /// </summary>
+    public interface IOnePageD2P
     {
         IOnePageNavSearchBar NavSearchBar { get; }
         IOnePageView Content { get; }
         IClickableStack ModalStack { get; }
         IClickableStack CommandBarStack { get; }
     }
-    public interface IOnePageNavSearchBar : IConfigurable
+    public interface IOnePageNavSearchBar : IOnePageConfigurable
     {
+        NavSearchConfig NavSearchConfig { get; set; }
+        string Title { get; set; }
+        SearchEntryState SearchEntryState { get; }
+        IList? ItemsSource { get; set; }
+        IOnePageTextEntry SearchEntry { get; set; }
+    }
+
+    public interface IOnePageTextEntry
+    {
+        /// <summary>
+        /// Fires 'every' change through INPC leaving
+        /// downstream logic to settle the result.
+        /// </summary>
+        string Text { get; set; }
+        string PlaceholderText { get; set; }
+        TimeSpan SettleInterval { get; set; }
+        event EventHandler? TextChanged;
+        event EventHandler? Commit;
     }
 
     public interface IOnePageView 
     { }
+
+    public interface IOnePageMenuDrawer : IOnePageConfigurable
+    {
+    }
 }

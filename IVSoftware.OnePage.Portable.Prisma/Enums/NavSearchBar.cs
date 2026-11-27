@@ -30,13 +30,13 @@ namespace IVSoftware.OnePage.Portable.Enums
         /// <summary>
         /// A configuration that provides Query behavior only.
         /// </summary>
-        [OnePageGlyph(GlyphName = "search")]
+        [OnePageGlyph(typeof(OnePageIcon), nameof(OnePageIcon.Search))]
         Query = 0x00040000,
 
         /// <summary>
         /// A configuration that provides Filter behavior only.
         /// </summary>
-        [OnePageGlyph(GlyphName = "filter")]
+        [OnePageGlyph(typeof(OnePageIcon), nameof(OnePageIcon.Filter))]
         Filter = 0x00100000,
 
 #if false

@@ -4,57 +4,58 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace IVSoftware.OnePage.Portable.Attributes
-
+{
 
     [AttributeUsage(AttributeTargets.Field)]
-public class OnePageGlyphAttribute : OnePageAttribute
-{
-    public OnePageGlyphAttribute(string cssFamily, string cssName)
-        : this(cssName)
+    public class OnePageGlyphAttribute : OnePageAttribute
     {
-        FontFamily = cssFamily;
-    }
-    public OnePageGlyphAttribute(string cssName)
-    {
-        GlyphName = cssName;
-    }
-    public OnePageGlyphAttribute(OnePageIcon glyph)
-    {
-
-    }
-    public OnePageGlyphAttribute(Type type, string member)
-    {
-    }
-
-    public string FontFamily
-    {   
-        get =>
-            string.IsNullOrEmpty(_fontFamily)
-            ? "onepage-icons"
-            : _fontFamily;
-        set
+        public OnePageGlyphAttribute(string cssFamily, string cssName)
+            : this(cssName)
         {
-            if (!Equals(_fontFamily, value))
+            FontFamily = cssFamily;
+        }
+        public OnePageGlyphAttribute(string cssName)
+        {
+            GlyphName = cssName;
+        }
+        public OnePageGlyphAttribute(OnePageIcon glyph)
+        {
+
+        }
+        public OnePageGlyphAttribute(Type type, string member)
+        {
+        }
+
+        public string FontFamily
+        {
+            get =>
+                string.IsNullOrEmpty(_fontFamily)
+                ? "onepage-icons"
+                : _fontFamily;
+            set
             {
-                _fontFamily = value;
+                if (!Equals(_fontFamily, value))
+                {
+                    _fontFamily = value;
+                }
             }
         }
-    }
-    string _fontFamily = string.Empty;
+        string _fontFamily = string.Empty;
 
-    public string GlyphName
-    {
-        get =>
-            string.IsNullOrEmpty(_glyphName)
-            ? "help-circled-alt"
-            : _glyphName;
-        set
+        public string GlyphName
         {
-            if (!Equals(_glyphName, value))
+            get =>
+                string.IsNullOrEmpty(_glyphName)
+                ? "help-circled-alt"
+                : _glyphName;
+            set
             {
-                _glyphName = value;
+                if (!Equals(_glyphName, value))
+                {
+                    _glyphName = value;
+                }
             }
         }
+        string _glyphName = string.Empty;
     }
-    string _glyphName = string.Empty;
 }
