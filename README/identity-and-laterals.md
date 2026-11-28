@@ -24,8 +24,8 @@ that text does not replace the bound identity. Other bound attributes can retain
 the component and its collaborators. Saving XML text does not serialize those
 runtime objects.
 
-The [mappable contracts](../IVSoftware.OnePage.Portable.Prisma/Interfaces.cs) and
-[identity extensions](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
+The [mappable contracts](../IVSoftware.OnePage.Portable.Mappable/Interfaces.cs) and
+[identity extensions](../IVSoftware.OnePage.Portable.Mappable/PortableFrameworkExtensions.cs)
 define these operations.
 
 ## From provisional identity to canonical admission
@@ -62,9 +62,9 @@ attributes are not silently overwritten. Once a declared component is admitted,
 retained. Reaffirming the current parent remains harmless.
 
 These rules are implemented in
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/Laterals/OnePageMappableImpl.cs)
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OnePageMappableImpl.cs)
 and exercised by
-[the model peer tests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ModelTests.cs).
+[the model peer tests](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ModelTests.cs).
 
 ## A portable-only example
 
@@ -116,8 +116,8 @@ configuration nor creates components.
 ## Keep identity reads observational
 
 This section describes the current staged
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageMappableImpl.cs)
-and [InitializingIdentityEventArgs](../IVSoftware.OnePage.Portable.Prisma/Events/InitializingIdentityEventArgs.cs).
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/StdImpl/OnePageMappableImpl.cs)
+and [InitializingIdentityEventArgs](../IVSoftware.OnePage.Portable.Mappable/Events/InitializingIdentityEventArgs.cs).
 It records the source contract for the almost-literal OPHW migration; the older
 examples and discovery descriptions elsewhere in this guide are not verification
 of that staged implementation.
@@ -222,17 +222,17 @@ executed for this documentation change:
 ## Explicit component events and legacy initialization catch-up
 
 The current staged
-[CreateComponentEventArgs](../IVSoftware.OnePage.Portable.Prisma/Events/CreateComponentEventArgs.cs)
+[CreateComponentEventArgs](../IVSoftware.OnePage.Portable.Mappable/Events/CreateComponentEventArgs.cs)
 retains the caller's enum in its read-only `OnePageId` property, preserving the
 OPHW payload behavior. It does not create a component or assign that identity
 to an instance. Construction, notification timing, and the payload are separate
 concerns.
 
 The current
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/StdImpl/OnePageMappableImpl.cs)
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/StdImpl/OnePageMappableImpl.cs)
 has an ordinary field-backed `CreateComponent` event and an explicit instance
 `RaiseEvent` method. The method first recognizes
-[`MappableEventType.CreateComponent`](../IVSoftware.OnePage.Portable.Prisma/Enums/MappableEventType.cs),
+[`MappableEventType.CreateComponent`](../IVSoftware.OnePage.Portable.Mappable/Enums/MappableEventType.cs),
 or otherwise recognizes a `CreateComponentEventArgs` argument. It invokes the
 instance event synchronously with the supplied sender and original arguments,
 sets `handled` to true, and returns those same arguments. When both forms match,
@@ -241,7 +241,7 @@ no handler is attached; it does not assert that a component was constructed.
 An unrecognized event returns unchanged with `handled == false`.
 
 This instance dispatch does not call the separate static
-[`Framework.RaiseEvent`](../IVSoftware.OnePage.Portable.Prisma/Framework.cs)
+[`Framework.RaiseEvent`](../IVSoftware.OnePage.Portable.Mappable/Framework.cs)
 dispatcher. The constructor's `IdentityInitializing` and `IdentityInitialized`
 hooks also do not raise `CreateComponent`. Adding a subscriber alone does not
 run it, replay initialization, or defer it until an origin-token scope ends.
@@ -297,13 +297,13 @@ from either counterpart, and the low-level implementation does not set a native
 
 The counterparts form a direct typed relationship. They do not need to find one
 another through an application's business-model binding. The
-[construction fixtures](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ConstructionScenarioFixtures.cs)
+[construction fixtures](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ConstructionScenarioFixtures.cs)
 show both construction directions using portable stand-ins for native controls.
 
 ### Platform bindings
 
 **Preserve the original peer binding across the portable/platform handoff.**
-[`TryUpgradePlatformTags`](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
+[`TryUpgradePlatformTags`](../IVSoftware.OnePage.Portable.Mappable/PortableFrameworkExtensions.cs)
 examines the direct `XBoundAttribute` bindings on an `XOP`. Where a bound object
 has a current platform peer, the helper updates the existing attribute's `Tag`
 to that peer. It preserves the attribute objects and returns whether any tag
@@ -350,9 +350,9 @@ composition without discovery when a non-null peer is supplied. Native adapters
 delegate identity/model members to their retained `PortableContext`. Avoid reading
 portable-backed adapter properties until the reciprocal connection is established.
 
-See the [resolver](../IVSoftware.OnePage.Portable.Prisma/Framework.OnePageTypeResolver.cs),
-[preview arbitration](../IVSoftware.OnePage.Portable.Prisma/Events/PreviewTypeEventArgs.cs),
-and [construction fixtures](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ConstructionScenarioFixtures.cs).
+See the [resolver](../IVSoftware.OnePage.Portable.Mappable/Framework.OnePageTypeResolver.cs),
+[preview arbitration](../IVSoftware.OnePage.Portable.Mappable/Events/PreviewTypeEventArgs.cs),
+and [construction fixtures](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ConstructionScenarioFixtures.cs).
 
 ## Attachment does not mean visible
 
@@ -396,7 +396,7 @@ Reaffirming the same counterpart does not add subscriptions. A platform adapter
 owns the policy for retaining its portable owner.
 
 The marker types are defined in
-[PropertyChangedEventArgs.cs](../IVSoftware.OnePage.Portable.Prisma/Events/PropertyChangedEventArgs.cs).
-[Lifecycle tests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_MappableLifecycleTests.cs)
+[PropertyChangedEventArgs.cs](../IVSoftware.OnePage.Portable.Mappable/Events/PropertyChangedEventArgs.cs).
+[Lifecycle tests](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_MappableLifecycleTests.cs)
 exercise reciprocal construction, replacement and notification feedback using
 portable stand-ins. These do not establish Android or iOS runtime behavior.

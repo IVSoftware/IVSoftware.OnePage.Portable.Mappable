@@ -112,8 +112,8 @@ declarations their presentation and operation meanings.
 
 ## Implementation and verification
 
-[PortableFrameworkExtensions](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
+[PortableFrameworkExtensions](../IVSoftware.OnePage.Portable.Mappable/PortableFrameworkExtensions.cs)
 implements `WithOPNames()` and `ToOPID()`.
-[Nemesis_ModelTests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ModelTests.cs)
+[Nemesis_ModelTests](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ModelTests.cs)
 exercises bidirectional identity lookup, distinct enum types, canonical-node
 adoption, and preservation of the generated graph during installation.

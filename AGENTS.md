@@ -18,6 +18,6 @@ Untagged declarations follow the existing ticket and repository rules. Where
 multiple annotations apply, honor every applicable restriction. Preserve the
 annotations as part of the maintainer's instructions.
 
-The maintained Prisma NuGet project is read-only unless the maintainer explicitly
+The maintained Mappable NuGet project is read-only unless the maintainer explicitly
 approves the specific write. `AskForCriticalApprovalOnly` applies within that
 boundary. Tool approval is separate from the maintainer's approval.

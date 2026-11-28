@@ -1,8 +1,8 @@
 # Nemesis: read-only verification of installed packages; never retrieves or modifies packages.
 param([string[]] $Assets = @(
-    'IVSoftware.OnePage.Portable.Prisma/obj/project.assets.json',
-    'IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/obj/project.assets.json',
-    'IVSoftware.OnePage.Portable.Prisma.MSTest/obj/project.assets.json'
+    'IVSoftware.OnePage.Portable.Mappable/obj/project.assets.json',
+    'IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/obj/project.assets.json',
+    'IVSoftware.OnePage.Portable.Mappable.MSTest/obj/project.assets.json'
 ))
 
 $ErrorActionPreference = 'Stop'

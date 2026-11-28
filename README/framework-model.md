@@ -140,12 +140,12 @@ higher-level presentation and navigation policy retain their own owners.
 
 ## Implementation and verification
 
-[Framework](../IVSoftware.OnePage.Portable.Prisma/Framework.cs) owns the stable
+[Framework](../IVSoftware.OnePage.Portable.Mappable/Framework.cs) owns the stable
 root and installation preflight.
-[PortableFrameworkExtensions](../IVSoftware.OnePage.Portable.Prisma/PortableFrameworkExtensions.cs)
+[PortableFrameworkExtensions](../IVSoftware.OnePage.Portable.Mappable/PortableFrameworkExtensions.cs)
 implements identity vocabulary and bound-content transfer.
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/Laterals/OnePageMappableImpl.cs)
+[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OnePageMappableImpl.cs)
 owns provisional-to-canonical admission.
-[Nemesis_ModelTests](../IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests/Nemesis_ModelTests.cs)
+[Nemesis_ModelTests](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ModelTests.cs)
 checks retained root subscriptions, original nodes and attributes, lookup
 identity, admission, and rejection without partial mutation.

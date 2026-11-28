@@ -8,9 +8,9 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'IVSoftware.OnePage.Portable.Prisma/IVSoftware.OnePage.Maui.Prisma.Demo/Resources/Images/onepage.png'
+SOURCE = ROOT / 'IVSoftware.OnePage.Portable.Mappable/IVSoftware.OnePage.Maui.Prisma.Demo/Resources/Images/onepage.png'
 OUT = ROOT / 'artifacts/onepage-icons-20261128'
-BRANDING = ROOT / 'IVSoftware.OnePage.Portable.Prisma/branding'
+BRANDING = ROOT / 'IVSoftware.OnePage.Portable.Mappable/branding'
 MASTER = BRANDING / 'onepage-transparent-master.png'
 
 
@@ -98,7 +98,7 @@ if __name__ == '__main__':
     targets = []
     for platform in ('Maui', 'WinForms'):
         for component in ('Prisma', 'Clickables', 'Deck', 'NavSearchBar', 'Views'):
-            repo = 'IVSoftware.OnePage.Portable.Prisma' if component == 'Prisma' else f'IVSoftware.OnePage.{platform}.{component}'
+            repo = 'IVSoftware.OnePage.Portable.Mappable' if component == 'Prisma' else f'IVSoftware.OnePage.{platform}.{component}'
             demo = ROOT / repo / f'IVSoftware.OnePage.{platform}.{component}.Demo'
             if platform == 'Maui':
                 shutil.copy2(OUT / 'appicon.png', demo / 'Resources/AppIcon/appicon.png')

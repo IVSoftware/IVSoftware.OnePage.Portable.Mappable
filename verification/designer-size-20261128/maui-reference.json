@@ -1,0 +1,40 @@
+{
+  "Machine": "ASTRALIS",
+  "References": [
+    {
+      "Component": "Prisma",
+      "Dpi": 144,
+      "Width": 562,
+      "Height": 1016,
+      "ProcessId": 12832
+    },
+    {
+      "Component": "Clickables",
+      "Dpi": 144,
+      "Width": 562,
+      "Height": 1016,
+      "ProcessId": 20096
+    },
+    {
+      "Component": "Deck",
+      "Dpi": 144,
+      "Width": 562,
+      "Height": 1016,
+      "ProcessId": 21068
+    },
+    {
+      "Component": "NavSearchBar",
+      "Dpi": 144,
+      "Width": 562,
+      "Height": 1016,
+      "ProcessId": 25760
+    },
+    {
+      "Component": "Views",
+      "Dpi": 144,
+      "Width": 562,
+      "Height": 1016,
+      "ProcessId": 87580
+    }
+  ]
+}

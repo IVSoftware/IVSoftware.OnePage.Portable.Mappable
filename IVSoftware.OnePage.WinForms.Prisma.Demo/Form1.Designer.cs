@@ -33,16 +33,18 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            SuspendLayout();
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(0, 43, 54);
-            ClientSize = new Size(390, 700);
+            ClientSize = new Size(360, 640);
             Font = new Font("Segoe UI", 10F);
             ForeColor = Color.FromArgb(239, 249, 247);
             MaximizeBox = false;
             MinimumSize = new Size(340, 580);
             StartPosition = FormStartPosition.Manual;
             Text = "Hello World · OnePage WinForms";
+            ResumeLayout(false);
         }
 
         #endregion

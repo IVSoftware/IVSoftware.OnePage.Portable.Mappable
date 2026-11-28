@@ -10,9 +10,9 @@ $results = Join-Path $PSScriptRoot ('results/winforms/' + (Get-Date -Format 'yyy
 New-Item -ItemType Directory -Path $results -Force | Out-Null
 $properties = @('/p:SignAssembly=false', '/p:GeneratePackageOnBuild=false',
     '/p:TreatWarningsAsErrors=false', '/p:WarningsAsErrors=')
-$handwritten = 'IVSoftware.OnePage.Portable.Prisma.MSTest'
-$portable = 'IVSoftware.OnePage.Portable.Prisma.Nemesis.Tests'
-$native = 'IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests'
+$handwritten = 'IVSoftware.OnePage.Portable.Mappable.MSTest'
+$portable = 'IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests'
+$native = 'IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests'
 
 function Invoke-Checked([string] $Program, [string[]] $Arguments, [string] $Log) {
     & $Program @Arguments 2>&1 | Tee-Object -FilePath (Join-Path $results $Log)
@@ -22,7 +22,7 @@ function Invoke-Checked([string] $Program, [string[]] $Arguments, [string] $Log)
 Push-Location $repoRoot
 try {
     $config = Join-Path $PSScriptRoot 'NuGet.WinForms.Offline.Config'
-    Invoke-Checked 'dotnet' (@('restore', 'IVSoftware.OnePage.Portable.Prisma.sln', '--configfile', $config,
+    Invoke-Checked 'dotnet' (@('restore', 'IVSoftware.OnePage.Portable.Mappable.sln', '--configfile', $config,
         '/m:1', '/nr:false', '/p:RestoreDisableParallel=true',
         '/p:NuGetAudit=false', '--verbosity', 'minimal') + $properties) 'restore.txt'
     $assetFiles = @("$portable/obj/project.assets.json", "$native/obj/project.assets.json")
@@ -37,7 +37,7 @@ try {
 
     $buildOptions = @('-c', 'Debug', '--no-restore', '/m:1', '/nr:false',
         '/p:UseSharedCompilation=false', '--verbosity', 'minimal') + $properties
-    Invoke-Checked 'dotnet' (@('build', 'IVSoftware.OnePage.Portable.Prisma.sln') + $buildOptions) 'solution-build.txt'
+    Invoke-Checked 'dotnet' (@('build', 'IVSoftware.OnePage.Portable.Mappable.sln') + $buildOptions) 'solution-build.txt'
     $suites = @(
         @{ Name = 'winforms'; Project = $native; Framework = 'net10.0-windows' },
         @{ Name = 'portable'; Project = $portable; Framework = 'net10.0' }
