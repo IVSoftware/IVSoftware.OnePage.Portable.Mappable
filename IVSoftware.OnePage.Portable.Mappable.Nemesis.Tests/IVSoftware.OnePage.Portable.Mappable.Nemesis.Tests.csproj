@@ -19,11 +19,5 @@
     <ProjectReference Include="../IVSoftware.OnePage.Portable.Mappable/IVSoftware.OnePage.Portable.Mappable.csproj" />
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Clickables/IVSoftware.OnePage.Portable.Clickables/IVSoftware.OnePage.Portable.Clickables.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Views/IVSoftware.OnePage.Portable.Views/IVSoftware.OnePage.Portable.Views.csproj" />
-  </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

@@ -163,24 +163,6 @@ namespace IVSoftware.OnePage.Portable
     public interface IClickableStack : IOnePageConfigurable
     { }
 
-    public interface IOnePageDeckHost
-    {
-        IDisposable GetBusyToken();
-        IDisposable DisplayEphemeralBorder(int color, uint width, TimeSpan? dwell);
-        Task DisplayEphemeralMessage(string msg, TimeSpan? dwell);
-        void DisplayStatusMessage(string status, TimeSpan? dwell);
-
-        IOnePageDeck Deck { get; }
-
-        IOnePageMenuDrawer MenuDrawer { get; }
-
-        bool IsBusy { get; }
-    }
-
-    public interface IOnePageDeck
-    {
-    }
-
     /// <summary>
     /// Declaration to Presention
     /// </summary>

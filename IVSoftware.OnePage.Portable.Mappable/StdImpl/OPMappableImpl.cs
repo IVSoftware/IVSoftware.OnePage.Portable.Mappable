@@ -22,19 +22,19 @@ namespace IVSoftware.OnePage.Portable.StdImpl
     public enum OnePageMappableId { Create }
 
     [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitApproval)]
-    public class OnePageMappableImpl
+    public class OPMappableImpl
     : IOnePageMappable
     , IOnePagePortableContext
     {
         /// <summary>
         /// Discovers the platform peer during portable-first construction.
         /// </summary>
-        public OnePageMappableImpl() : this(null) { }
+        public OPMappableImpl() : this(null) { }
 
         /// <summary>
         /// Retains the supplied platform peer or discovers one during construction.
         /// </summary>
-        public OnePageMappableImpl(IOnePagePlatformContext? platformContext)
+        public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
             if (platformContext is null &&
                 Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI is { } platformType)
