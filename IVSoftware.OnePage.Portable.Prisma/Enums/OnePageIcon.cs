@@ -6,5 +6,7 @@ namespace IVSoftware.OnePage.Portable.Enums
 {
     public enum OnePageIcon
     {
+        Search,
+        Filter,
     }
 }
