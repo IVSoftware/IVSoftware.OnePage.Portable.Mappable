@@ -165,7 +165,6 @@ public static partial class Framework
 
     public static XElement AddDeck<TDeck>() where TDeck : struct
     {
-
         // Build the declaration hierarchy and normalize its enum identity attributes to OPIDs.
         XElement
             deck =

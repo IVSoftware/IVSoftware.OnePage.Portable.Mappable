@@ -51,7 +51,7 @@
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.png" Resize="true" BaseSize="512,512" Color="#002B36" />
 		<MauiIcon Update="Resources\AppIcon\appicon.png" Color="#00000000"
-		          Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
+		          Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Images\onepage.png" Color="#002B36" BaseSize="220,220" />
