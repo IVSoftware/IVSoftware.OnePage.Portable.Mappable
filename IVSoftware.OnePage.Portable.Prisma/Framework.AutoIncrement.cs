@@ -9,6 +9,5 @@ public static partial class Framework
     {
         return _autoIncrementIdValue++;
     }
-
     static uint _autoIncrementIdValue = 0x10000000;
 }

@@ -2,6 +2,7 @@ using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Util;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
+using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.ComponentModel;
 using System.Xml.Linq;
 
@@ -26,7 +27,6 @@ public static partial class Framework
         }
     }
     static XElement? _model = null;
-
 
     #region G E N E S I S
     /// <summary>
@@ -161,6 +161,19 @@ public static partial class Framework
     {
     }
     #endregion G E N E S I S
+
+
+    public static XElement AddDeck<TDeck>() where TDeck : struct
+    {
+
+        // Build the declaration hierarchy and normalize its enum identity attributes to OPIDs.
+        XElement
+            deck =
+                typeof(TDeck).BuildNestedEnum()
+                    .RenameIdAttributes();
+        Model.Add(deck);
+        return deck;
+    }
 
     private static readonly object _eventHandlerGate = new();
     private static volatile (Type ArgumentType, EventHandler Handler)[] _dedicatedEventHandlers = [];

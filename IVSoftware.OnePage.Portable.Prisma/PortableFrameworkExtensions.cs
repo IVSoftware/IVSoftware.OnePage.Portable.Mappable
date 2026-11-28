@@ -100,239 +100,239 @@ public static partial class PortableFrameworkExtensions
     /// Labels can collide or be empty; this helper performs no XML-name validation.
     /// </remarks>
     public static string ToLowerCaseNameFromUpperCaseCharacters(this Type @this, bool stripOnePage = false, bool stripImpl = true)
-        {
-            var name = @this.Name;
-            if (stripOnePage && name.StartsWith("onepage", StringComparison.OrdinalIgnoreCase)) name = name.Substring(7);
-            if (stripImpl && name.EndsWith("impl", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
-            return string.Join(
-                string.Empty,
-                name.Where(_ => char.IsUpper(_)))
-            .ToLower();
-        }
+    {
+        var name = @this.Name;
+        if (stripOnePage && name.StartsWith("onepage", StringComparison.OrdinalIgnoreCase)) name = name.Substring(7);
+        if (stripImpl && name.EndsWith("impl", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
+        return string.Join(
+            string.Empty,
+            name.Where(_ => char.IsUpper(_)))
+        .ToLower();
+    }
 
-        /// <summary>
-        /// Returns the bound OnePage identity and its attribute.
-        /// </summary>
-        public static Enum? ToOPID(this XElement xel, out XBoundAttribute? xba, bool @throw = false)
+    /// <summary>
+    /// Returns the bound OnePage identity and its attribute.
+    /// </summary>
+    public static Enum? ToOPID(this XElement xel, out XBoundAttribute? xba, bool @throw = false)
+    {
+        xba = xel?.Attribute(nameof(StdOnePageXAttributeName.opid)) as XBoundAttribute;
+        if (xba?.Tag is Enum opid)
         {
-            xba = xel?.Attribute(nameof(StdOnePageXAttributeName.opid)) as XBoundAttribute;
-            if (xba?.Tag is Enum opid)
+            return opid;
+        }
+        else
+        {
+            if (@throw)
             {
-                return opid;
+                xel.ThrowPolicyException(EUDContractPolicy.IdError);
+            }
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Returns the bound OnePage identity without exposing its attribute.
+    /// </summary>
+    public static Enum? ToOPID(this XElement xel, bool @throw = false)
+        => xel.ToOPID(out var _, @throw);
+
+    /// <summary>
+    /// Binds an OPID fluently while preserving existing identity and auto-alias rules.
+    /// </summary>
+    /// <remarks>
+    /// A null receiver becomes a provisional tbd node. Equal identities are benign;
+    /// an incoming auto ID leaves an existing bound identity authoritative. A declared
+    /// ID can replace an existing auto ID by updating the original XBoundAttribute.
+    /// Different declared identities are rejected through the EUD policy stream.
+    /// A handled rejection returns the existing node without changing its binding.
+    ///
+    /// includeText applies only when creating the initial OPID binding. Identity is
+    /// the bound Enum object, not parsed XML text. Binding uses the existing XML
+    /// helpers and native change events; this method does not create components,
+    /// perform type discovery, merge nodes, or populate a DualKeyLookup.
+    /// </remarks>
+    public static XElement WithBoundOPID(
+        this XElement? @this,
+        Enum opid,
+        bool includeText = false)
+    {
+        @this ??= new XElement(nameof(StdOnePageXElementName.tbd));
+        if (@this.ToOPID(out XBoundAttribute? xba) is { } exists)
+        {
+            if (Equals(opid, exists))
+            {
+                // This is reentry by design - a way to ensure that
+                // evolving laterals are assigned the correct opid.
             }
             else
             {
-                if (@throw)
+                if (opid.IsAuto())
                 {
-                    xel.ThrowPolicyException(EUDContractPolicy.IdError);
+                    // This is a common, supported scenario where a preset type is
+                    // leveraged by using it elsewhere under a unique autogen alias.
                 }
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// Returns the bound OnePage identity without exposing its attribute.
-        /// </summary>
-        public static Enum? ToOPID(this XElement xel, bool @throw = false)
-            => xel.ToOPID(out var _, @throw);
-
-        /// <summary>
-        /// Binds an OPID fluently while preserving existing identity and auto-alias rules.
-        /// </summary>
-        /// <remarks>
-        /// A null receiver becomes a provisional tbd node. Equal identities are benign;
-        /// an incoming auto ID leaves an existing bound identity authoritative. A declared
-        /// ID can replace an existing auto ID by updating the original XBoundAttribute.
-        /// Different declared identities are rejected through the EUD policy stream.
-        /// A handled rejection returns the existing node without changing its binding.
-        ///
-        /// includeText applies only when creating the initial OPID binding. Identity is
-        /// the bound Enum object, not parsed XML text. Binding uses the existing XML
-        /// helpers and native change events; this method does not create components,
-        /// perform type discovery, merge nodes, or populate a DualKeyLookup.
-        /// </remarks>
-        public static XElement WithBoundOPID(
-            this XElement? @this,
-            Enum opid,
-            bool includeText = false)
-        {
-            @this ??= new XElement(nameof(StdOnePageXElementName.tbd));
-            if (@this.ToOPID(out XBoundAttribute? xba) is { } exists)
-            {
-                if (Equals(opid, exists))
+                else if (exists.IsAuto())
                 {
-                    // This is reentry by design - a way to ensure that
-                    // evolving laterals are assigned the correct opid.
+                    // This is a common replace scenario e.g. when
+                    // the OnePageId property changes a mutable id.
+                    xba!.Tag = opid;
+                    xba.Value = $"[{opid.ToFullKey()}]";
                 }
                 else
                 {
-                    if (opid.IsAuto())
-                    {
-                        // This is a common, supported scenario where a preset type is
-                        // leveraged by using it elsewhere under a unique autogen alias.
-                    }
-                    else if (exists.IsAuto())
-                    {
-                        // This is a common replace scenario e.g. when
-                        // the OnePageId property changes a mutable id.
-                        xba!.Tag = opid;
-                        xba.Value = $"[{opid.ToFullKey()}]";
-                    }
-                    else
-                    {
-                        @this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
-                        return @this;
-                    }
+                    @this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                    return @this;
                 }
             }
-            else
-            {
-                if (includeText)
-                {
-                    @this.SetAttributeValue(nameof(StdAttributeNameXBoundViewObject.text), opid.ToString());
-                }
-                @this.SetBoundAttributeValue(
-                    opid,
-                    nameof(StdOnePageXAttributeName.opid),
-                    $"[{opid.ToFullKey()}]");
-            }
-            return @this;
         }
-
-        /// <summary>
-        /// Set OPID with nullable receiver and immutability 
-        /// checks but without fluent semantics.
-        /// </summary>
-        public static void SetBoundOPID(
-            this XElement? @this,
-            Enum opid,
-            bool includeText = false)
+        else
         {
-            if (@this is null) throw new ArgumentException(nameof(@this));
-            @this.WithBoundOPID(opid, includeText);
-        }
-
-        /// <summary>
-        /// Returns the most-derived IOnePageMappable interface type for this instance.
-        /// </summary>
-        /// <param name="throw">If true, throws when no valid interface is found.</param>
-        /// <returns>The derived interface type, or null.</returns>
-        public static Type? GetDerivedIMappable(
-            this IOnePageMappable @this,
-            params Type[] subclassOf)
-            => @this.GetDerivedIMappable(false, subclassOf);
-        public static Type? GetDerivedIMappable(
-            this IOnePageMappable @this,
-            bool @throw,
-            params Type[] subclassOf)
-            => @this.GetType().GetDerivedIMappable(@throw, subclassOf);
-        public static Type? GetDerivedIMappable(
-            this Type? @this,
-            params Type[] subclassOf)
-            => @this.GetDerivedIMappable(false, subclassOf);
-        public static Type? GetDerivedIMappable(
-            this Type? @this,
-            bool @throw,
-            params Type[] subclassOf)
-        {
-            if (@this is null)
+            if (includeText)
             {
-                return null;
+                @this.SetAttributeValue(nameof(StdAttributeNameXBoundViewObject.text), opid.ToString());
             }
-            else
-            {
-                // Cache all the derived-only IOnePageMappable interfaces in the domain
-                if (!_visited.Any())
-                {
-                    foreach (var dtype in global::IVSoftware.Portable.Common.Common.TypeCache.Values
-                        .Where(_ =>
-                            _.IsInterface &&
-                            _.IsAssignableTo(typeof(IOnePageMappable)) &&
-                            _.GetCustomAttribute<OnePageDerivedTypeAttribute>()?.Value != false &&
-                            !_.IsGenericType))
-                    {
-                        _visited.Add(dtype);
-                    }
-                }
+            @this.SetBoundAttributeValue(
+                opid,
+                nameof(StdOnePageXAttributeName.opid),
+                $"[{opid.ToFullKey()}]");
+        }
+        return @this;
+    }
 
-                List<Type> aspirants =
-                    _visited
+    /// <summary>
+    /// Set OPID with nullable receiver and immutability 
+    /// checks but without fluent semantics.
+    /// </summary>
+    public static void SetBoundOPID(
+        this XElement? @this,
+        Enum opid,
+        bool includeText = false)
+    {
+        if (@this is null) throw new ArgumentException(nameof(@this));
+        @this.WithBoundOPID(opid, includeText);
+    }
+
+    /// <summary>
+    /// Returns the most-derived IOnePageMappable interface type for this instance.
+    /// </summary>
+    /// <param name="throw">If true, throws when no valid interface is found.</param>
+    /// <returns>The derived interface type, or null.</returns>
+    public static Type? GetDerivedIMappable(
+        this IOnePageMappable @this,
+        params Type[] subclassOf)
+        => @this.GetDerivedIMappable(false, subclassOf);
+    public static Type? GetDerivedIMappable(
+        this IOnePageMappable @this,
+        bool @throw,
+        params Type[] subclassOf)
+        => @this.GetType().GetDerivedIMappable(@throw, subclassOf);
+    public static Type? GetDerivedIMappable(
+        this Type? @this,
+        params Type[] subclassOf)
+        => @this.GetDerivedIMappable(false, subclassOf);
+    public static Type? GetDerivedIMappable(
+        this Type? @this,
+        bool @throw,
+        params Type[] subclassOf)
+    {
+        if (@this is null)
+        {
+            return null;
+        }
+        else
+        {
+            // Cache all the derived-only IOnePageMappable interfaces in the domain
+            if (!_visited.Any())
+            {
+                foreach (var dtype in global::IVSoftware.Portable.Common.Common.TypeCache.Values
                     .Where(_ =>
-                        @this.IsInterface
-                        ? _.IsAssignableTo(@this)
-                        : _.IsAssignableFrom(@this))
-                    .ToList();
-
-                aspirants.Sort((a, b) =>
-                    (Equals(a, b))
-                    ? 0
-                    : a.IsAssignableFrom(b)
-                        ? 1 : -1);
-
-                var actual = string.Join(Environment.NewLine, aspirants.Select(_ => _.FullName));
-
-                if (subclassOf.Length == 0)
+                        _.IsInterface &&
+                        _.IsAssignableTo(typeof(IOnePageMappable)) &&
+                        _.GetCustomAttribute<OnePageDerivedTypeAttribute>()?.Value != false &&
+                        !_.IsGenericType))
                 {
-                    subclassOf = [typeof(IOnePagePortableContext), typeof(IOnePagePlatformContext)];
+                    _visited.Add(dtype);
                 }
+            }
 
-                aspirants = aspirants
-                .Where(sub =>
-                    !subclassOf.Any(super =>
-                        Equals(super, sub) || sub.IsAssignableFrom(super)))
+            List<Type> aspirants =
+                _visited
+                .Where(_ =>
+                    @this.IsInterface
+                    ? _.IsAssignableTo(@this)
+                    : _.IsAssignableFrom(@this))
                 .ToList();
 
-                var first = aspirants.FirstOrDefault();
-                return
-                    first is not null
-                    ? first
-                    : @throw
-                    ? throw new InvalidOperationException()
-                    : null;
-            }
-        }
-        private static HashSet<Type> _visited = new();
+            aspirants.Sort((a, b) =>
+                (Equals(a, b))
+                ? 0
+                : a.IsAssignableFrom(b)
+                    ? 1 : -1);
 
-        /// <summary>
-        /// - Retrieves a OnePage attribute applied to an Enum member, or null if not found.
-        /// - Throws if multiple attributes of type TAttr are applied to the same Enum member.
-        /// - To retrieve intentional multiple attributes, call GetOnePageAttributes() instead.
-        /// </summary>
-        public static TAttr? GetOnePageAttribute<TAttr>(this Enum opid)
-            where TAttr : OnePageAttribute
-            => opid
-                .GetType()
-                .GetField(opid.ToString())
-                ?.GetCustomAttributes<TAttr>()
-                .SingleOrDefault();
+            var actual = string.Join(Environment.NewLine, aspirants.Select(_ => _.FullName));
 
-        /// <summary>
-        /// Retrieves a OnePage attribute applied to a type, typically an Enum type used in OnePage configuration.
-        /// Returns null if the attribute is not found.
-        /// </summary>
-        public static TAttr? GetOnePageAttribute<TAttr>(this Type enumType)
-            where TAttr : OnePageAttribute
-            => enumType.GetCustomAttribute<TAttr>(inherit: false);
-
-        public static Enum Auto<T>(this T @this, uint? testValue = null) where T : Enum
-        {
-            var autoId = testValue ?? Framework.GetAutoIncrementUINT();
-            T auto = (T)Enum.ToObject(typeof(T), autoId);
-#if DEBUG
-            var cMe = auto.ToFullKey();
-#endif
-            return (T)auto;
-        }
-
-        public static bool IsAuto(this object @this)
-        {
-            if (@this is Enum value)
+            if (subclassOf.Length == 0)
             {
-                // True if we CAN'T parse it.
-                return uint.TryParse(value.ToString(), out var _);
+                subclassOf = [typeof(IOnePagePortableContext), typeof(IOnePagePlatformContext)];
             }
-            return false;
+
+            aspirants = aspirants
+            .Where(sub =>
+                !subclassOf.Any(super =>
+                    Equals(super, sub) || sub.IsAssignableFrom(super)))
+            .ToList();
+
+            var first = aspirants.FirstOrDefault();
+            return
+                first is not null
+                ? first
+                : @throw
+                ? throw new InvalidOperationException()
+                : null;
         }
+    }
+    private static HashSet<Type> _visited = new();
+
+    /// <summary>
+    /// - Retrieves a OnePage attribute applied to an Enum member, or null if not found.
+    /// - Throws if multiple attributes of type TAttr are applied to the same Enum member.
+    /// - To retrieve intentional multiple attributes, call GetOnePageAttributes() instead.
+    /// </summary>
+    public static TAttr? GetOnePageAttribute<TAttr>(this Enum opid)
+        where TAttr : OnePageAttribute
+        => opid
+            .GetType()
+            .GetField(opid.ToString())
+            ?.GetCustomAttributes<TAttr>()
+            .SingleOrDefault();
+
+    /// <summary>
+    /// Retrieves a OnePage attribute applied to a type, typically an Enum type used in OnePage configuration.
+    /// Returns null if the attribute is not found.
+    /// </summary>
+    public static TAttr? GetOnePageAttribute<TAttr>(this Type enumType)
+        where TAttr : OnePageAttribute
+        => enumType.GetCustomAttribute<TAttr>(inherit: false);
+
+    public static Enum Auto<T>(this T @this, uint? testValue = null) where T : Enum
+    {
+        var autoId = testValue ?? Framework.GetAutoIncrementUINT();
+        T auto = (T)Enum.ToObject(typeof(T), autoId);
+#if DEBUG
+        var cMe = auto.ToFullKey();
+#endif
+        return (T)auto;
+    }
+
+    public static bool IsAuto(this object @this)
+    {
+        if (@this is Enum value)
+        {
+            // True if we CAN'T parse it.
+            return uint.TryParse(value.ToString(), out var _);
+        }
+        return false;
+    }
 
 
     /// <summary>
@@ -340,4 +340,48 @@ public static partial class PortableFrameworkExtensions
     /// </summary>
     internal static bool IsAssignableTo(this Type type, Type? target)
         => target?.IsAssignableFrom(type) ?? false;
+
+
+    /// <summary>
+    /// FLUENT: Applies <c>RenameIdAttribute()</c> to all descendant elements in the tree.
+    /// 
+    /// Intended to be chained immediately after <c>BuildNestedEnum()</c>, this method enforces
+    /// a strict identity normalization pass: nodes with a single XBound Enum attribute (and no existing [opid])
+    /// are promoted to use [opid] consistently.
+    /// 
+    /// Use this to ensure uniform identity mapping across the generated XElement graph.
+    /// </summary>
+
+    public static XElement RenameIdAttributes(this XElement @this)
+    {
+        foreach (var desc in @this.Descendants())
+        {
+            desc.RenameIdAttribute();
+        }
+        return @this;
+    }
+
+    /// <summary>
+    /// FLUENT: If a single XBound Enum attribute exists and no [opid] is already present,
+    /// replaces it with a new [opid] XBoundAttribute carrying the same tag and value.
+    /// </summary>
+    public static XElement RenameIdAttribute(this XElement @this)
+    {
+        if (@this
+            .Attributes()
+            .OfType<XBoundAttribute>()
+            .SingleOrDefault(_ =>
+                _.Tag is Enum && _.Name != nameof(StdOnePageXAttributeName.opid)
+            )
+            is { } xbaSrce)
+        {
+            xbaSrce.Remove();
+            var xbaDest = new XBoundAttribute(
+                name: nameof(StdOnePageXAttributeName.opid),
+                tag: xbaSrce.Tag,
+                text: xbaSrce.Value);
+            @this.Add(xbaDest);
+        }
+        return @this;
+    }
 }
