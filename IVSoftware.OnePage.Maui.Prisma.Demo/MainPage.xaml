@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="IVSoftware.OnePage.Maui.Prisma.Demo.MainPage"
+             Title="OnePage · Hello World"
+             BackgroundColor="{AppThemeBinding Light=#F5F8F8, Dark=#002B36}">
+    <Grid Padding="32,28" RowDefinitions="Auto,*,Auto" RowSpacing="24">
+        <Label Text="ONEPAGE" FontFamily="OpenSansSemibold" FontSize="16" CharacterSpacing="3"
+               TextColor="{AppThemeBinding Light=#173F49, Dark=#E5F3F3}" />
+
+        <VerticalStackLayout Grid.Row="1" Spacing="18" MaximumWidthRequest="400"
+                             HorizontalOptions="Center" VerticalOptions="Center">
+            <Image Source="onepage.png" WidthRequest="220" HeightRequest="220"
+                   Aspect="AspectFit" Margin="0,0,0,10"
+                   SemanticProperties.Description="OnePage logo: interlocking turquoise rings" />
+            <Label Text="Hello, World!" FontFamily="OpenSansSemibold" FontSize="34"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#173F49, Dark=#E5F3F3}"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="OnePage · MAUI" FontSize="16" HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#526C74, Dark=#A7C4CA}" />
+            <BoxView HeightRequest="3" WidthRequest="44" Margin="0,6,0,0"
+                     HorizontalOptions="Center" Color="#18BDB4" />
+        </VerticalStackLayout>
+
+        <Label Grid.Row="2" Text="IVSOFTWARE" FontSize="11" CharacterSpacing="2"
+               HorizontalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light=#526C74, Dark=#A7C4CA}" />
+    </Grid>
+</ContentPage>
