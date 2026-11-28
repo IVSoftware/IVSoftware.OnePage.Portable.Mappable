@@ -20,7 +20,7 @@
 # WinForms Nemesis lateral bench
 
 This peer MSTest project pairs real `Button` and `TextBox` subclasses with
-portable `OnePageMappableImpl` specializations. It references the maintained
+portable `OPMappableImpl` specializations. It references the maintained
 `../IVSoftware.OnePage.Portable.Mappable/IVSoftware.OnePage.Portable.Mappable.csproj`
 source directly. Both projects belong in this repository at their checked-in
 relative locations; no Components checkout or OnePage package substitution is
@@ -43,7 +43,7 @@ implementation to the native constructor accepting `IOnePagePortableContext`.
 
 The portable specialization owns text and button activation. The native adapter
 marks real `TextChanged` events as platform-origin and receives portable changes
-through the platform interface. `OnePageMappableImpl` owns the forwarding.
+through the platform interface. `OPMappableImpl` owns the forwarding.
 The adapter suppresses projected text echoes and stops projecting on disposal.
 Inherited WinForms `BindingContext` and application `DataBindings` remain independent.
 

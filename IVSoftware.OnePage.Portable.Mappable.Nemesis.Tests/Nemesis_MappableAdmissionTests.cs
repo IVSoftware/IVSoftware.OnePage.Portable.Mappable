@@ -4,7 +4,6 @@ using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.OnePage.Portable.Policies;
-using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
@@ -30,7 +29,7 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void CanonicalAdmissionAndNewAdmissionKeepTheActualNodesAndBindings()
     {
-        var existing = new OnePageMappableImpl();
+        var existing = new OPMappableImpl();
         Enum existingId = existing.OnePageId;
         existing.XOP.WithBoundOPID(existingId);
         var provisional = existing.XOP;
@@ -81,7 +80,7 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void UnboundIdentityRejectsAdmissionWithoutMutatingTheNodes()
     {
-        var component = new OnePageMappableImpl();
+        var component = new OPMappableImpl();
         var parent = new XElement("parent");
         var provisional = component.XOP;
         var identity = component.OnePageId;
@@ -178,7 +177,7 @@ public sealed class Nemesis_MappableAdmissionTests
         TestContext.WriteLine($"Reported PXOP is rejected target: {ReferenceEquals(parent, component.PXOP)}");
     }
 
-    private static OnePageMappableImpl Collision(out XElement provisional, out XElement parent)
+    private static OPMappableImpl Collision(out XElement provisional, out XElement parent)
     {
         var component = NewComponent(NemesisAdmissionIdentity.Existing);
         provisional = component.XOP;
@@ -314,9 +313,9 @@ public sealed class Nemesis_MappableAdmissionTests
         }
     }
 
-    private static OnePageMappableImpl NewComponent(NemesisAdmissionIdentity identity)
+    private static OPMappableImpl NewComponent(NemesisAdmissionIdentity identity)
     {
-        var component = new OnePageMappableImpl();
+        var component = new OPMappableImpl();
         // Admission consumes the XOP's declared OPID. The object's identity setter is private.
         component.XOP.WithBoundOPID(identity);
         return component;

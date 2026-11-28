@@ -67,5 +67,8 @@
     <None Remove="img/ivs-nuget-logo.8.png" />
     <None Include="img/ivs-nuget-logo.8.png" Pack="true" PackagePath="/" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="StdImpl\" />
+  </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

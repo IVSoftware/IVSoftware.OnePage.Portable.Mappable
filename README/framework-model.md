@@ -103,7 +103,7 @@ namespace OnePageExamples.Admission
             XElement graph = typeof(Entries).BuildNestedEnum().WithOPNames();
             DualKeyLookup lookup = graph.To<DualKeyLookup>();
             XElement declared = lookup[Entries.Home];
-            var portable = new OnePageMappableImpl { OPID = Entries.Home };
+            var portable = new OPMappableImpl { OPID = Entries.Home };
 
             portable.PXOP = graph;
 
@@ -144,7 +144,7 @@ higher-level presentation and navigation policy retain their own owners.
 root and installation preflight.
 [PortableFrameworkExtensions](../IVSoftware.OnePage.Portable.Mappable/PortableFrameworkExtensions.cs)
 implements identity vocabulary and bound-content transfer.
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OnePageMappableImpl.cs)
+[OPMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OPMappableImpl.cs)
 owns provisional-to-canonical admission.
 [Nemesis_ModelTests](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ModelTests.cs)
 checks retained root subscriptions, original nodes and attributes, lookup

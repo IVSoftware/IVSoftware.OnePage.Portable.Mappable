@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
@@ -66,7 +65,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// </remarks>
-public sealed class NemesisPlatformLateralImpl : OnePageMappableImpl
+public sealed class NemesisPlatformLateralImpl : OPMappableImpl
 {
     public static int ConstructionCount { get; private set; }
 
@@ -90,7 +89,7 @@ public sealed class NemesisPlatformLateralImpl : OnePageMappableImpl
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// - A preview handler must supply NemesisPlatformLateral for this scenario.
 /// </remarks>
-public sealed class NemesisPreviewSuppliedImpl : OnePageMappableImpl
+public sealed class NemesisPreviewSuppliedImpl : OPMappableImpl
 {
     public static int ConstructionCount { get; private set; }
 
@@ -106,4 +105,4 @@ public sealed class NemesisPreviewSuppliedImpl : OnePageMappableImpl
 /// <remarks>
 /// - Authorship: Nemesis; portable-only counterpart for the existing construction scenario.
 /// </remarks>
-public sealed class Nemesis_PortableOnlyImpl : OnePageMappableImpl { }
+public sealed class Nemesis_PortableOnlyImpl : OPMappableImpl { }

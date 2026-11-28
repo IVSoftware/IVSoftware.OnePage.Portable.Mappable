@@ -37,7 +37,7 @@ This source cutover does not publish packages.
 For active development alongside the legacy Hello World ecosystem, see the
 [Hello World source coexistence arrangement](README/hello-world-source-cutover.md).
 
-The package owns `OnePageMappableImpl`, the portable/platform contracts, OPID and
+The package owns `OPMappableImpl`, the portable/platform contracts, OPID and
 XOP admission, low-level notifications, optional automatic lateral discovery and
 construction, and the stable canonical `Framework.Model` root. Content decks,
 managers, navigation policy, platform controls, and application domain models
@@ -59,8 +59,9 @@ runtime behavior require platform validation beyond this portable increment.
 IVSoftware.OnePage.Portable.Clickables now owns OnePageClickableImpl,
 OnePageClickableSinkImpl, and the internal sink walker. Its source references
 this Mappable foundation; Mappable has no reverse reference. Shared clickable
-interfaces, event arguments and input enums remain here. The existing gesture,
-interop and routing tests reference the new implementation project directly.
+interfaces, event arguments and input enums remain here. The gesture, interop
+and routing tests now live in IVSoftware.OnePage.Portable.Clickables.Nemesis.Tests
+in the Clickables solution and reference its implementation project directly.
 
 IVSoftware.OnePage.Portable.Views now owns OnePageStdViewImpl, preserving its
 namespace and placeholder status. TypeResolve.IsValid recognizes that reserved

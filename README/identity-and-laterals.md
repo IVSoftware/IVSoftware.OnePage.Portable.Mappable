@@ -30,7 +30,7 @@ define these operations.
 
 ## From provisional identity to canonical admission
 
-`OnePageMappableImpl` starts with an automatically allocated enum value and its
+`OPMappableImpl` starts with an automatically allocated enum value and its
 own provisional node. This makes the object usable before its declared place in
 the application model is known. It may then adopt a declared identity once;
 reaffirming that same declared identity is harmless, while changing it to a
@@ -62,7 +62,7 @@ attributes are not silently overwritten. Once a declared component is admitted,
 retained. Reaffirming the current parent remains harmless.
 
 These rules are implemented in
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OnePageMappableImpl.cs)
+[OPMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OPMappableImpl.cs)
 and exercised by
 [the model peer tests](../IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/Nemesis_ModelTests.cs).
 
@@ -91,7 +91,7 @@ public static class Program
         var lookup = graph.To<DualKeyLookup>();
         var canonical = lookup[ExampleViews.Details];
 
-        var component = new OnePageMappableImpl
+        var component = new OPMappableImpl
         {
             OPID = ExampleViews.Details
         };
@@ -116,7 +116,7 @@ configuration nor creates components.
 ## Keep identity reads observational
 
 This section describes the current staged
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/StdImpl/OnePageMappableImpl.cs)
+[OPMappableImpl](../IVSoftware.OnePage.Portable.Mappable/StdImpl/OPMappableImpl.cs)
 and [InitializingIdentityEventArgs](../IVSoftware.OnePage.Portable.Mappable/Events/InitializingIdentityEventArgs.cs).
 It records the source contract for the almost-literal OPHW migration; the older
 examples and discovery descriptions elsewhere in this guide are not verification
@@ -229,7 +229,7 @@ to an instance. Construction, notification timing, and the payload are separate
 concerns.
 
 The current
-[OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/StdImpl/OnePageMappableImpl.cs)
+[OPMappableImpl](../IVSoftware.OnePage.Portable.Mappable/StdImpl/OPMappableImpl.cs)
 has an ordinary field-backed `CreateComponent` event and an explicit instance
 `RaiseEvent` method. The method first recognizes
 [`MappableEventType.CreateComponent`](../IVSoftware.OnePage.Portable.Mappable/Enums/MappableEventType.cs),
@@ -284,7 +284,7 @@ notifications, and the two context properties exposing the counterparts:
   contracts. A platform adapter can delegate identity, `XOP`, `PXOP`, and `DKL`
   to its retained `PortableContext`.
 
-`OnePageMappableImpl` implements the portable role. A platform adapter retains
+`OPMappableImpl` implements the portable role. A platform adapter retains
 that portable peer and delegates identity and model access to it. Sharing only
 an `XElement` does not establish the reciprocal context references.
 
@@ -322,7 +322,7 @@ are needed; assigning `PlatformContext` alone does not perform that pass.
 
 ## Bilateral instantiation
 
-The parameterless `OnePageMappableImpl` constructor delegates to its
+The parameterless `OPMappableImpl` constructor delegates to its
 supplied-peer overload with `null`. When no platform peer is supplied, that
 overload calls `Framework.OnePageTypeResolver.Resolve(OnePageId, GetType())`
 and constructs the selected `BestUI`, if any, with the existing portable instance.
@@ -345,7 +345,7 @@ The platform retains the portable result, completing the same pair without
 constructing another portable instance. This pairing requires no deck or XML
 change notification.
 
-The explicit `OnePageMappableImpl` constructor overload supports deliberate
+The explicit `OPMappableImpl` constructor overload supports deliberate
 composition without discovery when a non-null peer is supplied. Native adapters
 delegate identity/model members to their retained `PortableContext`. Avoid reading
 portable-backed adapter properties until the reciprocal connection is established.

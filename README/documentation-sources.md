@@ -76,7 +76,7 @@ has no substantive content. Neither is a stronger documentation baseline.
   establish this package's current scope and public interface names.
 - [Framework](../IVSoftware.OnePage.Portable.Mappable/Framework.cs):
   the canonical portable `Framework.Model` keeps its root identity.
-- [OnePageMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OnePageMappableImpl.cs):
+- [OPMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OPMappableImpl.cs):
   current identity, admission, and lateral attachment behavior.
 - [Components.Portable README](D:/Codex/IVSoftware/Quatch/IVSoftware.SasQuatch.Components.Portable/README.md):
   modern ownership and model explanations mixed with dated implementation records.

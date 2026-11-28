@@ -11,9 +11,9 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using StdOnePageXElementName = global::IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
 
-namespace IVSoftware.OnePage.Portable.StdImpl
+namespace IVSoftware.OnePage.Portable
 {
 
     /// <summary>

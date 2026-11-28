@@ -12,7 +12,7 @@ presentation when the application needs it.
 | --- | --- |
 | `IVSoftware.OnePage.Portable.Mappable` | The maintained repository, solution, source project, assembly name, and package ID. |
 | `IVSoftware.OnePage.Portable` | The preserved root public namespace and the planned listed umbrella package ID. |
-| `IVSoftware.OnePage.Portable.StdImpl` | The namespace containing `OnePageMappableImpl`. |
+| `IVSoftware.OnePage.Portable.StdImpl` | The namespace containing `OPMappableImpl`. |
 
 The library targets .NET Standard 2.0. Its source verification applications target
 .NET 10. A compatible consumer can use the portable library without referencing a
@@ -57,7 +57,7 @@ namespace FirstOnePage;
 
 public enum Pages { Home }
 
-public sealed class HomeImpl : OnePageMappableImpl
+public sealed class HomeImpl : OPMappableImpl
 {
     public string Greeting => "Hello, OnePage";
 }

@@ -170,7 +170,7 @@ A component can begin construction from either its portable implementation or
 its platform counterpart. The initiating object passes itself to the other
 side, which retains that supplied peer rather than creating another pair.
 
-- **Portable first**: `OnePageMappableImpl` resolves a platform type and, when
+- **Portable first**: `OPMappableImpl` resolves a platform type and, when
   selected, invokes its public constructor accepting `IOnePagePortableContext`.
 - **Platform first**: the platform implementation constructs its portable peer
   with itself as the `IOnePagePlatformContext`. The supplied-peer portable

@@ -145,7 +145,7 @@ namespace IVSoftware.OnePage.Portable.Events
             // Discovery produces proposals, not a required pair. Framework.PreviewType
             // must get its opportunity to supply or replace either role after this
             // constructor returns. The consuming construction path owns its requirements;
-            // OnePageMappableImpl explicitly permits BestUI to remain null.
+            // OPMappableImpl explicitly permits BestUI to remain null.
 
             /// <summary>
             /// Determines the best type to anchor discovery by comparing:

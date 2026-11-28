@@ -21,7 +21,7 @@
 
 `TestClass_Portable` is an empty scaffold for new handwritten Prisma tests.
 
-`LateralCompositionTests` exercises the shared `OnePageMappableImpl` owner,
+`LateralCompositionTests` exercises the shared `OPMappableImpl` owner,
 reciprocal attachment, binding retention, notification origins, replacement and
 ownership rejection. It also covers concrete platform-first construction and
 portable-role construction through the real resolver and application preview hook.
@@ -35,9 +35,9 @@ The following existing suites are intentionally outside this low-level package:
 - `Test_StdUnary` and `Test_OnePageSearchEntry` exercise obsolete unary classes or
   WinForms controls.
 - `OnePage.Canonical.MSTest` constructs content decks and managers.
-- Genesis tests named `Test_OnePageMappableImpl` and `Test_LateralInterop` exercise
+- Genesis tests named `Test_OPMappableImpl` and `Test_LateralInterop` exercise
   the obsolete `OnePageStdMappableOR`/`OnePageStdImpl` interface generation.
 - Interop sketchpad tests exercise a separate legacy property-exchange fixture,
-  rather than the extracted `OnePageMappableImpl`.
+  rather than the extracted `OPMappableImpl`.
 
 Nemesis-generated verification belongs in the peer suite with a visible authorship watermark.

@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.StdImpl;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 
@@ -49,7 +48,7 @@ public sealed class Nemesis_MappableLifecycleTests
 
         void Preview(object? sender, PreviewTypeEventArgs e) => previews.Add(e.BestUI);
 
-        static void AssertPair(OnePageMappableImpl portable, IOnePagePlatformContext platform)
+        static void AssertPair(OPMappableImpl portable, IOnePagePlatformContext platform)
         {
             Assert.AreSame(portable, portable.PortableContext);
             Assert.AreSame(portable, platform.PortableContext);
@@ -65,7 +64,7 @@ public sealed class Nemesis_MappableLifecycleTests
     [TestMethod]
     public void IdentityReadsPreserveStoredEnumXmlAndNotifications()
     {
-        var portable = new OnePageMappableImpl();
+        var portable = new OPMappableImpl();
         var identity = portable.OnePageId;
         var xop = portable.XOP;
         var snapshot = xop.ToString(SaveOptions.DisableFormatting);
@@ -193,7 +192,7 @@ public sealed class Nemesis_MappableLifecycleTests
     [TestMethod]
     public void ComponentDispatchPreservesSenderArgumentsRecognitionAndNoReplayOrFrameworkBroadcast()
     {
-        var portable = new OnePageMappableImpl();
+        var portable = new OPMappableImpl();
         var identity = portable.OnePageId;
         var xmlBefore = portable.XOP.ToString(SaveOptions.DisableFormatting);
         var sender = new object();

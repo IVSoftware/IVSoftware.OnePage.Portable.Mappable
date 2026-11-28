@@ -69,7 +69,7 @@ public static partial class PortableFrameworkExtensions
     /// </summary>
     /// <remarks>
     /// The defaults retain OnePage and strip a terminal Impl, so ordinary counterpart
-    /// names such as OnePageClickable and OnePageClickableImpl both produce "opc".
+    /// names such as OnePageClickable and OPClickableImpl both produce "opc".
     /// Keeping stripImpl true avoids changing the binding label between portable
     /// and platform contexts. Prefix and suffix comparisons ignore case ordinally.
     ///

@@ -1,6 +1,5 @@
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
@@ -217,7 +216,7 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
         }
 
         class LocalOPControlImpl 
-            : OnePageMappableImpl
+            : OPMappableImpl
             , ILocalOPControl
         {
             public LocalOPControlImpl(IOnePagePlatformContext platformContext)

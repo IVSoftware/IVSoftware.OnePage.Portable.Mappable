@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.StdImpl;
 
 namespace IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests;
 
@@ -21,7 +20,7 @@ public interface INemesis_LateralTextBox : INemesis_TextControl { }
 /// - Authorship: Nemesis; test-only peers for the native WinForms verification bench.
 /// - Property copying belongs to this component and its adapter, not OnePage's notification layer.
 /// </remarks>
-public abstract class Nemesis_TextControlImpl : OnePageMappableImpl, INemesis_TextControl
+public abstract class Nemesis_TextControlImpl : OPMappableImpl, INemesis_TextControl
 {
     protected Nemesis_TextControlImpl() { }
 

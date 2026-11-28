@@ -3,7 +3,6 @@ using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Collections;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Policies;
-using IVSoftware.OnePage.Portable.StdImpl;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
@@ -353,7 +352,7 @@ public sealed class Nemesis_MergeAndIdentityTests
         var first = new NemesisPlatformLateral();
         var previous = new NemesisPlatformLateral();
         var current = new NemesisPlatformLateral(previous.PortableContext);
-        var headless = new OnePageMappableImpl();
+        var headless = new OPMappableImpl();
         var child = new XElement("child");
         var node = new XElement("component", child).WithBoundOPID(MergeId.Root);
         var parent = new XElement("parent", node);
