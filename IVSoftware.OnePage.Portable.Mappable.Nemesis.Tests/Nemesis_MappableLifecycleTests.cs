@@ -64,7 +64,7 @@ public sealed class Nemesis_MappableLifecycleTests
     [TestMethod]
     public void IdentityReadsPreserveStoredEnumXmlAndNotifications()
     {
-        var portable = new OPMappableImpl();
+        var portable = new Nemesis_MappableImpl();
         var identity = portable.OnePageId;
         var xop = portable.XOP;
         var snapshot = xop.ToString(SaveOptions.DisableFormatting);
@@ -192,7 +192,7 @@ public sealed class Nemesis_MappableLifecycleTests
     [TestMethod]
     public void ComponentDispatchPreservesSenderArgumentsRecognitionAndNoReplayOrFrameworkBroadcast()
     {
-        var portable = new OPMappableImpl();
+        var portable = new Nemesis_MappableImpl();
         var identity = portable.OnePageId;
         var xmlBefore = portable.XOP.ToString(SaveOptions.DisableFormatting);
         var sender = new object();

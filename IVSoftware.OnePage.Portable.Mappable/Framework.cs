@@ -175,38 +175,30 @@ public static partial class Framework
     }
 
     private static readonly object _eventHandlerGate = new();
-    private static volatile (Type ArgumentType, EventHandler Handler)[] _dedicatedEventHandlers = [];
+    private static readonly Dictionary<Type, EventHandler> _dedicatedEventHandlers = new();
 
     /// <summary>
-    /// Registers an ordered group of dedicated framework event handlers.
+    /// Registers one process-lifetime handler for an exact event-argument type.
     /// </summary>
     /// <remarks>
-    /// - Registrations last for the application process. The first handler registered
-    ///   for the exact runtime argument type runs before FrameworkEventRaised.
-    /// - This is to avoid declaring permanent dedicated events in the Framework public contract.
+    /// - The first registration for a type owns its dedicated handler; later registrations leave it unchanged.
+    /// - The handler runs before FrameworkEventRaised, outside the registry lock.
+    /// - Feature owners register here without adding dedicated events to the Framework public contract.
     /// </remarks>
-    public static void RegisterEventHandlers(params (Type ArgumentType, EventHandler Handler)[] handlers)
+    public static void RegisterEventHandler((Type ArgumentType, EventHandler Handler) registration)
     {
-        if (handlers is null)
+        var (argumentType, handler) = registration;
+        if (argumentType is null || !typeof(EventArgs).IsAssignableFrom(argumentType) || handler is null)
         {
-            throw new ArgumentNullException(nameof(handlers));
-        }
-
-        foreach (var (argumentType, handler) in handlers)
-        {
-            if (argumentType is null || !typeof(EventArgs).IsAssignableFrom(argumentType) || handler is null)
-            {
-                throw new ArgumentException("Each registration requires an EventArgs type and a handler.", nameof(handlers));
-            }
+            throw new ArgumentException("A registration requires an EventArgs type and a handler.", nameof(registration));
         }
 
         lock (_eventHandlerGate)
         {
-            var registrations = _dedicatedEventHandlers;
-            var previousCount = registrations.Length;
-            Array.Resize(ref registrations, previousCount + handlers.Length);
-            handlers.CopyTo(registrations, previousCount);
-            _dedicatedEventHandlers = registrations;
+            if (!_dedicatedEventHandlers.ContainsKey(argumentType))
+            {
+                _dedicatedEventHandlers.Add(argumentType, handler);
+            }
         }
     }
 
@@ -214,11 +206,6 @@ public static partial class Framework
     /// Receives application-wide broadcasts raised through the framework.
     /// </summary>
     public static event EventHandler? FrameworkEventRaised;
-
-    /// <summary>
-    /// Lets the platform supply the current input modifiers during dispatch.
-    /// </summary>
-    public static event EventHandler<ModifiersRequestEventArgs>? ModifiersRequest;
 
     /// <summary>
     /// Fluently broadcast arguments with the framework name as sender and returns them after dispatch.
@@ -234,16 +221,13 @@ public static partial class Framework
     /// </remarks>
     public static T RaiseEvent<T>(object sender, T args) where T : EventArgs
     {
-        var argumentType = args.GetType();
-        foreach (var (registeredType, handler) in _dedicatedEventHandlers)
+        EventHandler? handler;
+        lock (_eventHandlerGate)
         {
-            if (registeredType == argumentType)
-            {
-                handler(sender, args);
-                break;
-            }
+            _dedicatedEventHandlers.TryGetValue(args.GetType(), out handler);
         }
 
+        handler?.Invoke(sender, args);
         FrameworkEventRaised?.Invoke(sender, args);
         return args;
     }

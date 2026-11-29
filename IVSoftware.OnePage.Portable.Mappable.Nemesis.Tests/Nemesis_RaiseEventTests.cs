@@ -24,14 +24,15 @@ public sealed class Nemesis_RaiseEventTests
         Framework.FrameworkEventRaised += Observe;
         try
         {
-            Framework.RegisterEventHandlers(
+            Framework.RegisterEventHandler(
                 (typeof(Request), static (sender, args) =>
                 {
                     var matched = (Request)args;
                     matched.DedicatedSender = sender;
                     matched.Handled = true;
                     matched.Trace.Add("first dedicated handler");
-                }),
+                }));
+            Framework.RegisterEventHandler(
                 (typeof(Request), static (_, args) => ((Request)args).Trace.Add("second dedicated handler")));
 
             var returned = Framework.RaiseEvent<EventArgs>(explicitSender, request);

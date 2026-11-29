@@ -29,7 +29,7 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void CanonicalAdmissionAndNewAdmissionKeepTheActualNodesAndBindings()
     {
-        var existing = new OPMappableImpl();
+        var existing = new Nemesis_MappableImpl();
         Enum existingId = existing.OnePageId;
         existing.XOP.WithBoundOPID(existingId);
         var provisional = existing.XOP;
@@ -80,7 +80,7 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void UnboundIdentityRejectsAdmissionWithoutMutatingTheNodes()
     {
-        var component = new OPMappableImpl();
+        var component = new Nemesis_MappableImpl();
         var parent = new XElement("parent");
         var provisional = component.XOP;
         var identity = component.OnePageId;
@@ -315,7 +315,7 @@ public sealed class Nemesis_MappableAdmissionTests
 
     private static OPMappableImpl NewComponent(NemesisAdmissionIdentity identity)
     {
-        var component = new OPMappableImpl();
+        var component = new Nemesis_MappableImpl();
         // Admission consumes the XOP's declared OPID. The object's identity setter is private.
         component.XOP.WithBoundOPID(identity);
         return component;

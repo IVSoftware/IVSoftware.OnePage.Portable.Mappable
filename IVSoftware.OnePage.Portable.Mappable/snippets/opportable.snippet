@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+	<CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>OnePagePortableContext</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>opportable</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<ToolTip>Name of the lateral class.</ToolTip>
+					<Default>Name</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[
+	public enum $name$Id { Create, }
+    public interface I$name$ 
+	: IOnePageMappable 
+	, IOnePagePortableContext
+	{ }
+
+    /// <summary>
+    /// Owns this component's portable behavior through the shared mappable base.
+    /// </summary>
+    public class $name$Impl : OPMappableImpl, I$name$
+    {
+        /// <summary>
+        /// Discovers the platform peer through the shared construction pipeline.
+        /// </summary>
+        public $name$Impl() : this(null) { }
+
+        /// <summary>
+        /// Retains an existing platform peer or discovers one when none is supplied.
+        /// </summary>
+        public $name$Impl(IOnePagePlatformContext? platform) : base(platform)
+        {
+            $end$
+        }
+    }
+]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet>
+</CodeSnippets>

@@ -352,7 +352,7 @@ public sealed class Nemesis_MergeAndIdentityTests
         var first = new NemesisPlatformLateral();
         var previous = new NemesisPlatformLateral();
         var current = new NemesisPlatformLateral(previous.PortableContext);
-        var headless = new OPMappableImpl();
+        var headless = new Nemesis_MappableImpl();
         var child = new XElement("child");
         var node = new XElement("component", child).WithBoundOPID(MergeId.Root);
         var parent = new XElement("parent", node);

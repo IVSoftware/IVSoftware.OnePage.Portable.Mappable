@@ -86,83 +86,22 @@ namespace IVSoftware.OnePage.Portable
         new IOnePagePortableContext PortableContext { get; set; }
     }
 
-    [OnePageDerivedType(false)]
-    public interface IOnePageClickableSource : IOnePageMappable
-    {
-        /// <summary>
-        /// Dispatches clickable input and awaits its owned processing.
-        /// </summary>
-        /// <remarks>
-        /// Preserve the awaited sink and flow chain through any intermediate modals.
-        /// ClickableEventArgs carries state and results; the returned Task supplies
-        /// the completion boundary for the processing this source awaits.
-        /// </remarks>
-        Task PerformClickableEvent(object? sender, ClickableEventArgs e);
-
-        OnePageModifier Modifiers { get; }
-    }
-
-    public interface IOnePageClickable : IOnePageClickableSource
-    {
-        event EventHandler? Clicked;
-        event EventHandler? Pressed;
-        event EventHandler? LongPressed;
-        event EventHandler? Released;
-
-        bool WidthTracksHeight { get; set; }
-
-        /// <summary>
-        /// Gets or sets the font, using the native font property on a platform peer.
-        /// </summary>
-        string FontFamily { get; set; }
-    }
-
-    /// <summary>
-    /// Acts as a clickable sink, optionally intercepting or reacting to click
-    /// events bubbling up from XML-bound OnePageClickable descendants.
-    /// </summary>
-    public interface IOnePageClickableSink
-    {
-        /// <summary>
-        /// Processes descendant input and awaits any flow this sink owns.
-        /// </summary>
-        /// <remarks>
-        /// Claim input with Handled before awaiting owned work. Await the complete
-        /// flow, including intermediate modal results, before returning. The flow
-        /// owns asynchronous settlement; setting Result or Handled is not a
-        /// completion signal. Expected cancellation and supersession settle normally.
-        ///
-        /// The sink records itself with e.Visited.Add(this). On the first visit,
-        /// raise DescendantClickableEvent with this sink as sender and the same args.
-        /// On reentry, use Common's this.ThrowHard&lt;InvalidOperationException&gt;
-        /// with "CRITICAL FAULT: Unexpected Reentry" instead of notifying again.
-        /// Preserve the if/else decision tree; avoid early returns unless strictly necessary.
-        /// </remarks>
-        Task SinkClickableEvent(object sender, ClickableEventArgs e);
-
-        /// <summary>
-        /// Relays descendant input once per event, with this sink as sender and the same args.
-        /// </summary>
-        event EventHandler<ClickableEventArgs>? DescendantClickableEvent;
-    }
-
     public interface IOnePageConfigurable
     {
         void Configure<T>();
     }
-
-    public interface IClickableStack : IOnePageConfigurable
-    { }
 
     /// <summary>
     /// Declaration to Presention
     /// </summary>
     public interface IOnePageD2P
     {
+#if false
         IOnePageNavSearchBar NavSearchBar { get; }
         IOnePageView Content { get; }
         IClickableStack ModalStack { get; }
         IClickableStack CommandBarStack { get; }
+#endif
     }
     public interface IOnePageNavSearchBar : IOnePageConfigurable
     {

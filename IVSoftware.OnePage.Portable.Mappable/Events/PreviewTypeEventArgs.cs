@@ -21,7 +21,7 @@ namespace IVSoftware.OnePage.Portable.Events
     {
         static PreviewTypeEventArgs()
         {
-            Framework.RegisterEventHandlers(
+            Framework.RegisterEventHandler(
                 (typeof(PreviewTypeEventArgs<T>), Framework.OnPreviewType));
         }
 

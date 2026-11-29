@@ -29,7 +29,7 @@
     <Owners>IVSoftware LLC</Owners>
     <Copyright>Copyright © 2026 IVSoftware LLC</Copyright>
     <FileVersion>$(AssemblyVersion)</FileVersion>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
     <PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
@@ -56,7 +56,9 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Remove="ReadMe.md;snippets/opportable.snippet" />
+    <None Include="ReadMe.md" Pack="true" PackagePath="/" />
+    <None Include="snippets/opportable.snippet" Pack="true" PackagePath="snippets/" />
     <None Include="../README/tenets-anyone.md" Pack="true" PackagePath="README/" />
     <None Include="../README/documentation-sources.md" Pack="true" PackagePath="README/" />
     <None Include="../README/portable-setup.md" Pack="true" PackagePath="README/" />

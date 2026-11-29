@@ -14,6 +14,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 /// - The public portable-context constructor supports the real framework construction seam.
 /// - The platform-first constructor directly creates the known portable type.
 /// - The portable-first constructor attaches the supplied counterpart and preserves its XOP.
+/// - One subscription forwards portable changes only while this is the retained owner's current platform peer.
 /// </remarks>
 public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 {
@@ -24,12 +25,14 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
     {
         ConstructionCount++;
         _portable = new NemesisPlatformLateralImpl(this);
+        _portable.PropertyChanged += OnPortablePropertyChanged;
     }
 
     public NemesisPlatformLateral(IOnePagePortableContext portable)
     {
         ConstructionCount++;
         _portable = portable;
+        _portable.PropertyChanged += OnPortablePropertyChanged;
         portable.PlatformContext = this;
     }
 
@@ -55,6 +58,23 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public void Emit(string propertyName) => PropertyChanged?.Invoke(this, new PlatformPropertyChangedEventArgs(this, propertyName));
+
+    private void OnPortablePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!ReferenceEquals(_portable.PlatformContext, this)) return;
+
+        switch (e)
+        {
+            case PlatformPropertyChangedEventArgs:
+                break;
+            case PortablePropertyChangedEventArgs:
+                PropertyChanged?.Invoke(sender, e);
+                break;
+            default:
+                PropertyChanged?.Invoke(sender, new PlatformPropertyChangedEventArgs(this, e));
+                break;
+        }
+    }
 }
 
 /// <summary>
