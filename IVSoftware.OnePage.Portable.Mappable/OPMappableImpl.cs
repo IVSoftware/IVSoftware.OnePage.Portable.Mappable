@@ -293,7 +293,7 @@ namespace IVSoftware.OnePage.Portable
         }
 
         /// <summary>
-        /// Raises a portable-origin notification unless a derived class supplies its own origin policy.
+        /// Raises a BCL event that to be claimed in the (sender, e) overload.
         /// </summary>
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
             OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
