@@ -15,14 +15,13 @@ using StdOnePageXElementName = IVSoftware.OnePage.Portable.Enums.StdOnePageXElem
 
 namespace IVSoftware.OnePage.Portable
 {
-
     /// <summary>
     /// Seeds temporary mappable identities before a declared OPID is assigned.
     /// </summary>
     public enum OnePageMappableId { Create }
 
     [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitApproval)]
-    public class OPMappableImpl
+    public abstract class OPMappableImpl
     : IOnePageMappable
     , IOnePagePortableContext
     {
