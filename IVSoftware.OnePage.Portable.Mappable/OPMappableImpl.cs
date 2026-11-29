@@ -52,14 +52,6 @@ namespace IVSoftware.OnePage.Portable
 
             // A headless Impl is valid when discovery finds no platform type.
             PlatformContext = platformContext;
-
-            PropertyChanged += (sender, eUnk) =>
-            {
-                if (eUnk is PortablePropertyChangedEventArgs e)
-                {
-                    _platformContext?.OnPortablePropertyChanged(sender, e);
-                }
-            };
         }
 
         [JsonProperty]

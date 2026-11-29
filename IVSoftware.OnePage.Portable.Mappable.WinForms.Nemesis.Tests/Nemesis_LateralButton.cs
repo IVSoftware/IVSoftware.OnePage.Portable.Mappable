@@ -56,9 +56,6 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
         set => _attachment.Attach(value);
     }
 
-    void IOnePagePlatformContext.OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
-        => _attachment.OnPortableChanged(sender, e);
-
     protected override void OnTextChanged(EventArgs e)
     {
         base.OnTextChanged(e);

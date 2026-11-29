@@ -52,8 +52,6 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
         get => _portable;
         set { if (!ReferenceEquals(value, _portable)) throw new InvalidOperationException("The fixture retains its original portable peer."); }
     }
-    void IOnePagePlatformContext.OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
-        => PropertyChanged?.Invoke(sender, e);
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public void Emit(string propertyName) => PropertyChanged?.Invoke(this, new PlatformPropertyChangedEventArgs(this, propertyName));

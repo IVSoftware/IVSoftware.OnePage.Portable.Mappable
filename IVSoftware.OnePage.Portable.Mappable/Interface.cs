@@ -84,15 +84,6 @@ namespace IVSoftware.OnePage.Portable
         /// </remarks>
         [Careful("Explicit call only")]
         new IOnePagePortableContext PortableContext { get; set; }
-
-        /// <summary>
-        /// Receives a property change from the portable peer.
-        /// </summary>
-        /// <remarks>
-        /// Implement this method explicitly.
-        /// </remarks>
-        [Careful("Explicit call only")]
-        void OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e);
     }
 
     [OnePageDerivedType(false)]

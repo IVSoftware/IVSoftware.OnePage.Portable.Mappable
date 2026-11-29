@@ -13,7 +13,7 @@ using System.Xml.Linq;
 namespace IVSoftware.OnePage.Portable.MSTest
 {
     [TestClass, Agent(AgentGuidance.ExplicitApproval)]
-    public sealed class TestClass_Lateral
+    public sealed class TestClass_STA
     {
         [TestMethod]
         public async Task Test_PlatformForward()
@@ -204,12 +204,6 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
                         PropertyChanged?.Invoke(sender, new PlatformPropertyChangedEventArgs(this, eUnk));
                         break;
                 }
-            }
-
-            [Careful("Explicit call only.")]
-            void IOnePagePlatformContext.OnPortablePropertyChanged(object? sender, PortablePropertyChangedEventArgs e)
-            {
-                OnPropertyChanged(sender, e);
             }
 
             public event PropertyChangedEventHandler? PropertyChanged;
