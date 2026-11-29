@@ -18,10 +18,6 @@ namespace IVSoftware.OnePage.Portable.Attributes
         {
             GlyphName = cssName;
         }
-        public OnePageGlyphAttribute(OnePageIcon glyph)
-        {
-
-        }
         public OnePageGlyphAttribute(Type type, string member)
         {
         }

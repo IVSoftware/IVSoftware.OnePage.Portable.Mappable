@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static IVSoftware.Portable.GlyphProvider;
 
 namespace IVSoftware.OnePage.Portable.Enums
 {
@@ -30,13 +31,13 @@ namespace IVSoftware.OnePage.Portable.Enums
         /// <summary>
         /// A configuration that provides Query behavior only.
         /// </summary>
-        [OnePageGlyph(typeof(OnePageIcon), nameof(OnePageIcon.Search))]
+        [OnePageGlyph(typeof(IconBasics), nameof(IconBasics.Search))]
         Query = 0x00040000,
 
         /// <summary>
         /// A configuration that provides Filter behavior only.
         /// </summary>
-        [OnePageGlyph(typeof(OnePageIcon), nameof(OnePageIcon.Filter))]
+        [OnePageGlyph(typeof(IconBasics), nameof(IconBasics.Filter))]
         Filter = 0x00100000,
 
 #if false

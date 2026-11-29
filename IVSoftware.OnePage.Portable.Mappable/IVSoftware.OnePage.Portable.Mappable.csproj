@@ -44,17 +44,17 @@
     <AssemblyOriginatorKeyFile>D:\PFX\ivsoft-240410.pfx</AssemblyOriginatorKeyFile>
     <SignAssembly>true</SignAssembly>
   </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="IVSoftware.Portable.Common" Version="1.1.2" />
-    <PackageReference Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider" Version="1.0.3" />
-    <PackageReference Include="IVSoftware.Portable.SQLiteMarkdown" Version="1.0.2-rc" />
-    <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
-    <PackageReference Include="IVSoftware.Portable.Xml.Linq.XBoundObject" Version="2.1.1-beta" />
-    <!-- Satisfy both XBoundObject and Disposable's Threading minimum in the initial package graph. -->
-    <PackageReference Include="IVSoftware.Portable.Threading" Version="2.0.0" />
-    <PackageReference Include="IVSoftware.Portable.WatchdogTimer" Version="2.0.0-rc" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="IVSoftware.Portable.Common" Version="1.1.2" />
+        <PackageReference Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider" Version="1.0.3" />
+        <PackageReference Include="IVSoftware.Portable.SQLiteMarkdown" Version="1.0.2-rc" />
+        <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
+        <PackageReference Include="IVSoftware.Portable.Xml.Linq.XBoundObject" Version="2.1.1-beta" />
+        <PackageReference Include="IVSoftware.Portable.Threading" Version="2.0.0" />
+        <PackageReference Include="IVSoftware.Portable.WatchdogTimer" Version="2.0.0-rc" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <PackageReference Include="IVSoftware.GlyphProvider.Portable" Version="1.2.0-rc" />
+    </ItemGroup>
   <ItemGroup>
     <None Remove="ReadMe.md;snippets/opportable.snippet" />
     <None Include="ReadMe.md" Pack="true" PackagePath="/" />
