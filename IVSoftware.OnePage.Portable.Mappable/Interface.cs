@@ -2,6 +2,7 @@
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.PCI;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.SQLiteMarkdown;
 using IVSoftware.Portable.Xml.Linq;
@@ -68,6 +69,11 @@ namespace IVSoftware.OnePage.Portable
         /// </remarks>
         [Careful("Explicit call only")]
         new IOnePagePlatformContext? PlatformContext { get; set; }
+
+        /// <summary>
+        /// Retains the shared per-property authority providers for this peer pair.
+        /// </summary>
+        PCIAuthorityDictionary PCIAuthorities { get; }
     }
 
     /// <summary>

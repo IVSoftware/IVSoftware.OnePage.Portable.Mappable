@@ -1,5 +1,5 @@
 ﻿using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.PCI;
 using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
@@ -7,8 +7,6 @@ using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using Newtonsoft.Json;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
@@ -183,14 +181,9 @@ namespace IVSoftware.OnePage.Portable
             {
                 if (!Equals(_platformContext, value))
                 {
-                    _platformContext?.PropertyChanged -= OnPropertyChanged;
+                    PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
                     _platformContext = value;
-
-                    // Property change interop
-                    if(_platformContext is { } pci)
-                    {
-                        pci.PropertyChanged += OnPropertyChanged;
-                    }
+                    PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
                     OnPropertyChanged();
                 }
             }
@@ -258,51 +251,115 @@ namespace IVSoftware.OnePage.Portable
         }
 
         DualKeyLookup? _dkl = null;
-        public event EventHandler? CreateComponent;
 
-        public virtual T RaiseEvent<T>(object? sender, T e, Enum? stdEventName, out bool handled)
-            where T : EventArgs
+        /// <summary>
+        /// Retains the single authority dictionary shared with the platform peer.
+        /// </summary>
+        public PCIAuthorityDictionary PCIAuthorities { get; } = new();
 
+        /// <summary>
+        /// Raises a local notification for a property owned by this instance.
+        /// </summary>
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
-            handled = false;
-            switch (stdEventName)
-            {
-                case MappableEventType.CreateComponent:
-                    CreateComponent?.Invoke(sender, e);
-                    handled = true;
-                    goto breakFromInner;
-            }
-            switch (e)
-            {
-                case CreateComponentEventArgs:
-                    CreateComponent?.Invoke(sender, e);
-                    handled = true;
-                    goto breakFromInner;
-            }
-            breakFromInner:
-            return e;
+            OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
         }
 
         /// <summary>
-        /// Raises a BCL event that to be claimed in the (sender, e) overload.
+        /// Participates in property authority and retains local changes until platform attachment.
         /// </summary>
-        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-            OnPropertyChanged(this, new PropertyChangedEventArgs(propertyName));
-
-        protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs eUnk)
+        protected virtual void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            switch (eUnk)
+            var auth = PCIAuthorities[e.PropertyName ?? string.Empty];
+            using (auth.RequestAuthority(Provenance.Portable))
             {
-                case PortablePropertyChangedEventArgs:
-                    break;
-                case PlatformPropertyChangedEventArgs e:
+                // Only this endpoint's own changes enter its outgoing publication path.
+                if (ReferenceEquals(sender, this))
+                {
+                    if (auth.Authority == Provenance.Portable &&
+                        PlatformContext is null &&
+                        e.PropertyName != nameof(PlatformContext))
+                    {
+                        if (_pciQueue is null)
+                        {
+                            this.ThrowHard<NullReferenceException>(
+                                "Expecting queue to still exist. Rehydrating it is illegal.");
+                        }
+                        else
+                        {
+                            _pciQueue.Enqueue(e);
+                        }
+                    }
+
                     PropertyChanged?.Invoke(sender, e);
-                    break;
-                default:
-                    PropertyChanged?.Invoke(sender, new PortablePropertyChangedEventArgs(this, eUnk));
-                    break;
+                }
+
+                switch (e.PropertyName)
+                {
+                    case nameof(PlatformContext):
+                        OnPlatformContextChanged();
+                        break;
+                }
             }
         }
+
+        /// <summary>
+        /// Publishes native-owned changes while participating through the shared portable authority.
+        /// </summary>
+        public void OnPlatformPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            var auth = PCIAuthorities[e.PropertyName ?? string.Empty];
+            if (auth.Authority != Provenance.Native)
+            {
+                return;
+            }
+
+            using (auth.RequestAuthority(Provenance.Portable))
+            {
+                PropertyChanged?.Invoke(sender, e);
+            }
+        }
+
+        /// <summary>
+        /// Replays pending portable notifications once, after the platform peer is attached.
+        /// </summary>
+        protected virtual void OnPlatformContextChanged()
+        {
+            if (PlatformContext is null || _pciQueue is not { } offlineQueue)
+            {
+                return;
+            }
+
+            var pending = offlineQueue.DequeueAll();
+            _pciQueue = null;
+            offlineQueue.Dispose();
+
+            while (localTryDequeue(out var e))
+            {
+                var auth = PCIAuthorities[e.PropertyName ?? string.Empty];
+                using (auth.RequestAuthority(Provenance.Portable))
+                {
+                    PropertyChanged?.Invoke(this, e);
+                }
+            }
+
+            #region L o c a l F x
+            bool localTryDequeue(out PropertyChangedEventArgs item)
+            {
+                if (pending.Count > 0)
+                {
+                    item = pending.Dequeue();
+                    return true;
+                }
+
+                item = default!;
+                return false;
+            }
+            #endregion L o c a l F x
+        }
+
+        private PCIOfflineQueue? _pciQueue = new();
+
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 }
