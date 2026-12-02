@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.PCI;
 using IVSoftware.Portable.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests.SelectionFixtures;
@@ -117,6 +118,7 @@ public static class Nemesis_ResolverSelectionFixtures
         public XElement XOP { get; } = new("fixture");
         public XElement PXOP { get; set; }
         public DualKeyLookup? DKL => null;
+        public PCIAuthorityDictionary PCIAuthorities { get; } = new();
         public IOnePagePortableContext? PortableContext
         {
             get => this as IOnePagePortableContext;
