@@ -99,6 +99,24 @@ namespace IVSoftware.OnePage.Portable.PCI
             }
         }
 
+        /// <summary>
+        /// Removes pending notifications and replays them in timestamp order outside the queue lock.
+        /// </summary>
+        public void DequeueAll(Action<PropertyChangedEventArgs> raisePropertyChanged)
+        {
+            if (raisePropertyChanged is null)
+            {
+                this.ThrowHard<ArgumentNullException>(nameof(raisePropertyChanged));
+            }
+            else
+            {
+                foreach (var notification in DequeueAll())
+                {
+                    raisePropertyChanged(notification);
+                }
+            }
+        }
+
         public void Dispose()
         {
             lock (_sync)
