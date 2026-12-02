@@ -5,7 +5,7 @@ namespace IVSoftware.OnePage.Portable.Attributes
     public enum AgentGuidance
     {
         /// <summary>
-        /// Preserve the annotated code and report any requested change that would touch it.
+        /// Invariantly preserve the annotated code. Report any attempts to change it.
         /// </summary>
         ExplicitApproval,
 
