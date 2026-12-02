@@ -89,6 +89,7 @@ namespace IVSoftware.OnePage.Portable.Enums
         opinput,
         invalid,
         view,
+        xop,
     }
 
     /// <summary>
