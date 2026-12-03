@@ -77,7 +77,9 @@ namespace IVSoftware.OnePage.Portable
                     }
                     else
                     {
-                        XOP.SetBoundOPID(value);
+                        XOP
+                            .WithBoundOPID(value)
+                            .SortAttributes<StdOnePageXAttributeName>();
                         if (Equals(XOP.ToOPID(), value))
                         {
                             _onePageId = value;
