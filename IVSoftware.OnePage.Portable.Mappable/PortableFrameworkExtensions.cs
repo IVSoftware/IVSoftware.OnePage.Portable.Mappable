@@ -365,14 +365,4 @@ public static partial class PortableFrameworkExtensions
         }
         return @this;
     }
-
-    public static bool TryGetIMappableDerived(this object? @this, out Type iop)
-    {
-        if(@this is IOnePageMappable opm)
-        {
-
-        }
-        iop = null!;
-        return false;
-    }
 }
