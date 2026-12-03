@@ -11,35 +11,11 @@ namespace IVSoftware.OnePage.Portable.Enums
     {
         // XBound types
         root,
-        node,
-
-        #region O N E    P A G E    T Y P E S
 
         /// <summary>
         /// OnePage Mappable
         /// </summary>
-        opm,
-
-        /// <summary>
-        /// OnePageId
-        /// </summary>
-        opid,
-
-        /// <summary>
-        /// OnePage Lateral
-        /// </summary>
-        opl,
-
-        /// <summary>
-        /// OnePaheClickable
-        /// </summary>
-        opc,
-
-        /// <summary>
-        /// OnePageView
-        /// </summary>
-        opv,
-        #endregion O N E    P A G E    T Y P E S
+        xop,
 
         command,
         config,
@@ -75,21 +51,19 @@ namespace IVSoftware.OnePage.Portable.Enums
         /// </summary>
         action,
 
-#if true
         /// <summary>
         /// Reusable singleton node which, once put into the DKL, should not
         /// allow its controls to be disposed even if it becomes unparented. 
         /// It's designed for dynamic configuration of Clickable Stacks and Content.
         /// </summary>
         cache,
-#endif
 
-        tbd,
-        unary,
-        opinput,
         invalid,
-        view,
-        xop,
+
+        /// <summary>
+        /// Created by the WithBoundOPID() extension.
+        /// </summary>
+        tbd,
     }
 
     /// <summary>
@@ -100,6 +74,11 @@ namespace IVSoftware.OnePage.Portable.Enums
         type,
 
         dualkeylookup,
+
+        /// <summary>
+        /// OnePage Mappable
+        /// </summary>
+        opm,
 
         /// <summary>
         /// OnePage Id
@@ -125,6 +104,11 @@ namespace IVSoftware.OnePage.Portable.Enums
         /// IOnePageClickable instance (limit 1)
         /// </summary>
         opclickable,
+
+        /// <summary>
+        /// IOnePageClickable instance (limit 1)
+        /// </summary>
+        opbutton,
 
         /// <summary>
         /// OnePageCollectionSource instance (limit 1)

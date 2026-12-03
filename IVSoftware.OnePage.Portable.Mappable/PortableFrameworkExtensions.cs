@@ -8,6 +8,7 @@ using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
 using System.Xml.Linq;
+using System.Runtime.CompilerServices;
 
 namespace IVSoftware.OnePage.Portable;
 
@@ -363,5 +364,15 @@ public static partial class PortableFrameworkExtensions
             @this.Add(xbaDest);
         }
         return @this;
+    }
+
+    public static bool TryGetIMappableDerived(this object? @this, out Type iop)
+    {
+        if(@this is IOnePageMappable opm)
+        {
+
+        }
+        iop = null!;
+        return false;
     }
 }

@@ -50,6 +50,9 @@ namespace IVSoftware.OnePage.Portable
 
             // A headless Impl is valid when discovery finds no platform type.
             PlatformContext = platformContext;
+
+            // Abstract! No need to claim
+            // this.Claim(StdOnePageXAttributeName.opm);
         }
 
         [JsonProperty]
@@ -119,7 +122,7 @@ namespace IVSoftware.OnePage.Portable
                 }
             }
         }
-        XElement _xop = new XElement(nameof(StdOnePageXElementName.opm));
+        XElement _xop = new XElement(nameof(StdOnePageXElementName.xop));
         private bool IsImmutable =>
             XOP.Parent is not null && // i.e. the ACTUAL parent in the model as opposed to PXOP
             !OnePageId.IsAuto();
