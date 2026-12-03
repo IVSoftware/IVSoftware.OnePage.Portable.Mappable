@@ -1,4 +1,5 @@
 ﻿using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.PCI;
 using IVSoftware.OnePage.Portable.Policies;
 using IVSoftware.Portable.Common.Attributes;
