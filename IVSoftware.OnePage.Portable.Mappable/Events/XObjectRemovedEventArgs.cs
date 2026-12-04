@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable.Events
+namespace IVSoftware.OnePage.Portable.Mappable.Events
 {
     public class XObjectRemovedEventArgs : XObjectChangeEventArgs
     {

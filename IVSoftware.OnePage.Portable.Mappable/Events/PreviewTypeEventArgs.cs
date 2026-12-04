@@ -1,7 +1,7 @@
-using IVSoftware.OnePage.Portable;
-using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Common;
-using IVSoftware.OnePage.Portable.Enums;
+using IVSoftware.OnePage.Portable.Mappable;
+using IVSoftware.OnePage.Portable.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Common;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Collections.Concurrent;
 using System.ComponentModel;
@@ -9,7 +9,7 @@ using System.Diagnostics;
 
 // OPHW source: 1eeb18288abd7620f2c878ed5694ec728fe10491, Events/PreviewTypeEventArgs.cs.
 // Preserve the resolver's arbitration, comments and resolved-result cache.
-namespace IVSoftware.OnePage.Portable.Events
+namespace IVSoftware.OnePage.Portable.Mappable.Events
 {
     /// <summary>
     /// Self-raising event that initiates discovery of minimally-derived concrete types.
@@ -356,7 +356,7 @@ namespace IVSoftware.OnePage.Portable.Events
         /// </summary>
         public static PreviewTypeEventArgs Raise(PreviewTypeEventArgs e, bool @throw = false)
         {
-            return global::IVSoftware.OnePage.Portable.Framework.RaiseEvent(e);
+            return global::IVSoftware.OnePage.Portable.Mappable.Framework.RaiseEvent(e);
         }
 
         /// <summary>

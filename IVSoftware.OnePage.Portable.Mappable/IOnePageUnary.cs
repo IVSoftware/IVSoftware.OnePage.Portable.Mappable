@@ -1,6 +1,6 @@
-using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Attributes;
 
-namespace IVSoftware.OnePage.Portable
+namespace IVSoftware.OnePage.Portable.Mappable
 {
     // Probationary
     [OnePageDerivedType(false)]

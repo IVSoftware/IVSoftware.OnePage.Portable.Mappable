@@ -12,7 +12,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>IVSoftware.OnePage.Portable</RootNamespace>
+    <RootNamespace>IVSoftware.OnePage.Portable.Mappable</RootNamespace>
     <AssemblyName>IVSoftware.OnePage.Portable.Mappable</AssemblyName>
     <PackageId>IVSoftware.OnePage.Portable.Mappable</PackageId>
     <Title>IVSoftware.OnePage.Portable.Mappable</Title>

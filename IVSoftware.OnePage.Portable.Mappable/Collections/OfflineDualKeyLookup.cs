@@ -1,6 +1,6 @@
 using IVSoftware.Portable.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable.Collections
+namespace IVSoftware.OnePage.Portable.Mappable.Collections
 {
     /// <summary>
     /// Holds temporary mappings until an XOP joins its framework lookup.

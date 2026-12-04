@@ -1,4 +1,4 @@
-namespace IVSoftware.OnePage.Portable;
+namespace IVSoftware.OnePage.Portable.Mappable;
 
 public enum StdOPModalResult
 {

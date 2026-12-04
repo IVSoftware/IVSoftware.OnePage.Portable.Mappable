@@ -1,9 +1,9 @@
 using System.ComponentModel;
-using IVSoftware.OnePage.Portable.Common;
+using IVSoftware.OnePage.Portable.Mappable.Common;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 
-namespace IVSoftware.OnePage.Portable.Policies;
+namespace IVSoftware.OnePage.Portable.Mappable.Policies;
 
 /// <summary>
 /// Declares the end-user developer contract violations enforced by OnePage.

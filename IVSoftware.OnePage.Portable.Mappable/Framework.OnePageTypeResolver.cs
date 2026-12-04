@@ -1,7 +1,7 @@
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using System.Collections.Concurrent;
 
-namespace IVSoftware.OnePage.Portable;
+namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class Framework
 {

@@ -1,4 +1,4 @@
-namespace IVSoftware.OnePage.Portable.Attributes
+namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     /// <summary>
     /// Declares a discovery anchor or ordered type alternatives for a OnePage identity.

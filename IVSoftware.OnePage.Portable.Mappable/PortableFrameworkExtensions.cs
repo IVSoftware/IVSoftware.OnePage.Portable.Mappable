@@ -1,8 +1,8 @@
 using System.Reflection;
-using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Enums;
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
@@ -10,7 +10,7 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
 using System.Xml.Linq;
 using System.Runtime.CompilerServices;
 
-namespace IVSoftware.OnePage.Portable;
+namespace IVSoftware.OnePage.Portable.Mappable;
 
 /// <summary>
 /// Supplies OnePage identity, canonical-node adoption and resolver helpers.

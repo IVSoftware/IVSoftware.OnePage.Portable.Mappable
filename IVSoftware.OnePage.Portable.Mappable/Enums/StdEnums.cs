@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace IVSoftware.OnePage.Portable.Enums
+namespace IVSoftware.OnePage.Portable.Mappable.Enums
 {
     /// <summary>
     /// Canonical choices for names of XElements in OnePage
@@ -114,5 +114,10 @@ namespace IVSoftware.OnePage.Portable.Enums
         /// OnePageCollectionSource instance (limit 1)
         /// </summary>
         opcs,
+
+        /// <summary>
+        /// OnePageClickableStack instance (limit 1)
+        /// </summary>
+        opcstk,
     }
 }

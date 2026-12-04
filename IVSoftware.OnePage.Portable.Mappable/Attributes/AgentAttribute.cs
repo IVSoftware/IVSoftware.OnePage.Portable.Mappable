@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 
-namespace IVSoftware.OnePage.Portable.Attributes
+namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     public enum AgentGuidance
     {

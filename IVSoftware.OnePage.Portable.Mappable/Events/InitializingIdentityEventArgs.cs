@@ -1,6 +1,6 @@
 using System;
 
-namespace IVSoftware.OnePage.Portable.Events;
+namespace IVSoftware.OnePage.Portable.Mappable.Events;
 
 /// <summary>
 /// Carries the proposed initial OPID through the overridable identity-initialization phase.

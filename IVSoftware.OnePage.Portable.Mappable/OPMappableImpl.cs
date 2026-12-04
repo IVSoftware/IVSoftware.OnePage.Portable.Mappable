@@ -1,8 +1,7 @@
-﻿using IVSoftware.OnePage.Portable;
-using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Enums;
-using IVSoftware.OnePage.Portable.PCI;
-using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.PCI;
+using IVSoftware.OnePage.Portable.Mappable.Policies;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
@@ -11,9 +10,9 @@ using Newtonsoft.Json;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Enums.StdOnePageXElementName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Mappable.Enums.StdOnePageXElementName;
 
-namespace IVSoftware.OnePage.Portable
+namespace IVSoftware.OnePage.Portable.Mappable
 {
     /// <summary>
     /// Seeds temporary mappable identities before a declared OPID is assigned.

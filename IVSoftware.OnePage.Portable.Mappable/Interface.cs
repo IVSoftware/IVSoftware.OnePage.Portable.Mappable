@@ -1,8 +1,8 @@
 
-using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Enums;
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.PCI;
+using IVSoftware.OnePage.Portable.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.PCI;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.SQLiteMarkdown;
 using IVSoftware.Portable.Xml.Linq;
@@ -12,7 +12,7 @@ using System.ComponentModel;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable
+namespace IVSoftware.OnePage.Portable.Mappable
 {
     /// <summary>
     /// Declares a OnePage Framework object that participates in the global XElement model,
@@ -94,7 +94,8 @@ namespace IVSoftware.OnePage.Portable
 
     public interface IOnePageConfigurable
     {
-        void Configure<T>();
+        void Configure(Type type);
+        void Configure<T>() where T : struct, Enum;
     }
 
     /// <summary>

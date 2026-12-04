@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.Portable;
 
-namespace IVSoftware.OnePage.Portable.Util
+namespace IVSoftware.OnePage.Portable.Mappable.Util
 {
     /// <summary>
     /// Holds removal events until they are consumed or the watchdog expires.

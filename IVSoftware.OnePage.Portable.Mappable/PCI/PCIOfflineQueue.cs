@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 
 
-namespace IVSoftware.OnePage.Portable.PCI
+namespace IVSoftware.OnePage.Portable.Mappable.PCI
 {
     /// <summary>
     /// Retains one pending notification per property in timestamp order.

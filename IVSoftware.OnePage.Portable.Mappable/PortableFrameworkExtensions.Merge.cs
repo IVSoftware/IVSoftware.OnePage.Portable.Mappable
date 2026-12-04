@@ -1,13 +1,13 @@
-using IVSoftware.OnePage.Portable.Collections;
-using IVSoftware.OnePage.Portable.Enums;
-using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Collections;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Policies;
 using IVSoftware.Portable;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable;
+namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class PortableFrameworkExtensions
 {

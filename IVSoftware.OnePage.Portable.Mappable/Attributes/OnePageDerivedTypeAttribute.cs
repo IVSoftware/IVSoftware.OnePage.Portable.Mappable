@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace IVSoftware.OnePage.Portable.Attributes
+namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     /// <summary>
     /// Includes or excludes an interface from OnePageDerivedType discovery.

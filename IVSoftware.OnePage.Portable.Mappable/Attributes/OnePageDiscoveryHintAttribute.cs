@@ -1,4 +1,4 @@
-namespace IVSoftware.OnePage.Portable.Attributes
+namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     /// <summary>
     /// Accepts one or more discovery names to be used during type resolution.

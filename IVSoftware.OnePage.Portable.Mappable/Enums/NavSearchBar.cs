@@ -1,10 +1,10 @@
-﻿using IVSoftware.OnePage.Portable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Attributes;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using static IVSoftware.Portable.GlyphProvider;
 
-namespace IVSoftware.OnePage.Portable.Enums
+namespace IVSoftware.OnePage.Portable.Mappable.Enums
 {
 
     /// <summary>

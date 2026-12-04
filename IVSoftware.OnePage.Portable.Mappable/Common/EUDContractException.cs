@@ -1,4 +1,4 @@
-namespace IVSoftware.OnePage.Portable.Common
+namespace IVSoftware.OnePage.Portable.Mappable.Common
 {
     /// <summary>
     /// End User Developer contract violations.

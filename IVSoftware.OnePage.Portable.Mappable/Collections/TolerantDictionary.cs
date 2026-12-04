@@ -1,4 +1,4 @@
-namespace IVSoftware.OnePage.Portable.Collections
+namespace IVSoftware.OnePage.Portable.Mappable.Collections
 {
     /// A dictionary that tolerates missing keys by returning default(TValue) instead of throwing,  
     /// and safely overrides Remove to avoid exceptions on missing keys.

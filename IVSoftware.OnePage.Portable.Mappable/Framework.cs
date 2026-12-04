@@ -1,12 +1,12 @@
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.Util;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Util;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.ComponentModel;
 using System.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable;
+namespace IVSoftware.OnePage.Portable.Mappable;
 
 /// <summary>
 /// Maintains the Model for a OnePage application.

@@ -1,9 +1,9 @@
-﻿using IVSoftware.OnePage.Portable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace IVSoftware.OnePage.Portable.Attributes
+namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
 
     [AttributeUsage(AttributeTargets.Field)]

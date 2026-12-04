@@ -1,4 +1,4 @@
-namespace IVSoftware.OnePage.Portable.Attributes
+namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     /// <summary>
     /// Marks the best case example origin.

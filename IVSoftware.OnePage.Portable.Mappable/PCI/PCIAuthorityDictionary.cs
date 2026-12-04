@@ -1,7 +1,7 @@
 using IVSoftware.Portable.Disposable;
 using System.Collections.Generic;
 
-namespace IVSoftware.OnePage.Portable.PCI
+namespace IVSoftware.OnePage.Portable.Mappable.PCI
 {
     /// <summary>
     /// Identifies the endpoint that first claimed a synchronous property-change epoch.
