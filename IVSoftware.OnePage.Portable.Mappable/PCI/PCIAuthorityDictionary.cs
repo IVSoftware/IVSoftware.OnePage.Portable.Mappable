@@ -8,6 +8,7 @@ namespace IVSoftware.OnePage.Portable.PCI
     /// </summary>
     public enum Provenance
     {
+        Bindable, 
         Native,
         Portable,
         Platform,
