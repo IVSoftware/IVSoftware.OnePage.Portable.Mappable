@@ -1,4 +1,5 @@
-﻿using IVSoftware.OnePage.Portable.Attributes;
+﻿using IVSoftware.OnePage.Portable;
+using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.PCI;
 using IVSoftware.OnePage.Portable.Policies;
@@ -190,11 +191,13 @@ namespace IVSoftware.OnePage.Portable
                     PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
                     _platformContext = value;
                     PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
+                    // Offline dequeue is a consequence of INPC on PlatformContext
                     OnPropertyChanged();
                 }
             }
         }
         IOnePagePlatformContext? _platformContext = default;
+        private PCIOfflineQueue? _offlineQueue = new();
 
 
         /// <summary>
@@ -286,14 +289,14 @@ namespace IVSoftware.OnePage.Portable
                         PlatformContext is null &&
                         e.PropertyName != nameof(PlatformContext))
                     {
-                        if (_pciQueue is null)
+                        if (_offlineQueue is null)
                         {
                             this.ThrowHard<NullReferenceException>(
                                 "Expecting queue to still exist. Rehydrating it is illegal.");
                         }
                         else
                         {
-                            _pciQueue.Enqueue(e);
+                            _offlineQueue.Enqueue(e);
                         }
                     }
 
@@ -331,14 +334,12 @@ namespace IVSoftware.OnePage.Portable
         /// </summary>
         protected virtual void OnPlatformContextChanged()
         {
-            if (PlatformContext is null || _pciQueue is not { } offlineQueue)
+            if (PlatformContext is null || _offlineQueue is not { } offlineQueue)
             {
                 return;
             }
 
-            var pending = offlineQueue.DequeueAll();
-            _pciQueue = null;
-            offlineQueue.Dispose();
+            var pending = offlineQueue.DequeueAllAndDispose(onDispose: ()=> _offlineQueue = null);
 
             while (localTryDequeue(out var e))
             {
@@ -364,8 +365,10 @@ namespace IVSoftware.OnePage.Portable
             #endregion L o c a l F x
         }
 
-        private PCIOfflineQueue? _pciQueue = new();
-
+        /// <summary>
+        /// Peers must maintain separate events. Either must function without the other.
+        /// </summary>
+        [Careful("Do not cross-subscribe")]
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 }

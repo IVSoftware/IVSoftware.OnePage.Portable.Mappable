@@ -10,7 +10,7 @@ namespace IVSoftware.OnePage.Portable.PCI
     /// <summary>
     /// Retains one pending notification per property in timestamp order.
     /// </summary>
-    public class PCIOfflineQueue : IDisposable
+    public class PCIOfflineQueue
     {
         public PCIOfflineQueue(bool overwriteTimeStamp = true) => _overwriteTimeStamp = overwriteTimeStamp;
 
@@ -75,34 +75,48 @@ namespace IVSoftware.OnePage.Portable.PCI
         }
 
         /// <summary>
-        /// Removes and returns all pending notifications in timestamp order.
+        /// Returns the pending notifications in timestamp order and closes the queue.
         /// </summary>
-        public Queue<PropertyChangedEventArgs> DequeueAll()
+        /// <remarks>
+        /// An empty drain also closes the queue. The disposal callback runs outside the lock.
+        /// </remarks>
+        public Queue<PropertyChangedEventArgs> DequeueAllAndDispose(Action? onDispose)
         {
+            var pending = new Queue<PropertyChangedEventArgs>();
+            SQLiteConnection? connection;
             lock (_sync)
             {
                 ThrowIfDisposed();
 
-                var pending = new Queue<PropertyChangedEventArgs>();
-                if (_cnx is null)
+                connection = _cnx;
+                if (connection is not null)
                 {
-                    return pending;
+                    foreach (var entry in connection.Table<Change>().OrderBy(item => item.TimeStamp))
+                    {
+                        pending.Enqueue(new PropertyChangedEventArgs(entry.PropertyName));
+                    }
                 }
 
-                foreach (var entry in _cnx.Table<Change>().OrderBy(item => item.TimeStamp))
-                {
-                    pending.Enqueue(new PropertyChangedEventArgs(entry.PropertyName));
-                }
-
-                _cnx.DeleteAll<Change>();
-                return pending;
+                _disposed = true;
+                _cnx = null;
             }
+
+            try
+            {
+                connection?.Dispose();
+            }
+            finally
+            {
+                onDispose?.Invoke();
+            }
+
+            return pending;
         }
 
         /// <summary>
-        /// Removes pending notifications and replays them in timestamp order outside the queue lock.
+        /// Closes the queue before replaying pending notifications in timestamp order.
         /// </summary>
-        public void DequeueAll(Action<PropertyChangedEventArgs> raisePropertyChanged)
+        public void DequeueAllAndDispose(Action<PropertyChangedEventArgs> raisePropertyChanged, Action? onDispose = null)
         {
             if (raisePropertyChanged is null)
             {
@@ -110,27 +124,13 @@ namespace IVSoftware.OnePage.Portable.PCI
             }
             else
             {
-                foreach (var notification in DequeueAll())
+                foreach (var notification in DequeueAllAndDispose(onDispose))
                 {
                     raisePropertyChanged(notification);
                 }
             }
         }
 
-        public void Dispose()
-        {
-            lock (_sync)
-            {
-                if (_disposed)
-                {
-                    return;
-                }
-
-                _disposed = true;
-                _cnx?.Dispose();
-                _cnx = null;
-            }
-        }
 
         private void ThrowIfDisposed()
         {
