@@ -19,4 +19,6 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         }
         public bool Value { get; } = true;
     }
+#if false
+#endif
 }

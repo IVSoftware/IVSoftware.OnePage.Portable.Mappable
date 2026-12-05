@@ -59,7 +59,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
     /// Defines the portable peer and its writable platform companion reference.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePagePortableContext : IOnePageMappable
+    public interface IOnePagePortableContext
+        : IOnePageMappable
     {
         /// <summary>
         /// Allows the paired platform peer to attach itself.
@@ -80,7 +81,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
     /// Defines the platform peer and its writable portable companion reference.
     /// </summary>
     [OnePageDerivedType(false)]
-    public interface IOnePagePlatformContext : IOnePageMappable
+    public interface IOnePagePlatformContext
+        : IOnePageMappable
     {
         /// <summary>
         /// Allows the paired portable peer to attach itself.
@@ -104,7 +106,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
     /// Declaration to Presention
     /// </summary>
     public interface IOnePageD2P
-    {
+        : IOnePageMappable
+    {        
 #if false
         IOnePageNavSearchBar NavSearchBar { get; }
         IOnePageView Content { get; }
@@ -112,7 +115,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
         IClickableStack CommandBarStack { get; }
 #endif
     }
-    public interface IOnePageNavSearchBar : IOnePageConfigurable
+    public interface IOnePageNavSearchBar 
+        : IOnePageMappable
+        , IOnePageConfigurable
     {
         NavSearchConfig NavSearchConfig { get; set; }
         string Title { get; set; }
@@ -137,7 +142,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
     public interface IOnePageView 
     { }
 
-    public interface IOnePageMenuDrawer : IOnePageConfigurable
+    public interface IOnePageMenuDrawer 
+        : IOnePageMappable
+        , IOnePageConfigurable
     {
     }
 }

@@ -224,8 +224,8 @@ public static partial class PortableFrameworkExtensions
         else
         {
 #if DEBUG
-            Debug.WriteLine($"261205.A {string.Join($",{Environment.NewLine}", IVSoftware.Portable.Common.Common.TypeCache.Values)}");
-            { } // <- L O O K
+            var keys = IVSoftware.Portable.Common.Common.TypeCache.Keys.ToArray();
+            var values = IVSoftware.Portable.Common.Common.TypeCache.Values.ToArray();
 #endif
 
             // Cache all the derived-only IOnePageMappable interfaces in the domain
