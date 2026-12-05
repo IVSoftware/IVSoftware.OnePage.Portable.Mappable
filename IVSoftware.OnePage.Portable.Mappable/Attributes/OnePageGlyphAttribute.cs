@@ -1,3 +1,4 @@
+using IVSoftware.Portable;
 using IVSoftware.OnePage.Portable.Mappable.Enums;
 using System;
 using System.Collections.Generic;
@@ -20,8 +21,20 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         {
             GlyphName = cssName;
         }
+
+        /// <summary>
+        /// Resolves a typed glyph declaration through the enum and member CSS names.
+        /// </summary>
         public OnePageGlyphAttribute(Type type, string member)
         {
+            if (type is null)
+                throw new ArgumentNullException(nameof(type));
+            if (!type.IsEnum)
+                throw new ArgumentException("Type must be an enum.", nameof(type));
+
+            var glyph = (Enum)Enum.Parse(type, member);
+            FontFamily = type.ToCssFontName();
+            GlyphName = glyph.GetCssNameAttribute()?.Name ?? glyph.ToString();
         }
 
         public string FontFamily
