@@ -96,6 +96,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
     {
         void Configure(Type type);
         void Configure<T>() where T : struct, Enum;
+
+        event EventHandler ConfigurationChanged;
     }
 
     /// <summary>

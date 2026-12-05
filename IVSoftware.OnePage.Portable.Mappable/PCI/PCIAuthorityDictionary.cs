@@ -20,6 +20,8 @@ namespace IVSoftware.OnePage.Portable.Mappable.PCI
     public enum StdProvenanceDictionaryValue
     {
         LastNativeUpdateValue,
+
+        RaiseConfigurationChanged,
     }
 
     /// <summary>
