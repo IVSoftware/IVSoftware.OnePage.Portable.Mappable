@@ -9,6 +9,7 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
 using System.Xml.Linq;
 using System.Runtime.CompilerServices;
+using System.Diagnostics;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -222,6 +223,11 @@ public static partial class PortableFrameworkExtensions
         }
         else
         {
+#if DEBUG
+            Debug.WriteLine($"261205.A {string.Join($",{Environment.NewLine}", IVSoftware.Portable.Common.Common.TypeCache.Values)}");
+            { } // <- L O O K
+#endif
+
             // Cache all the derived-only IOnePageMappable interfaces in the domain
             if (!_visited.Any())
             {
