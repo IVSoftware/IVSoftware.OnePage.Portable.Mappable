@@ -9,6 +9,8 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
     [AttributeUsage(AttributeTargets.Field)]
     public class OnePageGlyphAttribute : OnePageAttribute
     {
+        public OnePageGlyphAttribute() { }
+
         public OnePageGlyphAttribute(string cssFamily, string cssName)
             : this(cssName)
         {
