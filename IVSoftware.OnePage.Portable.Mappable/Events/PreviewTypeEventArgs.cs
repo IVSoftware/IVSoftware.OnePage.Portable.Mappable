@@ -57,7 +57,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
             {
                 var contract = basedOn is { IsInterface: true }
                     ? basedOn != roles.Portable && basedOn != roles.Platform &&
-                        basedOn.GetOnePageAttribute<OnePageDerivedTypeAttribute>()?.Value != false
+                        !Equals(basedOn, typeof(IOnePageMappable))
                         ? basedOn
                         : null
                     : roles.GetOnePageDerivedType(basedOn);

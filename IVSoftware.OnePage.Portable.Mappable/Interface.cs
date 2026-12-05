@@ -19,7 +19,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
     /// gaining direct access to hierarchical context, identity, visibility, and cross-object interaction.
     /// Once within the framework root, all objects become mutually addressable.
     /// </summary>
-    [OnePageDerivedType(false)]
     public interface IOnePageMappable
         : INotifyPropertyChanged
     {
@@ -58,9 +57,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
     /// <summary>
     /// Defines the portable peer and its writable platform companion reference.
     /// </summary>
-    [OnePageDerivedType(false)]
     public interface IOnePagePortableContext
-        : IOnePageMappable
+        : INotifyPropertyChanged
     {
         /// <summary>
         /// Allows the paired platform peer to attach itself.
@@ -69,7 +67,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Implement this property explicitly.
         /// </remarks>
         [Careful("Explicit call only")]
-        new IOnePagePlatformContext? PlatformContext { get; set; }
+        IOnePagePlatformContext? PlatformContext { get; set; }
 
         /// <summary>
         /// Retains the shared per-property authority providers for this peer pair.
@@ -80,9 +78,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
     /// <summary>
     /// Defines the platform peer and its writable portable companion reference.
     /// </summary>
-    [OnePageDerivedType(false)]
     public interface IOnePagePlatformContext
-        : IOnePageMappable
+        : INotifyPropertyChanged
     {
         /// <summary>
         /// Allows the paired portable peer to attach itself.
@@ -91,7 +88,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Implement this property explicitly.
         /// </remarks>
         [Careful("Explicit call only")]
-        new IOnePagePortableContext PortableContext { get; set; }
+        IOnePagePortableContext PortableContext { get; set; }
     }
 
     public interface IOnePageConfigurable

@@ -235,7 +235,7 @@ public static partial class PortableFrameworkExtensions
                     .Where(_ =>
                         _.IsInterface &&
                         _.IsAssignableTo(typeof(IOnePageMappable)) &&
-                        _.GetCustomAttribute<OnePageDerivedTypeAttribute>()?.Value != false &&
+                        !Equals(_, typeof(IOnePageMappable)) &&
                         !_.IsGenericType))
                 {
                     _visited.Add(dtype);
