@@ -100,30 +100,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         event EventHandler ConfigurationChanged;
     }
 
-    public interface IOnePageNavSearchBar 
-        : IOnePageMappable
-        , IOnePageConfigurable
-    {
-        NavSearchConfig NavSearchConfig { get; set; }
-        string Title { get; set; }
-        SearchEntryState SearchEntryState { get; }
-        IList? ItemsSource { get; set; }
-        IOnePageTextEntry SearchEntry { get; set; }
-    }
-
-    public interface IOnePageTextEntry
-    {
-        /// <summary>
-        /// Fires 'every' change through INPC leaving
-        /// downstream logic to settle the result.
-        /// </summary>
-        string Text { get; set; }
-        string PlaceholderText { get; set; }
-        TimeSpan SettleInterval { get; set; }
-        event EventHandler? TextChanged;
-        event EventHandler? Commit;
-    }
-
     public interface IOnePageView 
     { }
 }
