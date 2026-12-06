@@ -1,3 +1,4 @@
+using IVSoftware.Portable;
 using System;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Attributes
@@ -10,11 +11,12 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         where TGlyph : struct, Enum
     {
         /// <summary>
-        /// Resolves the font family and member CSS name through the existing typed glyph declaration.
+        /// Resolves the font family and member CSS name from the declared enum type and value.
         /// </summary>
         public OnePageGlyphAttribute(TGlyph glyph)
-            : base(typeof(TGlyph), glyph.ToString())
         {
+            FontFamily = typeof(TGlyph).ToCssFontName();
+            GlyphName = glyph.GetCssNameAttribute()?.Name ?? glyph.ToString();
         }
     }
 }

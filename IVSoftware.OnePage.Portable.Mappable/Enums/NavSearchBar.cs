@@ -31,13 +31,13 @@ namespace IVSoftware.OnePage.Portable.Mappable.Enums
         /// <summary>
         /// A configuration that provides Query behavior only.
         /// </summary>
-        [OnePageGlyph(typeof(IconBasics), nameof(IconBasics.Search))]
+        [OnePageGlyph<IconBasics>(IconBasics.Search)]
         Query = 0x00040000,
 
         /// <summary>
         /// A configuration that provides Filter behavior only.
         /// </summary>
-        [OnePageGlyph(typeof(IconBasics), nameof(IconBasics.Filter))]
+        [OnePageGlyph<IconBasics>(IconBasics.Filter)]
         Filter = 0x00100000,
 
 #if false
@@ -50,7 +50,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Enums
         /// <summary>
         /// Displays the Menu button for navigation options.
         /// </summary>
-        [OnePageGlyph(cssName: "menu")]
+        [OnePageGlyph<IconBasics>(IconBasics.Menu)]
         Menu = 0x00400000,
     }
 
