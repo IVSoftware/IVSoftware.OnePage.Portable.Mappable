@@ -100,19 +100,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         event EventHandler ConfigurationChanged;
     }
 
-    /// <summary>
-    /// Declaration to Presention
-    /// </summary>
-    public interface IOnePageD2P
-        : IOnePageMappable
-    {        
-#if false
-        IOnePageNavSearchBar NavSearchBar { get; }
-        IOnePageView Content { get; }
-        IClickableStack ModalStack { get; }
-        IClickableStack CommandBarStack { get; }
-#endif
-    }
     public interface IOnePageNavSearchBar 
         : IOnePageMappable
         , IOnePageConfigurable
