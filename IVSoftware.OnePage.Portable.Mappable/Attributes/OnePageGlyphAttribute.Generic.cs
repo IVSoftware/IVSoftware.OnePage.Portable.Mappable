@@ -18,5 +18,10 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
             FontFamily = typeof(TGlyph).ToCssFontName();
             GlyphName = glyph.GetCssNameAttribute()?.Name ?? glyph.ToString();
         }
+
+        /// <summary>
+        /// Retains the catalog owner independently of the decorated OnePage identity.
+        /// </summary>
+        public override Type GlyphType => typeof(TGlyph);
     }
 }

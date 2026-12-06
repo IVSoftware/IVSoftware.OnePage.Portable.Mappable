@@ -71,6 +71,10 @@
     <None Include="img/ivs-nuget-logo.8.png" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
+    <None Remove="Resources\Fonts\onepage-icons\config.json" />
+    <EmbeddedResource Include="Resources\Fonts\onepage-icons\config.json" />
+  </ItemGroup>
+  <ItemGroup>
     <Folder Include="PCI\" />
     <Folder Include="Util\NewFolder\" />
   </ItemGroup>

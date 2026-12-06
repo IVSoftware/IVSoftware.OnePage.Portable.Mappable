@@ -5,9 +5,9 @@ using System.Text;
 namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class OnePageModalPresetAttribute : OnePageAttribute
+    public sealed class OnePagePresetAttribute : OnePageAttribute
     {
-        public OnePageModalPresetAttribute(Type buttons)
+        public OnePagePresetAttribute(Type buttons)
         {
             Value = buttons;
         }

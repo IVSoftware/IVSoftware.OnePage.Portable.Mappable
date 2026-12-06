@@ -9,6 +9,11 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
     [AttributeUsage(AttributeTargets.Field)]
     public abstract class OnePageGlyphAttribute : OnePageAttribute
     {
+        /// <summary>
+        /// Identifies the glyph enum whose assembly owns the catalog configuration.
+        /// </summary>
+        public abstract Type GlyphType { get; }
+
         public string FontFamily
         {
             get =>
