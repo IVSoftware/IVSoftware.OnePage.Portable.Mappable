@@ -139,10 +139,4 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
     public interface IOnePageView 
     { }
-
-    public interface IOnePageMenuDrawer 
-        : IOnePageMappable
-        , IOnePageConfigurable
-    {
-    }
 }
