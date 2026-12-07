@@ -302,14 +302,32 @@ public static partial class PortableFrameworkExtensions
         => enumType.GetCustomAttribute<TAttr>(inherit: false);
 
     /// <summary>
-    /// Returns T's type from an enum's OnePageAttribute<T>, or null if absent.
+    /// Return T from a class or an enum OnePageAttribute<T>, or null if absent.
     /// </summary>
     /// <remarks>
     /// Throws if multiple matching attributes are found.
     /// </remarks>
-    public static Type? GetOnePageTypeFromAttribute(this Type enumType)
-        => enumType
+    public static Type? GetOnePageTypeFromAttribute(this Type type)
+        => type
             .GetCustomAttributes(inherit: false)
+            .Select(attribute => attribute.GetType())
+            .SingleOrDefault(type =>
+                type.IsGenericType &&
+                type.GetGenericTypeDefinition() == typeof(OnePageAttribute<>))
+            ?.GetGenericArguments()[0];
+
+    /// <summary>
+    /// Return T from an enum member's OnePageAttribute<T>, or null if absent.
+    /// </summary>
+    /// <remarks>
+    /// - Allows member-level declarations on OnePageAttribute<T>:
+    /// - Throws if multiple matching attributes are found.
+    /// </remarks>
+    public static Type? GetOnePageType(this Enum opid)
+        => opid
+            .GetType()
+            .GetField(opid.ToString())
+            ?.GetCustomAttributes(inherit: false)
             .Select(attribute => attribute.GetType())
             .SingleOrDefault(type =>
                 type.IsGenericType &&

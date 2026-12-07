@@ -9,7 +9,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
     /// </summary>
     public abstract class OnePageAttribute : Attribute { }
 
-    [AttributeUsage(AttributeTargets.Enum)]
+    [AttributeUsage(AttributeTargets.Enum | AttributeTargets.Class | AttributeTargets.Field)]
     public sealed class OnePageAttribute<T> : OnePageAttribute 
     {
         public OnePageAttribute()
