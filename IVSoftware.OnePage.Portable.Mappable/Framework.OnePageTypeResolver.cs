@@ -28,6 +28,7 @@ public static partial class Framework
         /// The caller supplies the contracts it can construct. Requests using different
         /// contracts share the PreviewType event but have independent discovery results.
         /// </remarks>
+        [Obsolete]
         public static PreviewTypeEventArgs Resolve(
             Enum opid,
             Type? basedOn,

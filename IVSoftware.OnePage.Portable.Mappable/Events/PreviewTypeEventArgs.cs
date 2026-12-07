@@ -38,6 +38,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         public PreviewTypeEventArgs(Enum opid, Type? basedOn)
             : this(opid, basedOn, PreviewTypeRoles.Canonical) { }
 
+        // For now 261207, internal because Framework can raise.
         internal PreviewTypeEventArgs(Enum opid, Type? basedOn, PreviewTypeRoles roles)
         {
             if (opid is null) throw new ArgumentNullException(nameof(opid));
@@ -478,11 +479,12 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         public Type? OnePageDerivedType { get; internal set; }
     }
 
-    internal sealed class PreviewTypeRoles(
-        Type? portable, Type platform, Type? unary, Func<Type?, Type?> derivedType, bool classHints = false)
+    internal sealed class PreviewTypeRoles(Type? portable, Type platform, Type? unary, Func<Type?, Type?> derivedType, bool classHints = false)
     {
         internal static PreviewTypeRoles Canonical { get; } = new(
-            typeof(IOnePagePortableContext), typeof(IOnePagePlatformContext), typeof(IOnePageUnary),
+            typeof(IOnePagePortableContext), 
+            typeof(IOnePagePlatformContext),
+            typeof(IOnePageUnary),
             type => type.GetDerivedIMappable());
 
         internal Type? Portable { get; } = portable;

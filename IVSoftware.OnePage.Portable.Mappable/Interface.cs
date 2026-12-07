@@ -49,6 +49,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         DualKeyLookup? DKL { get; }
 
+        Type? DerivedOnePageInterface { get; }
+
         IOnePagePortableContext PortableContext { get; }
 
         IOnePagePlatformContext? PlatformContext { get; }

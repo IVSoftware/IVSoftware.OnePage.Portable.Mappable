@@ -8,4 +8,15 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
     /// Identifies metadata interpreted by the portable OnePage foundation.
     /// </summary>
     public abstract class OnePageAttribute : Attribute { }
+
+    [AttributeUsage(AttributeTargets.Enum)]
+    public sealed class OnePageAttribute<T> : OnePageAttribute 
+    {
+        public OnePageAttribute()
+        {
+            Type = typeof(T);
+        }
+
+        public Type Type { get; }
+    }
 }

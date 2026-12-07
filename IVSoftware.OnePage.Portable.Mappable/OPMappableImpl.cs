@@ -34,17 +34,24 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            if (platformContext is null &&
-                Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI is { } platformType)
+            if (this.GetDerivedIMappable() is { IsInterface: true } iopm)
             {
-                if(platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
+                DerivedOnePageInterface = iopm;
+            }
+
+            if (platformContext is null)
+            {                
+                if (Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI is { } platformType)
                 {
-                    platformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
-                }
-                else
-                {
-                    this.ThrowHard<MissingMethodException>(
-                        $"{platformType.FullName} requires a public constructor accepting IOnePagePortableContext.");
+                    if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
+                    {
+                        platformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
+                    }
+                    else
+                    {
+                        this.ThrowHard<MissingMethodException>(
+                            $"{platformType.FullName} requires a public constructor accepting IOnePagePortableContext.");
+                    }
                 }
             }
 
@@ -55,11 +62,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
             // this.Claim(StdOnePageXAttributeName.opm);
         }
 
+        public Type? DerivedOnePageInterface { get; }
+
         [JsonProperty]
         public Enum OnePageId
         {
             // A read is observation only. Do not restore lazy identity initialization here.
-            get => _onePageId;
+            get => _onePageId ?? DefaultOnePageId;
 
             set
             {
@@ -95,7 +104,20 @@ namespace IVSoftware.OnePage.Portable.Mappable
             }
         }
         // Allocate the provisional identity once per construction, never on a property read.
-        Enum _onePageId = OnePageMappableId.Create.Auto();
+        Enum _onePageId = null!;
+
+        public virtual Enum DefaultOnePageId
+        {
+            get
+            {
+                if (_defaultOnePageId is null)
+                {
+                    _defaultOnePageId = OnePageMappableId.Create.Auto();
+                }
+                return _defaultOnePageId;
+            }
+        }
+        Enum? _defaultOnePageId = null;
 
         public XElement XOP
         {
