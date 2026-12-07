@@ -1,5 +1,6 @@
 using IVSoftware.OnePage.Portable.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.PCI;
 using IVSoftware.OnePage.Portable.Mappable.Policies;
 using IVSoftware.Portable.Common.Attributes;
@@ -41,7 +42,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
             if (platformContext is null)
             {                
-                if (Framework.OnePageTypeResolver.Resolve(OnePageId, GetType()).BestUI is { } platformType)
+                if (Framework.RaiseEvent(new PreviewTypeEventArgs(this)).BestUI is { } platformType)
                 {
                     if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
                     {

@@ -301,6 +301,21 @@ public static partial class PortableFrameworkExtensions
         where TAttr : OnePageAttribute
         => enumType.GetCustomAttribute<TAttr>(inherit: false);
 
+    /// <summary>
+    /// Returns T's type from an enum's OnePageAttribute<T>, or null if absent.
+    /// </summary>
+    /// <remarks>
+    /// Throws if multiple matching attributes are found.
+    /// </remarks>
+    public static Type? GetOnePageTypeFromAttribute(this Type enumType)
+        => enumType
+            .GetCustomAttributes(inherit: false)
+            .Select(attribute => attribute.GetType())
+            .SingleOrDefault(type =>
+                type.IsGenericType &&
+                type.GetGenericTypeDefinition() == typeof(OnePageAttribute<>))
+            ?.GetGenericArguments()[0];
+
     public static Enum Auto<T>(this T @this, uint? testValue = null) where T : Enum
     {
         var autoId = testValue ?? Framework.GetAutoIncrementUINT();
