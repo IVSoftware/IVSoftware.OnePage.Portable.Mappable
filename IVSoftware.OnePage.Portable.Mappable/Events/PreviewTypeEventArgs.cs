@@ -8,6 +8,7 @@ using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
+using static IVSoftware.Portable.Common.Common;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Events
 {
@@ -21,45 +22,102 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
             _opm = opm;
             if (opm is null)
             {
-                this.ThrowHard<ArgumentException>($"{nameof(PreviewTypeEventArgs)} requires non-null IOnePageMappable in CTor.");
+                this.ThrowHard<ArgumentException>(
+                    $"{nameof(PreviewTypeEventArgs)} requires non-null IOnePageMappable in CTor.");
             }
             else
             {
-                if(opm.OnePageId.GetType().GetOnePageTypeFromAttribute() is { } type)
-                { }
-                if (
-                    opm.OnePageId.GetType()
-                    .GetCustomAttributes()
-                    .Select(attribute => attribute.GetType())
-                    .SingleOrDefault(type =>
-                        type.IsGenericType &&
-                        type.GetGenericTypeDefinition() == typeof(OnePageAttribute<>))
-                is { } attributeType)
+                // Short circuit on authoritative member attribute
+                if (opm.OnePageId.GetOnePageTypeFromAttribute() is { } typeFromMember)
                 {
-                    Type modelType = attributeType.GetGenericArguments()[0];
-                    // Use modelType here.
+                    if(typeFromMember.IsInterface)
+                    {
+
+                    }
+                    else if (typeFromMember.IsClass && !typeFromMember.IsAbstract)
+                    {
+
+                    }
                 }
+                // Collect the instance's interfaces derived from IOnePageMappable.
+                var onePageInterfaces = opm
+                    .GetType()
+                    .GetInterfaces()
+                    .Where(interfaceType =>
+                        interfaceType != typeof(IOnePageMappable) &&
+                        typeof(IOnePageMappable).IsAssignableFrom(interfaceType))
+                    .ToArray();
+
+                // Depth zero identifies interfaces with no more-derived interface
+                // in this instance's set. Unrelated branches can each have depth zero.
+                var interfacesWithDepth = onePageInterfaces
+                    .Select(interfaceType => new
+                    {
+                        Type = interfaceType,
+                        Depth = localGetDepth(interfaceType),
+                    })
+                    .OrderBy(entry => entry.Depth)
+                    .ToArray();
+
+                DerivedOnePageInterfaces = interfacesWithDepth
+                    .Select(entry => entry.Type)
+                    .ToArray();
+
+                var depthZeroInterfaces = interfacesWithDepth
+                    .Where(entry => entry.Depth == 0)
+                    .Select(entry => entry.Type)
+                    .ToArray();
+
+                // Discover concrete implementations through the existing type cache.
+                // A candidate must implement at least one depth-zero interface.
+                var concreteCandidates = 
+                    TypeCache
+                    .Values
+                    .Where(candidate =>
+                        candidate.IsClass &&
+                        !candidate.IsAbstract &&
+                        !candidate.ContainsGenericParameters &&
+                        depthZeroInterfaces.Any(anchor =>
+                            anchor.IsAssignableFrom(candidate)))
+                    .Distinct()
+                    .ToArray();
+
+                // Retain all matches; Best selection belongs to the next ticket.
+                PortableContexts = concreteCandidates
+                    .Where(candidate =>
+                        typeof(IOnePagePortableContext).IsAssignableFrom(candidate))
+                    .ToArray();
+
+                PlatformContexts = concreteCandidates
+                    .Where(candidate =>
+                        typeof(IOnePagePlatformContext).IsAssignableFrom(candidate))
+                    .ToArray();
+
+                BestPortableContext = PortableContexts.Length == 1
+                    ? PortableContexts[0]
+                    : null;
+
+                BestPlatformContext = PlatformContexts.Length == 1
+                    ? PlatformContexts[0]
+                    : null;
+
+                #region L o c a l F x
+
+                // Measure down from the most-derived interfaces, which have depth zero.
+                int localGetDepth(Type interfaceType)
+                    => onePageInterfaces
+                        .Where(other =>
+                            other != interfaceType &&
+                            interfaceType.IsAssignableFrom(other))
+                        .Select(other => localGetDepth(other) + 1)
+                        .DefaultIfEmpty(0)
+                        .Max();
+
+                #endregion L o c a l F x
             }
         }
 
         IOnePageMappable _opm;
-
-        /// <summary>
-        /// Gets the component interface derived from the request's discovery anchor.
-        /// </summary>
-        public Type? DerivedOnePageInterface { get; }
-
-
-        private Weight localInitWeightFlags(Type? weightedType)
-        {
-            Weight weight = 0; 
-            if (weightedType is not null)
-            {
-                weight |= Weight.NotNull;
-                if (!weightedType.IsAbstract) weight |= Weight.Concrete;
-            }
-            return weight;
-        }
 
         [Flags]
         enum Weight
@@ -79,27 +137,22 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         }
 
         /// <summary>
+        /// Gets the component interface derived from the request's discovery anchor.
+        /// </summary>
+        public Type BestDerivedOnePageInterface { get; } = typeof(IOnePageMappable);
+        public Type[] DerivedOnePageInterfaces { get; } = [];
+
+
+        /// <summary>
         /// Gets whether the enum member declares ordered alternatives for the requested roles.
         /// </summary>
         public bool HasOrderedCandidates { get; }
 
         // End User Dev may choose to override these.
-        public Type? BestUI
-        {
-            get => throw new NotImplementedException();
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
+        public Type? BestPortableContext { get; set; }
+        public Type? BestPlatformContext { get; set; }
 
-        public Type? BestImpl
-        {
-            get => throw new NotImplementedException();
-            set
-            {
-                throw new NotImplementedException();
-            }
-        }
+        public Type[] PlatformContexts { get; } = [];
+        public Type[] PortableContexts { get; } = [];
     }
 }

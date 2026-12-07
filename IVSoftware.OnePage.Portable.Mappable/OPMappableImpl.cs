@@ -42,7 +42,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
             if (platformContext is null)
             {                
-                if (Framework.RaiseEvent(new PreviewTypeEventArgs(this)).BestUI is { } platformType)
+                if (Framework.RaiseEvent(new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
                 {
                     if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
                     {
@@ -77,7 +77,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     // Benign reentry.
                 }
-                else if (_onePageId.IsAuto())
+                else if (_onePageId is null || _onePageId.IsAuto())
                 {
                     if (value.IsAuto())
                     {

@@ -310,6 +310,7 @@ public static partial class PortableFrameworkExtensions
     public static Type? GetOnePageTypeFromAttribute(this Type type)
         => type
             .GetCustomAttributes(inherit: false)
+            .OfType<OnePageAttribute>()
             .Select(attribute => attribute.GetType())
             .SingleOrDefault(type =>
                 type.IsGenericType &&
@@ -323,11 +324,12 @@ public static partial class PortableFrameworkExtensions
     /// - Allows member-level declarations on OnePageAttribute<T>:
     /// - Throws if multiple matching attributes are found.
     /// </remarks>
-    public static Type? GetOnePageType(this Enum opid)
+    public static Type? GetOnePageTypeFromAttribute(this Enum opid)
         => opid
             .GetType()
             .GetField(opid.ToString())
             ?.GetCustomAttributes(inherit: false)
+            .OfType<OnePageAttribute>()
             .Select(attribute => attribute.GetType())
             .SingleOrDefault(type =>
                 type.IsGenericType &&
