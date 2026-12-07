@@ -1,0 +1,11 @@
+  IVSoftware.OnePage.Portable.Mappable -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable\bin\Debug\netstandard2.0\IVSoftware.OnePage.Portable.Mappable.dll
+CSC : warning MSTEST0001: Explicitly enable or disable tests parallelization (https://learn.microsoft.com/dotnet/core/testing/mstest-analyzers/mstest0001) [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\opcommand-20261207\OPCommand.Checks.csproj]
+  OPCommand.Checks -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\opcommand-20261207\bin\Debug\net10.0\OPCommand.Checks.dll
+
+Build succeeded.
+
+CSC : warning MSTEST0001: Explicitly enable or disable tests parallelization (https://learn.microsoft.com/dotnet/core/testing/mstest-analyzers/mstest0001) [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\opcommand-20261207\OPCommand.Checks.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.64

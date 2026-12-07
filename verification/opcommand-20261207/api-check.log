@@ -1,0 +1,12 @@
+(156,59): warning CS8604: Possible null reference argument for parameter 'handler' in 'void WeakEventManager.RemoveEventHandler(EventHandler handler)'.
+            remove { _weakEventManager.RemoveEventHandler(value); }
+                                                          ^
+
+(72,59): warning CS8604: Possible null reference argument for parameter 'handler' in 'void WeakEventManager.RemoveEventHandler(EventHandler handler)'.
+            remove { _weakEventManager.RemoveEventHandler(value); }
+                                                          ^
+
+PASS: public API preserved for OPCommand
+PASS: public API preserved for OPCommand`1
+PASS: public API preserved for WeakEventManager
+PASS: OPCommand.cs contains no WeakReference usage.
