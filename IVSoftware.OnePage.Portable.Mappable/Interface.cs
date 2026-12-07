@@ -99,7 +99,4 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
         event EventHandler ConfigurationChanged;
     }
-
-    public interface IOnePageView 
-    { }
 }
