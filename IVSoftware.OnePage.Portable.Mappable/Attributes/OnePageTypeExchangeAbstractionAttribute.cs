@@ -4,9 +4,9 @@ using System.Text;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
-    public class OnePageInheritedBindablePropertyAttribute : OnePageAttribute
+    public class OnePageTypeExchangeAbstractionAttribute : OnePageAttribute
     {
-        public OnePageInheritedBindablePropertyAttribute(string native, string? portable = null)
+        public OnePageTypeExchangeAbstractionAttribute(string native, string? portable = null)
         {
             Native = native;
             Portable = portable ?? native;

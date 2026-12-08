@@ -102,6 +102,11 @@ namespace IVSoftware.OnePage.Portable.Mappable
         IOnePagePortableContext PortableContext { get; set; }
     }
 
+    /// <summary>
+    /// Sentinel interface to define properties using <see cref="OnePageTypeExchangeAbstractionAttribute"/>
+    /// </summary>
+    public interface IOnePageTypeExchangeAbstraction { }
+
     public interface IOnePageConfigurable
     {
         void Configure(Type type);
