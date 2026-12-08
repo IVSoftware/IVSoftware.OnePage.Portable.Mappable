@@ -7,7 +7,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         /// <summary>
         /// Invariantly preserve the annotated code. Report any attempts to change it.
         /// </summary>
-        ExplicitApproval,
+        ExplicitlyNotApproved,
 
         /// <summary>
         /// Obtain the maintainer's explicit approval for the proposed change before editing.
@@ -20,7 +20,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         /// <remarks>
         /// Obtain the maintainer's explicit approval before acting on critical safety or security issues.
         /// </remarks>
-        AskForCriticalApprovalOnly,
+        ApprovedForNonCriticalChanges,
     }
 
     /// <summary>
