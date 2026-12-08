@@ -27,17 +27,68 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
             }
             else
             {
-                // Short circuit on authoritative member attribute
-                if (opm.OnePageId.GetOnePageTypeFromAttribute() is { } typeFromMember)
+                Type[] concreteCandidates;
+
+                // Short-circuit on an authoritative member declaration.
+                if (opm.OnePageId.GetOnePageTypeFromAttribute() is { } typeFromMember &&
+                    !typeFromMember.ContainsGenericParameters &&
+                    (typeFromMember.IsInterface ||
+                        (typeFromMember.IsClass && !typeFromMember.IsAbstract)))
                 {
-                    if(typeFromMember.IsInterface)
-                    {
 
-                    }
-                    else if (typeFromMember.IsClass && !typeFromMember.IsAbstract)
+                    if (typeFromMember.IsClass)
                     {
+                        // The declared concrete class is authoritative.
+                        concreteCandidates = [typeFromMember];
 
+                        // Resolve its OnePage interface using the existing helper.
+                        if (typeFromMember.GetDerivedIMappable() is { } derivedInterface)
+                        {
+                            BestDerivedOnePageInterface = derivedInterface;
+                            DerivedOnePageInterfaces = [derivedInterface];
+                        }
                     }
+                    else
+                    {
+                        // The declared interface is authoritative.
+                        BestDerivedOnePageInterface = typeFromMember;
+                        DerivedOnePageInterfaces = [typeFromMember];
+
+                        // Discover concrete implementations of this exact contract.
+                        concreteCandidates =
+                            TypeCache.Values
+                            .Where(candidate =>
+                                candidate.IsClass &&
+                                !candidate.IsAbstract &&
+                                !candidate.ContainsGenericParameters &&
+                                typeFromMember.IsAssignableFrom(candidate))
+                            .Distinct()
+                            .ToArray();
+                    }
+
+                    // Classify the candidates by their implemented context roles.
+                    PortableContexts = concreteCandidates
+                        .Where(candidate =>
+                            typeof(IOnePagePortableContext).IsAssignableFrom(candidate))
+                        .ToArray();
+
+                    PlatformContexts = concreteCandidates
+                        .Where(candidate =>
+                            typeof(IOnePagePlatformContext).IsAssignableFrom(candidate))
+                        .ToArray();
+
+                    // Select only definitive results.
+                    BestPortableContext = PortableContexts.Length == 1
+                        ? PortableContexts[0]
+                        : null;
+
+                    BestPlatformContext = PlatformContexts.Length == 1
+                        ? PlatformContexts[0]
+                        : null;
+
+                    // Authority ends this discovery path.
+                    // Any unresolved context role remains null.
+                    return;
                 }
                 // Collect the instance's interfaces derived from IOnePageMappable.
                 var onePageInterfaces = opm
@@ -68,9 +119,15 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
                     .Select(entry => entry.Type)
                     .ToArray();
 
+                // A single most-derived interface is definitive.
+                if (depthZeroInterfaces.Length == 1)
+                {
+                    BestDerivedOnePageInterface = depthZeroInterfaces[0];
+                }
+
                 // Discover concrete implementations through the existing type cache.
                 // A candidate must implement at least one depth-zero interface.
-                var concreteCandidates = 
+                concreteCandidates =
                     TypeCache
                     .Values
                     .Where(candidate =>
@@ -122,9 +179,9 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         [Flags]
         enum Weight
         {
-            NotNull       = 0x1,
+            NotNull = 0x1,
             IsLessDerived = 0x2,
-            Concrete      = 0x4,
+            Concrete = 0x4,
         }
         public Enum OnePageId => _opm.OnePageId;
 
