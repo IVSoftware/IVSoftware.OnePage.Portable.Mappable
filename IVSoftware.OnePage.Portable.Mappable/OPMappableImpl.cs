@@ -35,11 +35,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            if (this.GetDerivedIMappable() is { IsInterface: true } iopm)
-            {
-                DerivedOnePageInterface = iopm;
-            }
-
             if (platformContext is null)
             {                
                 if (Framework.RaiseEvent(new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
@@ -63,7 +58,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
             // this.Claim(StdOnePageXAttributeName.opm);
         }
 
-        public Type? DerivedOnePageInterface { get; }
+        /// <summary>
+        /// Resolves and retains the portable instance's most-derived OnePage interface, regardless of visibility.
+        /// </summary>
+        public Type? DerivedOnePageInterface
+            => _derivedOnePageInterface ??= GetType().GetDerivedIMappable();
+
+        private Type? _derivedOnePageInterface;
 
         [JsonProperty]
         public Enum OnePageId
@@ -211,13 +212,25 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 if (!Equals(_platformContext, value))
                 {
                     PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
+                    PlatformContext?.PlatformComponentCreated -= OnPlatformComponentCreated;
                     _platformContext = value;
                     PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
+                    PlatformContext?.PlatformComponentCreated += OnPlatformComponentCreated;
                     // Offline dequeue is a consequence of INPC on PlatformContext
                     OnPropertyChanged();
                 }
             }
         }
+        /// <summary>
+        /// Responds to native creation or recreation reported by the attached platform peer.
+        /// </summary>
+        /// <remarks>
+        /// Runs on the platform UI thread; native-specific work remains with the platform adapter.
+        /// </remarks>
+        protected virtual void OnPlatformComponentCreated(object? sender, EventArgs e)
+        {
+        }
+
         IOnePagePlatformContext? _platformContext = default;
         private PCIOfflineQueue? _offlineQueue = new();
 

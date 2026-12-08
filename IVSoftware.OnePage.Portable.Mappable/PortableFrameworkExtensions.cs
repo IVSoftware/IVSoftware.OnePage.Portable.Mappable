@@ -223,31 +223,20 @@ public static partial class PortableFrameworkExtensions
         }
         else
         {
-#if DEBUG
-            var keys = IVSoftware.Portable.Common.Common.TypeCache.Keys.ToArray();
-            var values = IVSoftware.Portable.Common.Common.TypeCache.Values.ToArray();
-#endif
+            // A known class carries its own interfaces, independent of assembly-load timing.
+            // Local introspection includes non-public contracts; global candidates still come from TypeCache.
+            IEnumerable<Type> interfaces = @this.IsInterface
+                ? global::IVSoftware.Portable.Common.Common.TypeCache.Values
+                    .Where(type => type.IsInterface && @this.IsAssignableFrom(type))
+                    .Concat(new[] { @this })
+                    .Distinct()
+                : @this.GetInterfaces();
 
-            // Cache all the derived-only IOnePageMappable interfaces in the domain
-            if (!_visited.Any())
-            {
-                foreach (var dtype in global::IVSoftware.Portable.Common.Common.TypeCache.Values
-                    .Where(_ =>
-                        _.IsInterface &&
-                        _.IsAssignableTo(typeof(IOnePageMappable)) &&
-                        !Equals(_, typeof(IOnePageMappable)) &&
-                        !_.IsGenericType))
-                {
-                    _visited.Add(dtype);
-                }
-            }
-
-            List<Type> aspirants =
-                _visited
-                .Where(_ =>
-                    @this.IsInterface
-                    ? _.IsAssignableTo(@this)
-                    : _.IsAssignableFrom(@this))
+            List<Type> aspirants = interfaces
+                .Where(type =>
+                    typeof(IOnePageMappable).IsAssignableFrom(type) &&
+                    type != typeof(IOnePageMappable) &&
+                    !type.IsGenericType)
                 .ToList();
 
             aspirants.Sort((a, b) =>
@@ -255,8 +244,6 @@ public static partial class PortableFrameworkExtensions
                 ? 0
                 : a.IsAssignableFrom(b)
                     ? 1 : -1);
-
-            var actual = string.Join(Environment.NewLine, aspirants.Select(_ => _.FullName));
 
             if (subclassOf.Length == 0)
             {
@@ -278,7 +265,6 @@ public static partial class PortableFrameworkExtensions
                 : null;
         }
     }
-    private static HashSet<Type> _visited = new();
 
     /// <summary>
     /// - Retrieves a OnePage attribute applied to an Enum member, or null if not found.

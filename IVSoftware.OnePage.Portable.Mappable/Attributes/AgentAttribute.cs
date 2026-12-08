@@ -37,6 +37,10 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
             Guidance = guidance;
         }
 
+        public AgentAttribute(string guidance)
+        {
+        }
+
         /// <summary>
         /// Gets the maintainer's change guidance.
         /// </summary>

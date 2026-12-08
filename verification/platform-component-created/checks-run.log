@@ -1,0 +1,11 @@
+MSTest v4.0.2 (UTC 11/11/2025) [win-x64 - .NET 10.0.13]
+
+  In process file artifacts produced:
+    - D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\TestResults\lifecycle.trx
+
+Test run summary: Passed! - D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\bin\Debug\net10.0-windows\PlatformComponent.Checks.dll (net10.0|x64)
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 2s 228ms

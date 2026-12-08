@@ -84,6 +84,15 @@ namespace IVSoftware.OnePage.Portable.Mappable
         : INotifyPropertyChanged
     {
         /// <summary>
+        /// Announces each native component lifetime after platform initialization completes.
+        /// </summary>
+        /// <remarks>
+        /// Raised on the platform UI thread after reciprocal peer attachment.
+        /// Native availability does not imply layout completion or visibility.
+        /// </remarks>
+        event EventHandler? PlatformComponentCreated;
+
+        /// <summary>
         /// Allows the paired portable peer to attach itself.
         /// </summary>
         /// <remarks>
