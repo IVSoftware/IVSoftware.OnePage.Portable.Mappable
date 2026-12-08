@@ -431,7 +431,7 @@ public static partial class PortableFrameworkExtensions
         {
             return lateral;
         }
-        lateral.ThrowHard<InvalidCastException>($"Expecting {lateral.GetType()} resolves to PlatformContext.");
+
         // Follow the portable peer's existing bilateral connection.
         if (lateral is IOnePagePortableContext portableContext &&
             portableContext.PlatformContext is IOnePageMappable validRedirect)
@@ -440,6 +440,7 @@ public static partial class PortableFrameworkExtensions
         }
 
         // Preserve the original endpoint when no platform lateral is attached.
+        lateral.ThrowHard<InvalidCastException>($"Expecting {lateral.GetType()} resolves to PlatformContext.");
         return lateral;
     }
 }
