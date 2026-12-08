@@ -8,7 +8,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
 {
     public class ConfigurationChangedEventArgs : EventArgs
     {
-        public ConfigurationChangedEventArgs(Type configuration) => Configuration = configuration;
+        public ConfigurationChangedEventArgs(Type? configuration) => Configuration = configuration;
         public ConfigurationChangedEventArgs(Enum preset)
         {
             Preset = preset;
@@ -28,7 +28,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
                 }
             }
         }
-        public Type Configuration { get; } = typeof(object);
+        public Type? Configuration { get; } 
         public Enum? Preset { get; }
     }
 }
