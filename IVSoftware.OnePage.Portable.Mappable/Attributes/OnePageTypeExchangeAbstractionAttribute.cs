@@ -1,33 +1,64 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using IVSoftware.OnePage.Portable.Mappable.Attributes;
+using System;
+using System.Linq;
+using System.Reflection;
 
-namespace IVSoftware.OnePage.Portable.Mappable.Attributes
+/// <summary>
+/// Declares a platform property for exchange with its portable peer.
+/// </summary>
+/// <remarks>
+/// Apply to a property on an IOnePageTypeExchangeAbstraction interface.
+/// Property names are validated when the attribute is instantiated.
+/// </remarks>
+/// <typeparam name="T">The portable contract declaring the exchanged property.</typeparam>
+public class OnePageTypeExchangeAbstractionAttribute<T> : OnePageAttribute
 {
-    /// <summary>Declares a platform property for exchange with its portable peer.</summary>
-    /// <remarks>Apply to a property on an IOnePageTypeExchangeAbstraction interface.</remarks>
-    public class OnePageTypeExchangeAbstractionAttribute : OnePageAttribute
+    /// <summary>
+    /// Validates the portable property and records its native-binding requirement.
+    /// </summary>
+    public OnePageTypeExchangeAbstractionAttribute(string propertyName, bool hasNativeBinding)
     {
-        /// <summary>Declares an exchange without requiring a native binding.</summary>
-        public OnePageTypeExchangeAbstractionAttribute(string? portable = null)
+        if (string.IsNullOrWhiteSpace(propertyName))
         {
-            // Null keeps the platform property name on the portable side.
-            Portable = portable;
+            throw new ArgumentException(
+                "A portable property name is required.", nameof(propertyName));
         }
 
-        /// <summary>Declares an exchange with an explicit native-binding requirement.</summary>
-        public OnePageTypeExchangeAbstractionAttribute(bool hasNativeBinding, string? portable = null)
+        // Interface reflection must explicitly include inherited contracts.
+        var contracts = new[] { typeof(T) }.Concat(typeof(T).GetInterfaces());
+        var exists = contracts
+            .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            .Any(property =>
+                property.Name == propertyName &&
+                property.GetIndexParameters().Length == 0 &&
+                property.GetMethod?.IsPublic == true &&
+                property.SetMethod?.IsPublic == true);
+
+        if (!exists)
         {
-            Portable = portable;
-            // This metadata describes the binding; it does not create one.
-            HasNativeBinding = hasNativeBinding;
+            throw new ArgumentException(
+                $"'{propertyName}' must name a public, readable, writable instance property on {typeof(T).FullName}.",
+                nameof(propertyName));
         }
 
-        /// <summary>Gets the portable property name, or null to use the platform property name.</summary>
-        /// <remarks>The current MAUI exchange supports matching property names only.</remarks>
-        public string? Portable { get; }
+        PropertyName = propertyName;
 
-        /// <summary>Gets whether the exchange requires a native binding; defaults to false.</summary>
-        public bool HasNativeBinding { get; } = false;
+        // Metadata only; this does not create a native binding.
+        HasNativeBinding = hasNativeBinding;
     }
+
+    /// <summary>
+    /// Gets the portable contract declaring the exchanged property.
+    /// </summary>
+    public Type PortableType => typeof(T);
+
+    /// <summary>
+    /// Gets the validated portable property name.
+    /// </summary>
+    public string PropertyName { get; }
+
+    /// <summary>
+    /// Gets whether the exchange requires a native binding.
+    /// </summary>
+    public bool HasNativeBinding { get; }
 }
