@@ -6,12 +6,17 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     public class OnePageTypeExchangeAbstractionAttribute : OnePageAttribute
     {
-        public OnePageTypeExchangeAbstractionAttribute(string native, string? portable = null)
+        public OnePageTypeExchangeAbstractionAttribute(string? portable = null)
         {
-            Native = native;
-            Portable = portable ?? native;
+            Portable = portable;
         }
-        public string Native { get; }
-        public string Portable { get; }
+
+        public OnePageTypeExchangeAbstractionAttribute(bool hasNativeBinding, string? portable = null)
+        {
+            Portable = portable;
+            HasNativeBinding = hasNativeBinding;
+        }
+        public string? Portable { get; }
+        public bool HasNativeBinding { get; } = true;
     }
 }
