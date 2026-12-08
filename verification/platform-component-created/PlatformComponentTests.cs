@@ -109,6 +109,7 @@ public sealed class PlatformComponentTests
     private sealed class LifecycleControl : Control, IOnePagePlatformContext
     {
         IOnePagePortableContext IOnePagePlatformContext.PortableContext { get; set; } = null!;
+        public InheritedNativeBinding[] InheritedNativeBindings => [];
         public event EventHandler? PlatformComponentCreated;
         public event PropertyChangedEventHandler? PropertyChanged;
 
