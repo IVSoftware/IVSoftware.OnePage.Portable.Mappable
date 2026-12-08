@@ -25,6 +25,4 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         public IReadOnlyList<Type> Types { get; } = Array.Empty<Type>();
         public IReadOnlyList<string> Names { get; } = Array.Empty<string>();
     }
-
-
 }
