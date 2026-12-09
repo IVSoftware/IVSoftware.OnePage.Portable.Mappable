@@ -19,7 +19,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             Provenance provenance, Func<string, bool> hasNativeBinding)
         {
             if (!ReferenceEquals(platform, PlatformContext) ||
-                string.IsNullOrEmpty(propertyName) ||
+                propertyName is not { Length: > 0 } ||
                 provenance is not (Provenance.Native or Provenance.Bindable or Provenance.Portable) ||
                 FindTypeExchangeProperties(platform, propertyName, hasNativeBinding) is not { } exchange)
             {
