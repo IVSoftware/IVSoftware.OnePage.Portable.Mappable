@@ -21,7 +21,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
     public enum OnePageMappableId { Create }
 
     [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitlyNotApproved)]
-    public abstract class OPMappableImpl
+    public abstract partial class OPMappableImpl
     : IOnePageMappable
     , IOnePagePortableContext
     {
