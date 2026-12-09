@@ -124,5 +124,10 @@ namespace IVSoftware.OnePage.Portable.Mappable.Enums
         /// OnePageNavSearchBar instance (limit 1)
         /// </summary>
         opnsb,
+
+        /// <summary>
+        /// OnePageMenuDrawer instance (limit 1)
+        /// </summary>
+        opmd,
     }
 }
