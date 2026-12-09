@@ -54,6 +54,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
             // A headless Impl is valid when discovery finds no platform type.
             PlatformContext = platformContext;
 
+            XOP.Add(XBA);
+
             // Abstract! No need to claim
             // this.Claim(StdOnePageXAttributeName.opm);
         }
@@ -107,6 +109,22 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = null!;
+
+        public virtual XBoundAttribute XBA
+        {
+            get
+            {
+                if (_xba is null)
+                {
+                    _xba = new XBoundAttribute(
+                        name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
+                        tag: this);
+                }
+                return _xba;
+            }
+        }
+        XBoundAttribute? _xba = null;
+
 
         public virtual Enum DefaultOnePageId
         {
@@ -209,11 +227,20 @@ namespace IVSoftware.OnePage.Portable.Mappable
             [Careful("Explicit call only")]
             private set
             {
-                if (!Equals(_platformContext, value))
+                if (value is null)
+                {
+                    this.ThrowFramework<InvalidOperationException>($"{nameof(PlatformContext)} cannot be affirmatively set to null.");
+                }
+                else if (_platformContext is not null)
+                {
+                    this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                }
+                else
                 {
                     PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
                     PlatformContext?.PlatformComponentCreated -= OnPlatformComponentCreated;
                     _platformContext = value;
+                    this.ProvisionPlatformContext(value);
                     PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
                     PlatformContext?.PlatformComponentCreated += OnPlatformComponentCreated;
                     // Offline dequeue is a consequence of INPC on PlatformContext

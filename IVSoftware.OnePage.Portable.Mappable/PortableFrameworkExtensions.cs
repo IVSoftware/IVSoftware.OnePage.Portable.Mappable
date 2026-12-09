@@ -10,6 +10,7 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
 using System.Xml.Linq;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
+using IVSoftware.Portable.Common.Attributes;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -21,49 +22,37 @@ public static partial class PortableFrameworkExtensions
     /// <summary>
     /// Finds the first direct XOP binding whose Tag references the supplied mappable or its current platform peer.
     /// </summary>
-    /// <remarks>
-    /// Matches by reference and returns null when neither object is bound on this XOP.
-    ///
-    /// Prefer TryUpgradePlatformTags when attaching a platform peer. It refreshes all
-    /// lateral tags on the XOP in one pass, so each binding points to its current
-    /// platform peer when available. Updating tags in place preserves the original
-    /// attributes and keeps a shared XOP from being only partially upgraded.
-    /// </remarks>
-    [Obsolete("For platform tag upgrades, use TryUpgradePlatformTags.")]
-    public static XBoundAttribute? ReverseLookupXBA(this XElement @this, IOnePageMappable opm)
+    public static XBoundAttribute? ReverseLookupXBA(this IOnePageMappable @this)
     {
-        var platform = opm.PlatformContext;
-
-        return @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault(attribute =>
-            ReferenceEquals(attribute.Tag, opm) ||
-            (platform is not null && ReferenceEquals(attribute.Tag, platform)));
-    }
-
-    /// <summary>
-    /// Upgrades direct XOP bindings to their current platform peers and returns true if any tag changed.
-    /// </summary>
-    public static bool TryUpgradePlatformTags(this XElement xop)
-    {
-        var changed = false;
-
-        foreach (var attribute in xop.Attributes().OfType<XBoundAttribute>())
+        foreach(var xba in @this.XOP.Attributes().OfType<XBoundAttribute>())
         {
-            var tag = attribute.Tag;
-            var platform = tag switch
+            if(ReferenceEquals(@this, xba.Tag))
             {
-                IOnePagePlatformContext ui => ui.PortableContext?.PlatformContext,
-                IOnePageMappable mappable => mappable.PlatformContext,
-                _ => null,
-            };
-
-            if (platform is not null && !ReferenceEquals(tag, platform))
+                return xba;
+            }
+            if(@this is IOnePagePlatformContext platformContext && ReferenceEquals(platformContext.PortableContext, xba.Tag))
             {
-                attribute.Tag = platform;
-                changed = true;
+                return xba;
+            }
+            if(@this is IOnePagePortableContext portableContext && ReferenceEquals(portableContext.PlatformContext, xba.Tag))
+            {
+                return xba;
             }
         }
+        return null;
+    }
 
-        return changed;
+    public static void ProvisionPlatformContext(this IOnePageMappable @this, IOnePagePlatformContext platformContext, string? name = null)
+    {
+        if (@this.ReverseLookupXBA() is XBoundAttribute xba)
+        {
+            xba.Tag = platformContext;
+            xba.Value = name ?? $"[{platformContext.GetType().Name}]";
+        }
+        else
+        {
+            @this.XOP.SetBoundAttributeValue(platformContext);
+        }
     }
 
     /// <summary>

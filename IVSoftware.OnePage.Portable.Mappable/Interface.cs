@@ -29,7 +29,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Auto-generated IDs remain mutable until replaced.  
         /// An ID is considered immutable when: XOP.Parent is not null && !OnePageId.IsAuto().
         /// </remarks>
+        [OnePageImmutable]
         Enum OnePageId { get; set; }
+
+        XBoundAttribute XBA { get; }
 
         /// <summary>
         /// The XElement that contains OnePage identity information
@@ -68,7 +71,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <remarks>
         /// Implement this property explicitly.
         /// </remarks>
-        [Careful("Explicit call only")]
+        [OnePageImmutable, OnePageGuidance("Explicit call site is recommended.")]
         IOnePagePlatformContext? PlatformContext { get; set; }
 
         /// <summary>
@@ -98,7 +101,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <remarks>
         /// Implement this property explicitly.
         /// </remarks>
-        [Careful("Explicit call only")]
+        [OnePageImmutable, OnePageGuidance("Explicit call site is recommended.")]
         IOnePagePortableContext PortableContext { get; set; }
     }
 
