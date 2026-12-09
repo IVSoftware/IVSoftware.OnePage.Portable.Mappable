@@ -19,9 +19,16 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
             GlyphName = glyph.GetCssNameAttribute()?.Name ?? glyph.ToString();
         }
 
+        public OnePageGlyphAttribute(char literal)
+        {
+            Symbol = literal;
+        }
+
         /// <summary>
         /// Retains the catalog owner independently of the decorated OnePage identity.
         /// </summary>
         public override Type GlyphType => typeof(TGlyph);
+
+        public char Symbol { get; }
     }
 }
