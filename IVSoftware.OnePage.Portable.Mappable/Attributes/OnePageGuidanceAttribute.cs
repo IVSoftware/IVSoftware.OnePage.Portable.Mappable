@@ -8,4 +8,8 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
     {
         public string Guidance => guidance;
     }
+    public class OnePageSnippetGuidanceAttribute(string guidance) : OnePageAttribute
+    {
+        public string Guidance => guidance;
+    }
 }
