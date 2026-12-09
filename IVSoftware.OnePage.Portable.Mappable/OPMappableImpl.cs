@@ -438,6 +438,15 @@ namespace IVSoftware.OnePage.Portable.Mappable
             #endregion L o c a l F x
         }
 
+        void IOnePagePortableContext.RaiseEvent<T>(object? sender, T e)
+        {
+            OnPlatformContextRaiseEvent(sender, e);
+        }
+
+        protected virtual void OnPlatformContextRaiseEvent<T>(object? sender, T e, [CallerMemberName] string? caller = null)
+        { }
+
+
         /// <summary>
         /// Peers must maintain separate events. Either must function without the other.
         /// </summary>

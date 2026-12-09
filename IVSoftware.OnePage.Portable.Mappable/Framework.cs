@@ -4,6 +4,7 @@ using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
@@ -210,7 +211,7 @@ public static partial class Framework
     /// <summary>
     /// Fluently broadcast arguments with the framework name as sender and returns them after dispatch.
     /// </summary>
-    public static T RaiseEvent<T>(T args) where T : EventArgs
+    public static T RaiseEvent<T>(T args, [CallerMemberName] string? caller = null) where T : EventArgs
         => RaiseEvent(nameof(Framework), args);
 
     /// <summary>
@@ -219,7 +220,7 @@ public static partial class Framework
     /// <remarks>
     /// The dedicated handler can update the arguments before general subscribers receive them.
     /// </remarks>
-    public static T RaiseEvent<T>(object sender, T args) where T : EventArgs
+    public static T RaiseEvent<T>(object sender, T args, [CallerMemberName] string? caller = null) where T : EventArgs
     {
         EventHandler? handler;
         lock (_eventHandlerGate)

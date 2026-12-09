@@ -9,6 +9,7 @@ using IVSoftware.Portable.Xml.Linq;
 using Newtonsoft.Json.Converters;
 using System.Collections;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 
@@ -71,13 +72,17 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <remarks>
         /// Implement this property explicitly.
         /// </remarks>
-        [OnePageImmutable, OnePageGuidance("Explicit call site is recommended.")]
+        [OnePageImmutable]
+        [OnePageGuidance("Explicit call site is recommended.")]
         IOnePagePlatformContext? PlatformContext { get; set; }
 
         /// <summary>
         /// Retains the shared per-property authority providers for this peer pair.
         /// </summary>
         PCIAuthorityDictionary PCIAuthorities { get; }
+
+        [OnePageGuidance("Explicit call site is recommended.")]
+        void RaiseEvent<T>(object? sender, T e);
     }
 
     /// <summary>
