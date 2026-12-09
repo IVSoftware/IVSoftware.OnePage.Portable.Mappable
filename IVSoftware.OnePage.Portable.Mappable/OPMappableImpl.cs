@@ -237,6 +237,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         if (ReferenceEquals(value, _platformContext))
                         {   /* G T K */
                             // Benign reentry.
+                            // Bilateral construction is essentially a token ring
+                            // where the circularity stops here.
                         }
                         else
                         {
