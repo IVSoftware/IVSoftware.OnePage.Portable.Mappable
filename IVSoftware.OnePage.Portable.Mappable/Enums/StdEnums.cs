@@ -118,7 +118,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Enums
         /// <summary>
         /// OnePageClickableStack instance (limit 1)
         /// </summary>
-        opcstk,
+        opstk,
 
         /// <summary>
         /// OnePageNavSearchBar instance (limit 1)

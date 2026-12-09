@@ -35,6 +35,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
+            XOP.Add(XBA);
             if (platformContext is null)
             {                
                 if (Framework.RaiseEvent(new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
@@ -53,8 +54,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
             // A headless Impl is valid when discovery finds no platform type.
             PlatformContext = platformContext;
-
-            XOP.Add(XBA);
 
             // Abstract! No need to claim
             // this.Claim(StdOnePageXAttributeName.opm);
@@ -231,20 +230,30 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     this.ThrowFramework<InvalidOperationException>($"{nameof(PlatformContext)} cannot be affirmatively set to null.");
                 }
-                else if (_platformContext is not null)
-                {
-                    this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
-                }
                 else
                 {
-                    PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
-                    PlatformContext?.PlatformComponentCreated -= OnPlatformComponentCreated;
-                    _platformContext = value;
-                    this.ProvisionPlatformContext(value);
-                    PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
-                    PlatformContext?.PlatformComponentCreated += OnPlatformComponentCreated;
-                    // Offline dequeue is a consequence of INPC on PlatformContext
-                    OnPropertyChanged();
+                    if (_platformContext is not null)
+                    {
+                        if (ReferenceEquals(value, _platformContext))
+                        {   /* G T K */
+                            // Benign reentry.
+                        }
+                        else
+                        {
+                            this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+                        }
+                    }
+                    else
+                    {
+                        PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
+                        PlatformContext?.PlatformComponentCreated -= OnPlatformComponentCreated;
+                        _platformContext = value;
+                        this.ProvisionPlatformContext(value);
+                        PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
+                        PlatformContext?.PlatformComponentCreated += OnPlatformComponentCreated;
+                        // Offline dequeue is a consequence of INPC on PlatformContext
+                        OnPropertyChanged();
+                    }
                 }
             }
         }
