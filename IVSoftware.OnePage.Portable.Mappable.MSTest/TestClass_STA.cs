@@ -12,7 +12,7 @@ using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.MSTest
 {
-    [TestClass, Agent(AgentGuidance.ExplicitApproval)]
+    [TestClass, Agent(AgentGuidance.ExplicitlyNotApproved)]
     public sealed class TestClass_STA
     {
         [TestMethod]
