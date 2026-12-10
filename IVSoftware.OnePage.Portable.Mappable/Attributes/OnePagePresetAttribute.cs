@@ -13,4 +13,10 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
         }
         public Type Value { get; set; }
     }
+
+    [AttributeUsage(AttributeTargets.Field)]
+    public sealed class OnePagePresetAttribute<T> : OnePageAttribute
+    {
+        public Type Value => typeof(T);
+    }
 }
