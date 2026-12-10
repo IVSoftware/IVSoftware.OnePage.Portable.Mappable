@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Attributes
 {
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class OnePagePresetAttribute : OnePageAttribute
+    public class OnePagePresetAttribute : OnePageAttribute
     {
         public OnePagePresetAttribute(Type buttons)
         {
@@ -15,8 +15,11 @@ namespace IVSoftware.OnePage.Portable.Mappable.Attributes
     }
 
     [AttributeUsage(AttributeTargets.Field)]
-    public sealed class OnePagePresetAttribute<T> : OnePageAttribute
+    public sealed class OnePagePresetAttribute<T> : OnePagePresetAttribute
     {
-        public Type Value => typeof(T);
+        /// <summary>
+        /// Supplies the configuration type through the shared preset attribute contract.
+        /// </summary>
+        public OnePagePresetAttribute() : base(typeof(T)) { }
     }
 }
