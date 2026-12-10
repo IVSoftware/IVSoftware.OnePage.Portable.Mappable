@@ -1,4 +1,5 @@
-using IVSoftware.OnePage.Portable.Mappable.Common;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 

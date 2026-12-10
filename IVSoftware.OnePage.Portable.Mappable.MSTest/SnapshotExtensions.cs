@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 namespace IVSoftware.OnePage.Portable.MSTest
 {
     /// <summary>

@@ -1,4 +1,5 @@
-﻿using Android.App;
+﻿using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using Android.App;
 using Android.Content.PM;
 using Android.OS;
 

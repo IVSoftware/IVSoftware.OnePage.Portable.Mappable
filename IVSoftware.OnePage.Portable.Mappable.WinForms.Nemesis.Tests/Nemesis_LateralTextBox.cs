@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Events;
@@ -35,7 +37,7 @@ public sealed class Nemesis_LateralTextBox : TextBox, IOnePagePlatformContext, I
     IOnePagePortableContext IOnePageMappable.PortableContext => (IOnePagePortableContext)PortableContext;
     public IOnePagePlatformContext PlatformContext => this;
     public XElement XOP => PortableContext.XOP;
-    public DualKeyLookup? DKL => PortableContext.DKL;
+    public IOnePageDualKeyLookup? DKL => PortableContext.DKL;
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Enum OnePageId
     {

@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using System.Globalization;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Collections;

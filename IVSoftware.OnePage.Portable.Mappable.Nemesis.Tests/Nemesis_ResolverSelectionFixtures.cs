@@ -1,3 +1,6 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Attributes;
@@ -117,7 +120,7 @@ public static class Nemesis_ResolverSelectionFixtures
         public Enum OnePageId { get; set; } = ConventionalOrigin.Interface;
         public XElement XOP { get; } = new("fixture");
         public XElement PXOP { get; set; }
-        public DualKeyLookup? DKL => null;
+        public IOnePageDualKeyLookup? DKL => null;
         public PCIAuthorityDictionary PCIAuthorities { get; } = new();
         public IOnePagePortableContext? PortableContext
         {

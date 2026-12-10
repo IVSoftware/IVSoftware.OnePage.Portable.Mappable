@@ -1,8 +1,10 @@
+using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Mappable;
 using System.Reflection;
-using IVSoftware.OnePage.Portable.Mappable.Attributes;
-using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
-using IVSoftware.OnePage.Portable.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
@@ -254,27 +256,6 @@ public static partial class PortableFrameworkExtensions
                 : null;
         }
     }
-
-    /// <summary>
-    /// - Retrieves a OnePage attribute applied to an Enum member, or null if not found.
-    /// - Throws if multiple attributes of type TAttr are applied to the same Enum member.
-    /// - To retrieve intentional multiple attributes, call GetOnePageAttributes() instead.
-    /// </summary>
-    public static TAttr? GetOnePageAttribute<TAttr>(this Enum opid)
-        where TAttr : OnePageAttribute
-        => opid
-            .GetType()
-            .GetField(opid.ToString())
-            ?.GetCustomAttributes<TAttr>()
-            .SingleOrDefault();
-
-    /// <summary>
-    /// Retrieves a OnePage attribute applied to a type, typically an Enum type used in OnePage configuration.
-    /// Returns null if the attribute is not found.
-    /// </summary>
-    public static TAttr? GetOnePageAttribute<TAttr>(this Type enumType)
-        where TAttr : OnePageAttribute
-        => enumType.GetCustomAttribute<TAttr>(inherit: false);
 
     /// <summary>
     /// Return T from a class or an enum OnePageAttribute<T>, or null if absent.

@@ -79,4 +79,7 @@
     <Folder Include="Util\NewFolder\" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <ItemGroup>
+    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" />
+  </ItemGroup>
 </Project>

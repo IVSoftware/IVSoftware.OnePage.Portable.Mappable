@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 namespace IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests;
 
 /// <summary>

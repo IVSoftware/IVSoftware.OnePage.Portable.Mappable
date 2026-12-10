@@ -1,4 +1,6 @@
-﻿using System;
+﻿using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using System;
 using System.Windows.Input;
 
 namespace IVSoftware.OnePage.Portable.Mappable

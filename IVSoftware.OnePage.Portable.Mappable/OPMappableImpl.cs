@@ -1,8 +1,11 @@
-using IVSoftware.OnePage.Portable.Mappable.Attributes;
-using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.PCI;
-using IVSoftware.OnePage.Portable.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
@@ -11,14 +14,10 @@ using Newtonsoft.Json;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Mappable.Enums.StdOnePageXElementName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
-    /// <summary>
-    /// Seeds temporary mappable identities before a declared OPID is assigned.
-    /// </summary>
-    public enum OnePageMappableId { Create }
 
     [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitlyNotApproved)]
     public abstract partial class OPMappableImpl
@@ -316,13 +315,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Immutable once set. Never bind this to XOP.
         /// </summary>
-        public DualKeyLookup? DKL
+        public IOnePageDualKeyLookup? DKL
         {
             get
             {
                 if (_dkl is null)
                 {
-                    _dkl = XOP.AncestorOfType<DualKeyLookup>();
+                    _dkl = XOP.AncestorOfType<Collections.OPDualKeyLookupImpl>();
                     if (_dkl is not null)
                     {
                         OnPropertyChanged();
@@ -332,12 +331,14 @@ namespace IVSoftware.OnePage.Portable.Mappable
             }
         }
 
-        DualKeyLookup? _dkl = null;
+        Collections.OPDualKeyLookupImpl? _dkl = null;
 
         /// <summary>
         /// Retains the single authority dictionary shared with the platform peer.
         /// </summary>
         public PCIAuthorityDictionary PCIAuthorities { get; } = new();
+
+        IOnePagePCIAuthorityDictionary IOnePagePortableContext.PCIAuthorities => PCIAuthorities;
 
         /// <summary>
         /// Raises a local notification for a property owned by this instance.

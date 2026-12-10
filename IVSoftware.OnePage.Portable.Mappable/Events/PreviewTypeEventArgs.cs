@@ -1,7 +1,8 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Mappable;
-using IVSoftware.OnePage.Portable.Mappable.Attributes;
-using IVSoftware.OnePage.Portable.Mappable.Common;
-using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Collections.Concurrent;

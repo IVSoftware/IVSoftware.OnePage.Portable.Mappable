@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using System;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Events;

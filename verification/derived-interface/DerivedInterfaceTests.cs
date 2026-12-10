@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Mappable;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SharedCommon = IVSoftware.Portable.Common.Common;

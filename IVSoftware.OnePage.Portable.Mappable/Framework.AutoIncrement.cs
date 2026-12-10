@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class Framework

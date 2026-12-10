@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Common;
 using IVSoftware.OnePage.Portable.Enums;
 using IVSoftware.OnePage.Portable.Events;

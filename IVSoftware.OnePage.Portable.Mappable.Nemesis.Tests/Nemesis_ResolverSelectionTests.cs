@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Disposable;

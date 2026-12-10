@@ -1,4 +1,5 @@
-﻿namespace IVSoftware.OnePage.WinForms.Prisma.Demo
+﻿using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+namespace IVSoftware.OnePage.WinForms.Prisma.Demo
 {
     partial class Form1
     {

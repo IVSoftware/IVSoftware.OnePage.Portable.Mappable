@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 namespace IVSoftware.OnePage.Portable.Mappable.Collections
 {
     /// A dictionary that tolerates missing keys by returning default(TValue) instead of throwing,  

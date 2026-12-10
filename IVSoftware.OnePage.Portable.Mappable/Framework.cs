@@ -1,3 +1,6 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.Util;
 using IVSoftware.Portable.Common.Exceptions;
@@ -14,6 +17,21 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 /// </summary>
 public static partial class Framework
 {
+    /// <summary>
+    /// Substitutes the OnePage lookup when XBoundObject first binds an empty lookup.
+    /// </summary>
+    private static void OnObjectBound(object? sender, ObjectBoundEventArgs e)
+    {
+        if (e.BoundObject is XBoundAttribute attribute &&
+            attribute.Tag is DualKeyLookup lookup &&
+            lookup.GetType() == typeof(DualKeyLookup))
+        {
+            var replacement = new Collections.OPDualKeyLookupImpl();
+            foreach (var key in lookup.EnumKeys) replacement[key] = lookup[key];
+            attribute.Tag = replacement;
+        }
+    }
+
     public static XElement Model
     {
         get

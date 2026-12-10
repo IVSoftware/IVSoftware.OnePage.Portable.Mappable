@@ -1,3 +1,7 @@
+using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using IVSoftware.OnePage.Portable.Attributes;
 using IVSoftware.OnePage.Portable.Events;
 using IVSoftware.Portable.Common.Attributes;
@@ -158,7 +162,7 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
                 set => ((IOnePageMappable)PortableContext).PXOP = value;
             }
 
-            public DualKeyLookup? DKL => ((IOnePageMappable)PortableContext).DKL;
+            public IOnePageDualKeyLookup? DKL => ((IOnePageMappable)PortableContext).DKL;
 
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 

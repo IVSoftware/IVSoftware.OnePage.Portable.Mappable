@@ -1,3 +1,6 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using System.ComponentModel;
 using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Events;
@@ -47,7 +50,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
         get => _portable.PXOP;
         set => _portable.PXOP = value;
     }
-    public DualKeyLookup? DKL => _portable.DKL;
+    public IOnePageDualKeyLookup? DKL => _portable.DKL;
     public IOnePagePortableContext PortableContext => _portable;
     public IOnePagePlatformContext PlatformContext => this;
     IOnePagePortableContext? IOnePagePlatformContext.PortableContext

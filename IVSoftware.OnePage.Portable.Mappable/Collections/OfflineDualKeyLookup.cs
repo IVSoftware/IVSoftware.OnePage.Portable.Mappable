@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.Portable.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Collections
@@ -9,5 +10,5 @@ namespace IVSoftware.OnePage.Portable.Mappable.Collections
     /// Values written during XOP creation transfer to the main DKL on admission;
     /// the offline binding can then be discarded.
     /// </remarks>
-    public class OfflineDualKeyLookup : DualKeyLookup { }
+    public class OfflineDualKeyLookup : OPDualKeyLookupImpl { }
 }
