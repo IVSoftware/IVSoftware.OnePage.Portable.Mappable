@@ -443,7 +443,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             OnPlatformContextRaiseEvent(sender, e);
         }
 
-        protected virtual void OnPlatformContextRaiseEvent<T>(object? sender, T e, [CallerMemberName] string? caller = null)
+        protected virtual void OnPlatformContextRaiseEvent<T>(object? sender, T e)
         { }
 
 
