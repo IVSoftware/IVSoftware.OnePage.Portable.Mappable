@@ -369,7 +369,8 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static T PreferPlatformContext<T>(this IOnePageMappable lateral)
+    public static T AsTolerantPlatformContext<T>(this T lateral)
+        where T : IOnePageMappable
     {
         // A platform lateral already represents the preferred endpoint.
         if (lateral is IOnePagePlatformContext)
@@ -385,7 +386,7 @@ public static partial class PortableFrameworkExtensions
         }
 
         // Preserve the original endpoint when no platform lateral is attached.
-        return (T)lateral;
+        return lateral;
     }
 
     /// <summary>
@@ -394,7 +395,8 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static IOnePageMappable AsPlatformContext(this IOnePageMappable lateral)
+    public static T AsInsistentPlatformContext<T>(this T lateral)
+        where T : IOnePageMappable
     {
         // A platform lateral already represents the preferred endpoint.
         if (lateral is IOnePagePlatformContext)
@@ -406,7 +408,7 @@ public static partial class PortableFrameworkExtensions
         if (lateral is IOnePagePortableContext portableContext &&
             portableContext.PlatformContext is IOnePageMappable validRedirect)
         {
-            return validRedirect;
+            return (T)validRedirect;
         }
 
         // Preserve the original endpoint when no platform lateral is attached.
