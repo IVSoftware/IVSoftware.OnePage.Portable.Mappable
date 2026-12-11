@@ -186,6 +186,17 @@ public static partial class PortableFrameworkExtensions
     }
 
     /// <summary>
+    /// Fluently adds XOP to PXOP
+    /// </summary>
+    public static XElement WithAddLast(
+        this XElement @this,
+        XElement pxop)
+    {
+        pxop.Add(@this);
+        return @this;
+    }
+
+    /// <summary>
     /// Returns the most-derived IOnePageMappable interface type for this instance.
     /// </summary>
     /// <param name="throw">If true, throws when no valid interface is found.</param>
@@ -369,24 +380,30 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static T AsTolerantPlatformContext<T>(this T lateral)
-        where T : IOnePageMappable
+    public static TInterface AsTolerantPlatformContext<TInterface>(this TInterface iopm)
+        where TInterface : IOnePageMappable
     {
-        // A platform lateral already represents the preferred endpoint.
-        if (lateral is IOnePagePlatformContext)
+        if (!typeof(TInterface).IsInterface)
         {
-            return (T)lateral;
+            iopm.ThrowHard<ArgumentException>(
+                $"Expecting an interface. Received concrete class {typeof(TInterface).Name}.");
+        }
+
+        // A platform lateral already represents the preferred endpoint.
+        if (iopm is IOnePagePlatformContext)
+        {
+            return (TInterface)iopm;
         }
 
         // Follow the portable peer's existing bilateral connection.
-        if (lateral is IOnePagePortableContext portableContext &&
+        if (iopm is IOnePagePortableContext portableContext &&
             portableContext.PlatformContext is IOnePageMappable validRedirect)
         {
-            return (T)validRedirect;
+            return (TInterface)validRedirect;
         }
 
         // Preserve the original endpoint when no platform lateral is attached.
-        return lateral;
+        return iopm;
     }
 
     /// <summary>
@@ -395,24 +412,30 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static T AsInsistentPlatformContext<T>(this T lateral)
-        where T : IOnePageMappable
+    public static TInterface AsInsistentPlatformContext<TInterface>(this TInterface iopm)
+        where TInterface : IOnePageMappable
     {
-        // A platform lateral already represents the preferred endpoint.
-        if (lateral is IOnePagePlatformContext)
+        if (!typeof(TInterface).IsInterface)
         {
-            return lateral;
+            iopm.ThrowHard<ArgumentException>(
+                $"Expecting an interface. Received concrete class {typeof(TInterface).Name}.");
+        }
+
+        // A platform lateral already represents the preferred endpoint.
+        if (iopm is IOnePagePlatformContext)
+        {
+            return iopm;
         }
 
         // Follow the portable peer's existing bilateral connection.
-        if (lateral is IOnePagePortableContext portableContext &&
+        if (iopm is IOnePagePortableContext portableContext &&
             portableContext.PlatformContext is IOnePageMappable validRedirect)
         {
-            return (T)validRedirect;
+            return (TInterface)validRedirect;
         }
 
         // Preserve the original endpoint when no platform lateral is attached.
-        lateral.ThrowHard<InvalidCastException>($"Expecting {lateral.GetType()} resolves to PlatformContext.");
-        return lateral;
+        iopm.ThrowHard<InvalidCastException>($"Expecting {iopm.GetType()} resolves to PlatformContext.");
+        return iopm;
     }
 }
