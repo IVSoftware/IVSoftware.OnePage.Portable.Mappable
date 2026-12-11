@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
 using IVSoftware.Portable.Common.Attributes;
+using System.ComponentModel;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -195,6 +196,14 @@ public static partial class PortableFrameworkExtensions
         pxop.Add(@this);
         return @this;
     }
+
+    /// <summary>
+    /// Gets [Description] or name of member
+    /// </summary>
+    public static string ToText(this Enum @this, bool toFullKey = false) =>
+        @this.GetCustomAttribute<DescriptionAttribute>()?.Description
+        ?? (toFullKey ? @this.ToFullKey() : @this.ToString());
+
 
     /// <summary>
     /// Returns the most-derived IOnePageMappable interface type for this instance.
