@@ -189,9 +189,9 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         /// <summary>
         ///  Fluent self-raise.
         /// </summary>
-        public static PreviewTypeEventArgs Raise(PreviewTypeEventArgs e, bool @throw = false)
+        public static PreviewTypeEventArgs Raise(FrameworkEventSender? sender, PreviewTypeEventArgs e, bool @throw = false)
         {
-            return global::IVSoftware.OnePage.Portable.Mappable.Framework.RaiseEvent(e);
+            return Framework.RaiseEvent(sender, e);
         }
 
         /// <summary>

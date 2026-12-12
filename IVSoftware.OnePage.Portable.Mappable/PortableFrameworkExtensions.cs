@@ -447,4 +447,10 @@ public static partial class PortableFrameworkExtensions
         iopm.ThrowHard<InvalidCastException>($"Expecting {iopm.GetType()} resolves to PlatformContext.");
         return iopm;
     }
+
+    public static FrameworkEventSender AsFrameworkEventSender(this object? sender, Enum eventId)
+        => new(sender, eventId);
+
+    public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
+        => sender.AsFrameworkEventSender((Enum)eventId);
 }

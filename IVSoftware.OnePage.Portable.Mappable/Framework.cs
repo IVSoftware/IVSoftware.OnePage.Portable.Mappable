@@ -154,7 +154,7 @@ public static partial class Framework
 
         foreach (var xop in affectedXops)
         {
-            RaiseEvent(xop, eventArgs);
+            RaiseEvent(xop.AsFrameworkEventSender((Enum)FrameworkEvent.XElementChanged), eventArgs);
         }
     }
 
@@ -227,18 +227,12 @@ public static partial class Framework
     public static event EventHandler? FrameworkEventRaised;
 
     /// <summary>
-    /// Fluently broadcast arguments with the framework name as sender and returns them after dispatch.
-    /// </summary>
-    public static T RaiseEvent<T>(T args, [CallerMemberName] string? caller = null) where T : EventArgs
-        => RaiseEvent(nameof(Framework), args);
-
-    /// <summary>
     /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
     /// </summary>
     /// <remarks>
     /// The dedicated handler can update the arguments before general subscribers receive them.
     /// </remarks>
-    public static T RaiseEvent<T>(object sender, T args, [CallerMemberName] string? caller = null) where T : EventArgs
+    public static T RaiseEvent<T>(FrameworkEventSender? sender, T args, [CallerMemberName] string? caller = null) where T : EventArgs
     {
         EventHandler? handler;
         lock (_eventHandlerGate)
@@ -259,7 +253,11 @@ public static partial class Framework
             if (!Equals(_frameworkState, value))
             {
                 _frameworkState = value;
-                RaiseEvent(new PropertyChangedEventArgs(nameof(FrameworkState)));
+                RaiseEvent(
+                    new(
+                        nameof(Framework), 
+                        FrameworkEvent.PropertyChanged), 
+                    new PropertyChangedEventArgs(nameof(FrameworkState)));
             }
         }
     }

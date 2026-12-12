@@ -37,7 +37,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             XOP.Add(XBA);
             if (platformContext is null)
             {                
-                if (Framework.RaiseEvent(new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
+                if (Framework.RaiseEvent(this.AsFrameworkEventSender((Enum)FrameworkEvent.PreviewType), new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
                 {
                     if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
                     {
@@ -53,6 +53,16 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
             // A headless Impl is valid when discovery finds no platform type.
             PlatformContext = platformContext;
+
+            Framework.FrameworkEventRaised += (sender, e) =>
+            {
+                switch (sender)
+                {
+                    case FrameworkEvent.BackNavigate:
+
+                        break;
+                }
+            };
 
             // Abstract! No need to claim
             // this.Claim(StdOnePageXAttributeName.opm);

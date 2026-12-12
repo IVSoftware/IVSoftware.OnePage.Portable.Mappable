@@ -7,5 +7,8 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
     public enum FrameworkEvent
     {
         BackNavigate,
+        PropertyChanged,
+        XElementChanged,
+        PreviewType,
     }
 }
