@@ -389,7 +389,7 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static TInterface AsTolerantPlatformContext<TInterface>(this TInterface iopm)
+    public static TInterface AsTolerantPlatformContext<[InterfaceOnly] TInterface>(this TInterface iopm)
         where TInterface : IOnePageMappable
     {
         if (!typeof(TInterface).IsInterface)
@@ -421,7 +421,7 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static TInterface AsInsistentPlatformContext<TInterface>(this TInterface iopm)
+    public static TInterface AsInsistentPlatformContext<[InterfaceOnly] TInterface>(this TInterface iopm)
         where TInterface : IOnePageMappable
     {
         if (!typeof(TInterface).IsInterface)

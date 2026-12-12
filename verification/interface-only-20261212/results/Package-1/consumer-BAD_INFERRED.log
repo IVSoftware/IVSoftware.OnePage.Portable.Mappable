@@ -1,0 +1,9 @@
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\interface-only-20261212\Consumer\Program.cs(32,55): error OPMAP001: Type argument 'Concrete' must be an interface or an [InterfaceOnly] forwarding parameter for 'TInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\interface-only-20261212\Consumer\Consumer.csproj]
+
+Build FAILED.
+
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\interface-only-20261212\Consumer\Program.cs(32,55): error OPMAP001: Type argument 'Concrete' must be an interface or an [InterfaceOnly] forwarding parameter for 'TInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\interface-only-20261212\Consumer\Consumer.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:02.40

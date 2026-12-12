@@ -60,3 +60,37 @@ Consumers of this source revision must update imports from the former shared roo
 
 The MAUI Mappable assembly registers these portable namespaces with the common
 OnePage XAML URI. This portable package retains no MAUI dependency.
+
+
+## Interface-only lateral resolution
+
+`AsTolerantPlatformContext<TInterface>` and `AsInsistentPlatformContext<TInterface>`
+require TInterface itself to be an interface. Their generic parameters carry
+`[InterfaceOnly]`, supplied by `IVSoftware.OnePage.Portable.Interface.Mappable.Attributes`.
+Runtime lateral selection, identity and guards are unchanged.
+
+The NuGet includes a C# analyzer at `analyzers/dotnet/cs/`. Normal PackageReference
+consumers receive OPMAP001 automatically as an enabled-by-default error; they do
+not install another package. This is an additional source check, not a CLR generic
+constraint. Explicitly disabling analyzers or suppressing the diagnostic bypasses
+the build-time check; the existing runtime guards remain.
+
+```csharp
+peer.AsTolerantPlatformContext<IOnePageMappable>(); // Valid interface argument.
+// A concrete-typed receiver infers a concrete TInterface and produces OPMAP001:
+// concretePeer.AsTolerantPlatformContext();
+```
+
+Casting the result does not change generic inference. Use an explicit interface
+argument or an interface-typed receiver. A forwarding generic parameter must also
+carry `[InterfaceOnly]`; an ordinary interface constraint is insufficient because
+it permits concrete implementations. The marker may also protect containing-type
+parameters so a generic wrapper cannot bypass the rule.
+
+The analyzer targets netstandard2.0 and Roslyn 4.8 (VS 2022 17.8 / .NET 8 or newer).
+ProjectReference consumers do not automatically inherit analyzer references; source
+builds must explicitly reference the analyzer project with OutputItemType=Analyzer
+and ReferenceOutputAssembly=false. Package consumers need no such wiring.
+
+Release note: compiling previously invalid concrete lateral calls now fails earlier
+with OPMAP001. This increment supplies no automatic code fix and changes no routing.

@@ -82,4 +82,11 @@
   <ItemGroup>
     <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Build-time tooling only; Roslyn is not a runtime package dependency. -->
+    <ProjectReference Include="../IVSoftware.OnePage.Portable.Mappable.Analyzers/IVSoftware.OnePage.Portable.Mappable.Analyzers.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="../IVSoftware.OnePage.Portable.Mappable.Analyzers/bin/$(Configuration)/netstandard2.0/IVSoftware.OnePage.Portable.Mappable.Analyzers.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs/" Visible="false" />
+  </ItemGroup>
 </Project>
