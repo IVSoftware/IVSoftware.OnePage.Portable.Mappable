@@ -11,7 +11,9 @@ using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using Newtonsoft.Json;
+using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
@@ -54,21 +56,93 @@ namespace IVSoftware.OnePage.Portable.Mappable
             // A headless Impl is valid when discovery finds no platform type.
             PlatformContext = platformContext;
 
-            Framework.FrameworkEventRaised += (sender, e) =>
-            {
-                switch (sender)
-                {
-                    case FrameworkEvent.BackNavigate:
-                        OnBackNavigate(sender, e);
-                        break;
-                }
-            };
+            _frameworkEventRegistrationReady = true;
+            UpdateFrameworkEventSubscription();
 
             // Abstract! No need to claim
             // this.Claim(StdOnePageXAttributeName.opm);
         }
 
+        /// <summary>
+        /// Dispatches only events declared by this instance's class or OnePage identity.
+        /// </summary>
+        protected virtual void OnFrameworkEvent(FrameworkEventSender sender, EventArgs e)
+        {
+            switch (sender.EventId)
+            {
+                case FrameworkEvent.BackNavigate:
+                    OnBackNavigate(sender, e);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Handles Back navigation for instances that explicitly declare that event.
+        /// </summary>
         protected virtual void OnBackNavigate(object sender, EventArgs e) { }
+
+        private static readonly ConcurrentDictionary<MemberInfo, Enum[]> _frameworkEventDeclarations = new();
+        private HashSet<Enum>? _frameworkEventIds;
+        private EventHandler? _frameworkEventHandler;
+        private bool _frameworkEventRegistrationReady;
+
+        /// <summary>
+        /// Retains one subscription only while the class or assigned identity declares framework events.
+        /// </summary>
+        /// <remarks>
+        /// Declarations are cached by type or member; instance registration is refreshed after identity assignment.
+        /// The subscription lasts with the opted-in instance and is removed if its declarations become empty.
+        /// </remarks>
+        private void UpdateFrameworkEventSubscription()
+        {
+            if (!_frameworkEventRegistrationReady) return;
+
+            HashSet<Enum>? declarations = null;
+            localInclude(GetType(), ref declarations);
+            if (_onePageId is { } opid)
+            {
+                localInclude(opid.GetType(), ref declarations);
+                if (opid.GetType().GetField(opid.ToString()) is { } member)
+                    localInclude(member, ref declarations);
+            }
+            _frameworkEventIds = declarations;
+
+            if (declarations is not null)
+            {
+                if (_frameworkEventHandler is null)
+                {
+                    _frameworkEventHandler = localDispatch;
+                    Framework.FrameworkEventRaised += _frameworkEventHandler;
+                }
+            }
+            else if (_frameworkEventHandler is { } handler)
+            {
+                Framework.FrameworkEventRaised -= handler;
+                _frameworkEventHandler = null;
+            }
+
+            #region L o c a l F x
+            static void localInclude(MemberInfo declaration, ref HashSet<Enum>? eventIds)
+            {
+                var declared = _frameworkEventDeclarations.GetOrAdd(declaration, static member => member
+                    .GetCustomAttributes<OnePageFrameworkEventAttribute>(inherit: false)
+                    .Select(attribute => attribute.EventId)
+                    .Distinct()
+                    .ToArray());
+                if (declared.Length != 0)
+                    (eventIds ??= new HashSet<Enum>()).UnionWith(declared);
+            }
+
+            void localDispatch(object? sender, EventArgs e)
+            {
+                if (sender is FrameworkEventSender envelope &&
+                    _frameworkEventIds?.Contains(envelope.EventId) == true)
+                {
+                    OnFrameworkEvent(envelope, e);
+                }
+            }
+            #endregion L o c a l F x
+        }
 
         /// <summary>
         /// Resolves and retains the portable instance's most-derived OnePage interface, regardless of visibility.
@@ -106,6 +180,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         if (Equals(XOP.ToOPID(), value))
                         {
                             _onePageId = value;
+                            UpdateFrameworkEventSubscription();
                             OnPropertyChanged();
                         }
                     }
