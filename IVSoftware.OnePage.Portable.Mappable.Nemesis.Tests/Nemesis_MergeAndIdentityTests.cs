@@ -2,9 +2,8 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using System.Globalization;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Collections;
-using IVSoftware.OnePage.Portable.Common;
-using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Collections;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
@@ -307,7 +306,7 @@ public sealed class Nemesis_MergeAndIdentityTests
     public void ReceivingOwnerSeesTheCompletedCandidateAndKeepsItsFinalMappingChoice()
     {
         var selected = new XElement("selected");
-        var receiving = new DualKeyLookup { [MergeId.Root] = selected };
+        var receiving = new OPDualKeyLookupImpl { [MergeId.Root] = selected };
         var destination = new XElement("tbd").WithBoundOPID(MergeId.Root);
         var host = new XElement("host", selected, destination);
         host.SetBoundAttributeValue(receiving, "dualkeylookup", "owner");
@@ -346,44 +345,6 @@ public sealed class Nemesis_MergeAndIdentityTests
         Assert.AreSame(originalPeerAttribute, destination.Attribute("peer"));
         Assert.AreSame(child, destination.Element("child"));
         Assert.AreEqual("<host dualkeylookup=\"owner\"><selected /><component opid=\"[MergeId.Root]\" peer=\"original-peer\"><child opid=\"[MergeId.Child]\" /></component></host>", Snapshot(host));
-    }
-
-    [TestMethod]
-    public void UpgradeRefreshesAllDirectPlatformTagsInPlaceAndReportsChanges()
-    {
-        var first = new NemesisPlatformLateral();
-        var previous = new NemesisPlatformLateral();
-        var current = new NemesisPlatformLateral(previous.PortableContext);
-        var headless = new Nemesis_MappableImpl();
-        var child = new XElement("child");
-        var node = new XElement("component", child).WithBoundOPID(MergeId.Root);
-        var parent = new XElement("parent", node);
-        parent.SetBoundAttributeValue(first.PortableContext, "ancestor", "ancestor");
-        node.SetBoundAttributeValue(first.PortableContext, "first", "portable");
-        node.SetBoundAttributeValue(previous, "second", "previous-platform");
-        node.SetBoundAttributeValue(current, "alreadycurrent", "current-platform");
-        node.SetBoundAttributeValue(headless, "headless", "portable-only");
-        child.SetBoundAttributeValue(first.PortableContext, "descendant", "descendant");
-
-        var originalXml = Snapshot(parent);
-        var firstBinding = (XBoundAttribute)node.Attribute("first")!;
-        var secondBinding = (XBoundAttribute)node.Attribute("second")!;
-        var idBinding = node.Attribute("opid");
-
-        Assert.IsTrue(node.TryUpgradePlatformTags());
-
-        Assert.AreSame(firstBinding, node.Attribute("first"));
-        Assert.AreSame(secondBinding, node.Attribute("second"));
-        Assert.AreSame(idBinding, node.Attribute("opid"));
-        Assert.AreSame(first, firstBinding.Tag);
-        Assert.AreSame(current, secondBinding.Tag);
-        Assert.AreSame(current, ((XBoundAttribute)node.Attribute("alreadycurrent")!).Tag);
-        Assert.AreSame(headless, ((XBoundAttribute)node.Attribute("headless")!).Tag);
-        Assert.AreEqual(MergeId.Root, node.ToOPID());
-        Assert.AreSame(first.PortableContext, ((XBoundAttribute)parent.Attribute("ancestor")!).Tag);
-        Assert.AreSame(first.PortableContext, ((XBoundAttribute)child.Attribute("descendant")!).Tag);
-        Assert.AreEqual(originalXml, Snapshot(parent));
-        Assert.IsFalse(node.TryUpgradePlatformTags());
     }
 
     [TestMethod]

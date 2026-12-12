@@ -2,8 +2,7 @@ using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
-using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Mappable;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
@@ -131,6 +130,20 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
                 }
 
                 InitializeComponent();
+                PortableContext.PropertyChanged += OnPortablePropertyChanged;
+            }
+
+            private void OnPortablePropertyChanged(object? sender, PropertyChangedEventArgs e)
+            {
+                if (ReferenceEquals(sender, PortableContext))
+                    OnPropertyChanged(sender, new PortablePropertyChangedEventArgs(sender, e));
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing && PortableContext is not null)
+                    PortableContext.PropertyChanged -= OnPortablePropertyChanged;
+                base.Dispose(disposing);
             }
 
             /// <summary>
@@ -144,6 +157,7 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
             {
                 base.OnHandleCreated(e);
                 OnPropertyChanged(nameof(Handle));
+                PlatformComponentCreated?.Invoke(this, e);
             }
 
             [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -154,6 +168,10 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
             }
 
             public XElement XOP => ((IOnePageMappable)PortableContext).XOP;
+
+            public IVSoftware.Portable.Xml.Linq.XBoundAttribute XBA => PortableContext.XBA;
+
+            public Type? DerivedOnePageInterface => PortableContext.DerivedOnePageInterface;
 
             [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
             public XElement PXOP
@@ -211,6 +229,8 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
             }
 
             public event PropertyChangedEventHandler? PropertyChanged;
+
+            public event EventHandler? PlatformComponentCreated;
         }
 
         class LocalOPControlImpl 

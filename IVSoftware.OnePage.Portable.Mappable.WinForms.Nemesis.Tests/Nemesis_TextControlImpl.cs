@@ -3,12 +3,10 @@ using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using System.ComponentModel;
-using IVSoftware.OnePage.Portable.Attributes;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 
 namespace IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests;
 
-[OnePageDerivedType(false)]
 public interface INemesis_TextControl : IOnePageMappable
 {
     string Text { get; set; }
@@ -44,8 +42,12 @@ public abstract class Nemesis_TextControlImpl : OPMappableImpl, INemesis_TextCon
     }
     private string _text = string.Empty;
 
+    internal void AcceptNativeText(string text) => _text = text;
+
     protected override void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (ReferenceEquals(sender, this) && e is not PortablePropertyChangedEventArgs)
+            e = new PortablePropertyChangedEventArgs(sender, e);
         if (e is PlatformPropertyChangedEventArgs && e.PropertyName == nameof(Text)
             && PlatformContext is INemesis_TextControl native)
             _text = native.Text;

@@ -74,9 +74,5 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\..\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views.csproj" />
 	</ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" />
-  </ItemGroup>
 </Project>
 

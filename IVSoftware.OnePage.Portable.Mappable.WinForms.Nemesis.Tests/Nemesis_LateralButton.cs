@@ -2,7 +2,7 @@ using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using System.ComponentModel;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.Portable.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests;
@@ -31,12 +31,27 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
     }
 
     private readonly Nemesis_WinFormsAttachment _attachment;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _attachment?.Dispose();
+        base.Dispose(disposing);
+    }
     public static int ConstructionCount { get; private set; }
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public INemesis_LateralButton PortableContext => (INemesis_LateralButton)_attachment.PortableContext!;
     IOnePagePortableContext IOnePageMappable.PortableContext => (IOnePagePortableContext)PortableContext;
     public IOnePagePlatformContext PlatformContext => this;
     public XElement XOP => PortableContext.XOP;
+    public IVSoftware.Portable.Xml.Linq.XBoundAttribute XBA => PortableContext.XBA;
+    public Type? DerivedOnePageInterface => PortableContext.DerivedOnePageInterface;
+    public event EventHandler? PlatformComponentCreated;
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        PlatformComponentCreated?.Invoke(this, e);
+    }
     public IOnePageDualKeyLookup? DKL => PortableContext.DKL;
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Enum OnePageId

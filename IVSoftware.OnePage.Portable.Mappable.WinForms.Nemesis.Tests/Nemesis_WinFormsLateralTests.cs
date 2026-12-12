@@ -3,8 +3,8 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using System.ComponentModel;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Common;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.Portable.Xml.Linq;
 
 [assembly: DoNotParallelize]
@@ -53,7 +53,7 @@ public sealed class Nemesis_WinFormsLateralTests
             Assert.AreNotSame(portableEntry.XOP, entryFromNative.XOP);
 
             string actual = string.Join("\n", previews.Select(e =>
-                $"{e.OnePageDerivedType!.Name} | {e.BestUI!.Name} | {e.BestImpl!.Name}"));
+                $"{e.BestDerivedOnePageInterface!.Name} | {e.BestPlatformContext!.Name} | {e.BestPortableContext!.Name}"));
             const string expected = """
                 INemesis_LateralButton | Nemesis_LateralButton | Nemesis_LateralButtonImpl
                 INemesis_LateralTextBox | Nemesis_LateralTextBox | Nemesis_LateralTextBoxImpl
@@ -301,10 +301,10 @@ public sealed class Nemesis_WinFormsLateralTests
         Assert.AreSame(portable, ((IOnePageMappable)platform).PortableContext);
         Assert.AreSame(platform, portable.PlatformContext);
         Assert.AreSame(platform, ((IOnePagePortableContext)portable).PlatformContext);
-        Assert.AreSame(platform, platform.PlatformContext);
-        Assert.AreSame(portable.XOP, platform.XOP);
-        Assert.AreSame(portable.PXOP, platform.PXOP);
-        Assert.AreSame(portable.DKL, platform.DKL);
-        Assert.AreEqual(portable.OnePageId, platform.OnePageId);
+        Assert.AreSame(platform, ((IOnePageMappable)platform).PlatformContext);
+        Assert.AreSame(portable.XOP, ((IOnePageMappable)platform).XOP);
+        Assert.AreSame(portable.PXOP, ((IOnePageMappable)platform).PXOP);
+        Assert.AreSame(portable.DKL, ((IOnePageMappable)platform).DKL);
+        Assert.AreEqual(portable.OnePageId, ((IOnePageMappable)platform).OnePageId);
     }
 }

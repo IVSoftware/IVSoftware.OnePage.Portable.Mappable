@@ -4,9 +4,8 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Common;
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
@@ -32,7 +31,7 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void CanonicalAdmissionAndNewAdmissionKeepTheActualNodesAndBindings()
     {
-        var existing = new Nemesis_MappableImpl();
+        var existing = new NemesisPlatformLateral().PortableContext;
         Enum existingId = existing.OnePageId;
         existing.XOP.WithBoundOPID(existingId);
         var provisional = existing.XOP;
@@ -58,6 +57,7 @@ public sealed class Nemesis_MappableAdmissionTests
         Assert.AreSame(payload, ((XBoundAttribute)collaborator!).Tag);
         Assert.AreSame(child, canonical.Element("child"));
         Assert.AreSame(canonical, child.Parent);
+        Assert.AreSame(existing.XBA, canonical.Attribute(existing.XBA.Name));
         CollectionAssert.AreEqual(new[] { nameof(existing.PXOP) }, notifications.ToArray());
 
         var fresh = NewComponent(NemesisAdmissionIdentity.New);
@@ -70,7 +70,8 @@ public sealed class Nemesis_MappableAdmissionTests
         Assert.AreSame(parent, freshNode.Parent);
 
         string actual = parent.ToString(SaveOptions.DisableFormatting).Replace(canonicalId.Value, "[auto]");
-        string expected = "<parent><opm opid=\"[auto]\" collaborator=\"[Object]\"><child value=\"kept\" /></opm><opm opid=\"[NemesisAdmissionIdentity.New]\" /></parent>";
+        // Current construction owns an xop and its retained platform binding before admission.
+        string expected = "<parent><xop opid=\"[auto]\" npl=\"[NemesisPlatformLateral]\" collaborator=\"[Object]\"><child value=\"kept\" /></xop><xop opid=\"[NemesisAdmissionIdentity.New]\" npl=\"[NemesisPlatformLateral]\" /></parent>";
         Assert.AreEqual(expected, actual);
 
         void Observe(object? sender, PropertyChangedEventArgs args)
@@ -83,7 +84,7 @@ public sealed class Nemesis_MappableAdmissionTests
     [TestMethod]
     public void UnboundIdentityRejectsAdmissionWithoutMutatingTheNodes()
     {
-        var component = new Nemesis_MappableImpl();
+        var component = new NemesisPlatformLateral().PortableContext;
         var parent = new XElement("parent");
         var provisional = component.XOP;
         var identity = component.OnePageId;
@@ -274,7 +275,7 @@ public sealed class Nemesis_MappableAdmissionTests
             onDispose: (_, _) => Framework.PreviewType -= Preview))
         {
             witness.WriteLine($"{scenario}: construct:start; preview handler subscribed");
-            IOnePagePortableContext portable = scenario switch
+            OPMappableImpl portable = scenario switch
             {
                 "PortableOnly" => new Nemesis_PortableOnlyImpl(),
                 "Discovered" => new NemesisPlatformLateralImpl(),
@@ -310,17 +311,17 @@ public sealed class Nemesis_MappableAdmissionTests
         void Preview(object? sender, PreviewTypeEventArgs args)
         {
             previews++;
-            initialProposal = args.BestUI;
+            initialProposal = args.BestPlatformContext;
             witness.WriteLine($"{scenario}: preview; initial={initialProposal?.Name ?? "null"}");
-            if (scenario == "PreviewSupplied") args.BestUI = typeof(NemesisPlatformLateral);
+            if (scenario == "PreviewSupplied") args.BestPlatformContext = typeof(NemesisPlatformLateral);
         }
     }
 
     private static OPMappableImpl NewComponent(NemesisAdmissionIdentity identity)
     {
-        var component = new Nemesis_MappableImpl();
-        // Admission consumes the XOP's declared OPID. The object's identity setter is private.
-        component.XOP.WithBoundOPID(identity);
+        var component = new NemesisPlatformLateral().PortableContext;
+        // Establish identity through its public owner before admission.
+        component.OnePageId = identity;
         return component;
     }
 }

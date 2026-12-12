@@ -3,11 +3,13 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using System.ComponentModel;
 using System.Xml.Linq;
-using IVSoftware.OnePage.Portable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
+
+public interface INemesisPlatformLateral : IOnePageMappable { }
 
 /// <summary>
 /// Nemesis-generated platform lateral retaining the real portable context in either construction direction.
@@ -19,9 +21,9 @@ namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 /// - The portable-first constructor attaches the supplied counterpart and preserves its XOP.
 /// - One subscription forwards portable changes only while this is the retained owner's current platform peer.
 /// </remarks>
-public sealed class NemesisPlatformLateral : IOnePagePlatformContext
+public sealed class NemesisPlatformLateral : IOnePagePlatformContext, INemesisPlatformLateral
 {
-    private readonly IOnePagePortableContext _portable;
+    private readonly OPMappableImpl _portable;
     public static int ConstructionCount { get; private set; }
 
     public NemesisPlatformLateral()
@@ -34,7 +36,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
     public NemesisPlatformLateral(IOnePagePortableContext portable)
     {
         ConstructionCount++;
-        _portable = portable;
+        _portable = (OPMappableImpl)portable;
         _portable.PropertyChanged += OnPortablePropertyChanged;
         portable.PlatformContext = this;
     }
@@ -45,13 +47,17 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
         set => _portable.OnePageId = value;
     }
     public XElement XOP => _portable.XOP;
+    public IVSoftware.Portable.Xml.Linq.XBoundAttribute XBA => _portable.XBA;
+    public Type? DerivedOnePageInterface => _portable.DerivedOnePageInterface;
+    public event EventHandler? PlatformComponentCreated { add { } remove { } }
     public XElement PXOP
     {
         get => _portable.PXOP;
         set => _portable.PXOP = value;
     }
     public IOnePageDualKeyLookup? DKL => _portable.DKL;
-    public IOnePagePortableContext PortableContext => _portable;
+    public OPMappableImpl PortableContext => _portable;
+    IOnePagePortableContext IOnePageMappable.PortableContext => _portable;
     public IOnePagePlatformContext PlatformContext => this;
     IOnePagePortableContext? IOnePagePlatformContext.PortableContext
     {
@@ -64,7 +70,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 
     private void OnPortablePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (!ReferenceEquals(_portable.PlatformContext, this)) return;
+        if (!ReferenceEquals(_portable.PlatformContext, this) || !ReferenceEquals(sender, _portable)) return;
 
         switch (e)
         {
@@ -74,7 +80,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
                 PropertyChanged?.Invoke(sender, e);
                 break;
             default:
-                PropertyChanged?.Invoke(sender, new PlatformPropertyChangedEventArgs(this, e));
+                PropertyChanged?.Invoke(sender, new PortablePropertyChangedEventArgs(sender, e));
                 break;
         }
     }
@@ -86,7 +92,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext
 /// <remarks>
 /// - Authorship: Nemesis; peer verification alongside the handwritten suite.
 /// </remarks>
-public sealed class NemesisPlatformLateralImpl : OPMappableImpl
+public sealed class NemesisPlatformLateralImpl : OPMappableImpl, INemesisPlatformLateral
 {
     public static int ConstructionCount { get; private set; }
 

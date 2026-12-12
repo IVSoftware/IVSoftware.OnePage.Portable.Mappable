@@ -17,7 +17,8 @@ public sealed class Nemesis_RaiseEventTests
     [TestMethod]
     public void RaiseEvent_RunsFirstExactHandlerBeforeBroadcast()
     {
-        var explicitSender = new object();
+        var explicitSender = new IVSoftware.OnePage.Portable.Mappable.Events.FrameworkEventSender(
+            new object(), IVSoftware.OnePage.Portable.Mappable.Events.FrameworkEvent.PropertyChanged);
         var request = new Request();
         var derivedRequest = new DerivedRequest();
         var observed = new List<(object? Sender, EventArgs Args)>();
@@ -37,7 +38,7 @@ public sealed class Nemesis_RaiseEventTests
                 (typeof(Request), static (_, args) => ((Request)args).Trace.Add("second dedicated handler")));
 
             var returned = Framework.RaiseEvent<EventArgs>(explicitSender, request);
-            var returnedDerived = Framework.RaiseEvent(derivedRequest);
+            var returnedDerived = Framework.RaiseEvent(null, derivedRequest);
 
             CollectionAssert.AreEqual(
                 new[] { "first dedicated handler", "broadcast with handled result" },
@@ -48,7 +49,7 @@ public sealed class Nemesis_RaiseEventTests
             Assert.AreSame(explicitSender, observed[0].Sender);
             Assert.AreSame(request, observed[0].Args);
             Assert.AreSame(request, returned);
-            Assert.AreEqual(nameof(Framework), observed[1].Sender);
+            Assert.IsNull(observed[1].Sender, "The current envelope API preserves an explicitly absent sender.");
             Assert.AreSame(derivedRequest, observed[1].Args);
             Assert.AreSame(derivedRequest, returnedDerived);
         }

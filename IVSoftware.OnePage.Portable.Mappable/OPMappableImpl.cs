@@ -54,7 +54,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
             }
 
             // A headless Impl is valid when discovery finds no platform type.
-            PlatformContext = platformContext;
+            if (platformContext is not null)
+            {
+                PlatformContext = platformContext;
+            }
 
             _frameworkEventRegistrationReady = true;
             UpdateFrameworkEventSubscription();

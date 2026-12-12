@@ -2,9 +2,9 @@ using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Events;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
 using System.ComponentModel;
-using IVSoftware.OnePage.Portable.Events;
-using IVSoftware.OnePage.Portable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.Portable.Common.Exceptions;
 
 namespace IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests;
@@ -17,7 +17,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests;
 /// - The portable implementation owns the subscriptions. The control applies portable changes.
 /// - All control operations are synchronous on the bench's STA thread; no dispatcher is claimed.
 /// </remarks>
-internal sealed class Nemesis_WinFormsAttachment
+internal sealed class Nemesis_WinFormsAttachment : IDisposable
 {
     private readonly Control _control;
     private readonly IOnePagePlatformContext _platform;
@@ -44,13 +44,30 @@ internal sealed class Nemesis_WinFormsAttachment
         }
 
         PortableContext = portable;
+        PortableContext.PropertyChanged += OnPeerChanged;
         ProjectText();
     }
 
     public void NativeTextChanged()
     {
-        if (!_projecting)
+        if (!_projecting && PortableContext is Nemesis_TextControlImpl portable)
+        {
+            using var authority = portable.PCIAuthorities[nameof(Control.Text)].RequestAuthority(Provenance.Native);
+            portable.AcceptNativeText(_control.Text);
             _publish(_control, new PlatformPropertyChangedEventArgs(_control, nameof(Control.Text)));
+        }
+    }
+
+    private void OnPeerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (ReferenceEquals(sender, PortableContext) && e is PortablePropertyChangedEventArgs portable)
+            OnPortableChanged(sender, portable);
+    }
+
+    public void Dispose()
+    {
+        if (PortableContext is not null)
+            PortableContext.PropertyChanged -= OnPeerChanged;
     }
 
     public void OnPortableChanged(object? sender, PortablePropertyChangedEventArgs e)
