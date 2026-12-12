@@ -11,6 +11,18 @@ namespace IVSoftware.OnePage.Portable.Mappable
     partial class OPMappableImpl
     {
         /// <summary>
+        /// Resolves only a validated, declared peer exchange to its platform and portable property identities.
+        /// </summary>
+        public (string Platform, string Portable)? GetDeclaredPlatformPropertyExchange(
+            IOnePagePlatformContext platform, string? propertyName, Func<string, bool> hasNativeBinding)
+        {
+            if (ReferenceEquals(platform, PlatformContext) && propertyName is { Length: > 0 } &&
+                FindTypeExchangeProperties(platform, propertyName, hasNativeBinding) is { } exchange)
+                return (exchange.Platform.Name, exchange.Portable.Name);
+            return null;
+        }
+
+        /// <summary>
         /// Exchanges a declared platform property with this portable owner under the caller's authority.
         /// </summary>
         /// <remarks>
@@ -70,7 +82,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 if (!typeof(IOnePageTypeExchangeAbstraction).IsAssignableFrom(contract)) continue;
                 foreach (var property in contract.GetProperties())
                 {
-                    if (property.Name != propertyName || !IsWritableProperty(property)) continue;
+                    if (!IsWritableProperty(property)) continue;
                     var declaration = property.GetCustomAttributes(inherit: false)
                         .SingleOrDefault(attribute =>
                             attribute.GetType() is { IsGenericType: true } attributeType &&
@@ -83,10 +95,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         .GetProperty(nameof(OnePageTypeExchangeAbstractionAttribute<object>.PropertyName))!.GetValue(declaration)!;
                     var requiresBinding = (bool)declarationType
                         .GetProperty(nameof(OnePageTypeExchangeAbstractionAttribute<object>.HasNativeBinding))!.GetValue(declaration)!;
-                    if (!portableContract.IsInstanceOfType(this) ||
-                        // Renaming platform notifications remains a separate adapter concern.
-                        portableName != propertyName ||
-                        (requiresBinding && !hasNativeBinding(propertyName))) continue;
+                    if ((property.Name != propertyName && portableName != propertyName) ||
+                        !portableContract.IsInstanceOfType(this) ||
+                        (requiresBinding && !hasNativeBinding(property.Name))) continue;
 
                     var portableProperty = FindWritableProperty(portableContract, portableName);
                     if (portableProperty is not null && portableProperty.PropertyType == property.PropertyType)

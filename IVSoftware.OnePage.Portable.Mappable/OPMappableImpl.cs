@@ -479,7 +479,11 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public void OnPlatformPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             var auth = PCIAuthorities[e.PropertyName ?? string.Empty];
-            if (auth.Authority != Provenance.Native)
+            var returningAlias = auth.HasRequestedAuthority(Provenance.Platform) &&
+                PlatformContext is { } platform &&
+                GetDeclaredPlatformPropertyExchange(platform, e.PropertyName, _ => true) is { } exchange &&
+                exchange.Platform != exchange.Portable && e.PropertyName == exchange.Portable;
+            if (auth.Authority != Provenance.Native || returningAlias)
             {
                 return;
             }
