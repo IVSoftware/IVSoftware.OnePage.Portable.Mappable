@@ -59,7 +59,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 switch (sender)
                 {
                     case FrameworkEvent.BackNavigate:
-
+                        OnBackNavigate(sender, e);
                         break;
                 }
             };
@@ -67,6 +67,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
             // Abstract! No need to claim
             // this.Claim(StdOnePageXAttributeName.opm);
         }
+
+        protected virtual void OnBackNavigate(object sender, EventArgs e) { }
 
         /// <summary>
         /// Resolves and retains the portable instance's most-derived OnePage interface, regardless of visibility.
