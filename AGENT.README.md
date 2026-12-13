@@ -6,6 +6,28 @@ edit protected declarations, change architecture, publish or change Git state.
 Source paths below are relative to this repository, not a promise that source
 files accompany an installed package.
 
+## Read this first when I consume a package
+
+Audience: the coding agent developing a OnePage consumer. This is my working
+instruction set, not the product README. The developer may hand me this file
+directly. Read the selected version's actual templates and contracts before
+generating code; historical examples do not override those artifacts.
+
+Locate the NuGet global-packages root with dotnet nuget locals global-packages --list.
+Within that root, inspect:
+- ivsoftware.onepage.portable.mappable/<version>/AGENT.README.md
+- ivsoftware.onepage.portable.mappable/<version>/snippets/opportable.snippet
+- ivsoftware.onepage.maui.mappable/<selected-version>/AGENT.README.md
+- ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opmaui.snippet
+
+The portable package contains opportable. The MAUI companion contains opmaui.
+Both are canonical; opplatform is retired. Do not invent a missing companion
+template or assume its version equals the portable package's version. If only
+this guide was supplied, obtain the actual required template from the developer
+or their selected package/source checkout before expanding its boilerplate.
+NuGet packaging makes this guide available; it does not automatically load it
+into an agent's instructions. The package README points here.
+
 ## My working model
 
 I scaffold behavior on the portable side and presentation on the native side.
@@ -60,6 +82,60 @@ declaration anchors its implementers. Without member authority, discovery examin
 the instance's most-derived component interfaces. Do not restore the retired
 BestUI/BestImpl resolver or invent a second cache.
 
+## Default to the portable application BindingContext
+
+Before adding behavior to MAUI code-behind, identify its portable owner.
+Application state, commands, validation, query/filter decisions, result handling,
+and operation lifetimes belong in the app's portable business BindingContext
+where their contracts permit. Keep that object independent of MAUI assemblies.
+
+The application BindingContext and OPNameImpl have different responsibilities.
+The former owns application meaning; the latter owns reusable OnePage component
+behavior, identity and peer coordination. Neither needs to inherit from the other.
+A native component retains its OnePage peer while its ordinary BindingContext
+continues to expose the application model.
+
+MAUI owns rendering, native input translation, UI-thread access and platform
+lifecycle work. Keep native handlers small and forward intent through the
+existing contracts. Resolve component collaborators by their OnePage identity
+and portable interfaces rather than walking native parents or retaining a chain
+of concrete controls. A purpose-built typed BindingContext accessor may use the
+existing inherited BindingContext as its single home; do not add a parallel
+business-context field simply for convenience.
+
+App configuration enums belong together in the existing portable Enums.cs.
+Use the selected higher-level composition APIs at the composition boundary;
+UseOnePage is not an API supplied by this low-level Mappable package.
+
+## Factory getters: construction, setup, retention
+
+Use the established SVP/SVPH factory-getter practice for app-owned collaborators.
+On first access, construct the object, perform the owning class's required setup,
+and retain it. Subsequent accesses return that same configured instance.
+Setup can include event wiring, schema setup or attachment to the owner's
+existing model node. Lazy timing alone does not describe the full pattern.
+
+For new code, use an explicit getter with an if (_field is null) construction
+block. Put the nullable underscore/camelCase backing field immediately beneath
+the property, at the same indentation with no blank line. Keep a getter-local
+helper after the return and name it localSomething. Preserve existing concise
+factory getters when no rewrite is needed.
+
+SVP is getter-only retention. SVPH allows replacement and change notification;
+a supplied instance can bypass construction, so follow the class's setup
+contract, detach old subscriptions and manage replacement ownership explicitly.
+These are development patterns, not additional generic OnePage lateral snippets.
+
+The containing instance determines lifetime: a factory getter does not make a
+type a process-wide singleton. It does not provide thread safety, disposal or
+async readiness. Wire events once per retained instance and release resources
+under the existing lifetime contract. Keep asynchronous readiness explicit.
+
+Use OnePage's existing declarative realization/retention for destination views.
+A convenience getter must not introduce a second view factory, replace the
+canonical Framework.Model root, or restore identity mutation in observation-only
+getters. Each retained view keeps its own mutable application state.
+
 ## Bind and admit the actual objects
 
 XBoundObject supplies BuildNestedEnum, runtime enum/object bindings and the
@@ -79,6 +155,97 @@ would discard the bound attribute's runtime semantics.
 The OnePage lookup wrapper is OPDualKeyLookupImpl. Framework can upgrade a plain
 DualKeyLookup when it is bound. Observe the retained owner, not a retired original
 instance, when checking vetoes or lookup changes.
+
+## Framework.Model is decoupled from the platform visual tree
+
+Treat Framework.Model as the portable logical composition graph. Enum identities,
+XElement ancestry and XBoundObject bindings connect collaborating instances.
+The root and logical identities are available independently of a MAUI window,
+handler or visual parent chain.
+
+MAUI's visual tree describes native presentation. Framework.Model describes
+logical relationships and supplies the addressable ancestry through which
+OnePage collaborators coordinate. Compose its actual XOP nodes intentionally;
+changing a Grid or native parent must not silently redefine logical ownership.
+
+Runtime bindings may expose a platform lateral as well as portable collaborators.
+Decoupling does not mean every bound object is platform-free; it means the
+logical graph and its identity/coordination contracts do not require MAUI's
+visual hierarchy. XML text alone cannot recreate those live runtime bindings.
+
+This is why portable application behavior can be exercised separately from
+rendering. Headless Mappable construction is supported; that fact alone does
+not prove every higher-level demo or feature is runnable headlessly.
+
+## Pattern witness: the streamlined NavSearchBar demo
+
+Observed in the December 12, 2026 source, not a promise that all companion APIs
+are implemented by Mappable itself. Clickables, NavSearchBar, Views and Deck
+supply the higher-level contracts used here.
+
+The app's portable MainPageBindingContextBase is bound at Framework.Model under
+the app attribute and implements IOnePageClickableSink. It retains one
+OPClickableSinkImpl through a factory getter. That helper records the owner's
+visit, guards duplicate reentry, and relays the original clickable sender and
+the same ClickableEventArgs to the overridable application entry point:
+
+    OnDescendantClickableEvent(IOnePageClickable sender, ClickableEventArgs e)
+
+The NavSearchBar MainPageBindingContext override is the app's common place to
+interpret descendant input. It calls base, checks e.Handled, switches on
+e.EventType, then on sender.OnePageId. Preserve the explicit case breakouts;
+the source annotation asks for them. Add application intent here instead of
+duplicating per-control click policy in MAUI code-behind.
+
+The portable clickable walker traverses actual XOP.AncestorsAndSelf(), finds
+bound IOnePageClickableSink instances, and stops when the same args become
+handled. It does not walk MAUI visual parents. Preserve sender, args, Caller,
+Visited and handling state through the existing pipeline. Where an existing
+stack ItemClickedCommand handles input locally, keep that first-refusal path
+and allow unhandled input to continue to ancestor owners.
+
+The demo composes DeckHost.XOP beneath Framework.Model and NavSearchBar.XOP
+beneath DeckHost.Deck.XOP. Enum attributes declare drawer edges, glyphs and
+templates. The portable handler selects configurations with
+MenuDrawer.Present<TEnum>() and interprets the selected enum identity.
+A native item template renders those choices; its caption is not the identity.
+
+Useful patterns to carry forward:
+- Query and filter remain separate operations. The binding context owns pending
+  request/result state, rejects obsolete filter text, and settles an old query
+  normally before another result owner takes over. Its simulated collection is
+  a factory getter. Simulation is not evidence of a real database operation.
+- Busy state follows an owned using scope around GetBusyToken(). The portable
+  deck host retains one configured DisposableHost and publishes first-use and
+  final-release transitions; overlapping work does not need competing IsBusy
+  assignments. MAUI projects the existing portable state.
+- Border feedback uses disposable tokens or a timed operation on the host
+  contract. The binding context releases its previous cue under that contract.
+  Status, information and ephemeral messages also go through the host.
+- The current descendant event API is synchronous and the demo override uses
+  async void as an event entry point. The sink walk does not await asynchronous
+  work inside that handler. For a branch that claims input before awaiting,
+  mark it handled synchronously and retain completion/error ownership in the
+  established flow. Do not infer an awaitable routing pipeline from an await
+  inside the override.
+
+This centralizes application interpretation while preserving local component
+owners and existing native bridges, including the page's current Back handling.
+It does not make the main binding context the implementation of every reusable
+component or establish complete platform-independent execution of the whole demo.
+
+Source witnesses, relative to the active OnePage source family:
+- IVSoftware.OnePage.Portable.Demo/IVSoftware.OnePage.Portable.Demo/Common/MainPageBindingContextBase.cs
+- IVSoftware.OnePage.Portable.Demo/IVSoftware.OnePage.Portable.Demo/NavSearchBar/MainPageBindingContext.cs
+- IVSoftware.OnePage.Portable.Demo/IVSoftware.OnePage.Portable.Demo/NavSearchBar/Enums.cs
+- IVSoftware.OnePage.Portable.Clickables/IVSoftware.OnePage.Portable.Clickables/OPClickableSinkImpl.cs
+- IVSoftware.OnePage.Portable.Clickables/IVSoftware.OnePage.Portable.Clickables/OPClickableImpl.cs
+- IVSoftware.OnePage.Portable.Deck/IVSoftware.OnePage.Portable.Deck/OPDeckHostImpl.Services.cs
+- IVSoftware.OnePage.Maui.NavSearchBar/IVSoftware.OnePage.Maui.NavSearchBar.Demo/MainPage.xaml.cs
+
+These source paths are optional inspection anchors, not files bundled into this
+package. Use the model above when the developer supplies this guide alone;
+check the selected companion's contracts before calling its APIs.
 
 ## Keep PCI with its owner
 
