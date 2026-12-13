@@ -5,6 +5,21 @@ OnePage gives a component a portable home through `OPMappableImpl`, so identity,
 model participation and shared behavior can be developed and tested without a
 platform control.
 
+## For coding agents
+
+Consume OnePage through the selected published NuGet packages from nuget.org.
+Download/restore the actual packages and reference them; reuse a verified
+canonical installation when available. Do not transcribe or recreate the
+library's implementation or contracts from source listings, chats, screenshots
+or examples as a substitute for the NuGet dependency.
+
+Before generating OnePage components, read AGENT.README.md at the restored
+package root. It contains the agent development workflow and the locations of
+the canonical opportable/opmaui snippets. Expand those shipped templates for
+your application's components and keep the library itself as a dependency.
+A consuming repository does not need its own AGENTS.md to find this guidance.
+
+
 ## Why OnePage?
 
 - **Portable forward.** The portable peer owns behavior; an optional native lateral

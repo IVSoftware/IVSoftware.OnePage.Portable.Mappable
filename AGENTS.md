@@ -21,3 +21,18 @@ annotations as part of the maintainer's instructions.
 The maintained Mappable NuGet project is read-only unless the maintainer explicitly
 approves the specific write. `ApprovedForNonCriticalChanges` applies within that
 boundary. Tool approval is separate from the maintainer's approval.
+
+## Package-consumer guidance
+
+For application/component work that consumes OnePage, use the actual selected
+published NuGet packages from nuget.org and their canonical shipped snippets.
+Reuse verified canonical installed packages where available. Do not transcribe,
+recreate or vendor the library implementation or contracts from source listings,
+chats, screenshots, documentation or examples in place of the dependency.
+If a package/template is unavailable, report the identity/version and source;
+respect restore permissions and do not silently substitute copied source.
+
+The public package README points consumer agents to the packaged AGENT.README.md.
+Keep that discovery path usable by developers without their own AGENTS.md.
+Source maintenance in this repository follows the explicitly authorized source
+ticket and checkout arrangement; all protected-code rules above remain in force.

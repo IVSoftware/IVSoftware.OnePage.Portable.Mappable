@@ -28,6 +28,31 @@ or their selected package/source checkout before expanding its boilerplate.
 NuGet packaging makes this guide available; it does not automatically load it
 into an agent's instructions. The package README points here.
 
+## Consume the published NuGet; do not transcribe the library
+
+When developing a consumer application, download/restore the selected published
+OnePage NuGet packages from nuget.org through normal PackageReference/restore.
+Reuse an already-installed copy when its canonical provenance has been verified.
+Use the actual dependency and its shipped canonical snippets. Do not transcribe,
+recreate, vendor or substitute the library implementation or contracts from
+source listings, chats, screenshots, documentation, decompiled code or examples.
+
+Expanding opportable/opmaui creates the application's own component scaffolding;
+it does not replace the referenced OnePage library. Keep application additions
+in their own partial classes and retain the dependency's implementation owners.
+
+If the selected package or companion template is unavailable, report the missing
+package identity/version and source. Follow the developer's access/restore
+permissions; do not silently manufacture a source or binary substitute.
+An explicitly assigned source-maintenance ticket uses its agreed checkout and
+reference arrangement. It is distinct from ordinary package-consumer work.
+
+The public package README is the discovery entry point to this guide. A consumer
+does not need a custom AGENTS.md to carry this instruction. Do not assume every
+developer has this repository's agent setup; locate the guide and templates in
+the actual restored packages, or read the guide when the developer supplies it.
+
+
 ## My working model
 
 I scaffold behavior on the portable side and presentation on the native side.
