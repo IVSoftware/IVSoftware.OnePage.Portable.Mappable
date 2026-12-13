@@ -1,3 +1,5 @@
+Latest Windows solution, published-package and snippet evidence is in [WINDOWS-BETA3-READINESS.md](WINDOWS-BETA3-READINESS.md). The earlier headless-fix checkpoint is preserved below.
+
 # Mappable beta.3 validation — December 12, 2026
 
 Gabriel coordinated validation using the Nemesis skill. **Test-scope BOK; UTAC @ 99.**
@@ -98,8 +100,8 @@ The earlier 95/96 failing checkpoint is retained in
 
 ## Release and Git handoff
 
-The maintained project still declares `1.0.0-beta.2`. Beta.3 versioning, signed
-packaging, package-consumer verification and publication remain pending.
+The maintained project declares `1.0.0-beta.3` for release preparation.
+Signed packaging, package-consumer verification and publication remain pending.
 No published nupkg was tested or changed. No files were staged, committed or
 pushed, and no remote repository was accessed. No app was deployed or launched;
 this increment changed the portable library and its verification only.

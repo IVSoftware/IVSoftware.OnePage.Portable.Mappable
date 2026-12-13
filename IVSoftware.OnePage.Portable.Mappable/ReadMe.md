@@ -1,96 +1,75 @@
 # IVSoftware.OnePage.Portable.Mappable
 
-Give your component a portable home. `OPMappableImpl` supplies its OnePage identity,
-XML model node, peer attachment, and Property Changed Interop (PCI), leaving your
-class free to concentrate on its own behavior.
+Build the behavior first, and let the native UI be its presentation.
+OnePage gives a component a portable home through `OPMappableImpl`, so identity,
+model participation and shared behavior can be developed and tested without a
+platform control.
 
-## Use the snippet
+## Why OnePage?
 
-The package includes `snippets/opportable.snippet`. Find it in the restored package
-folder, normally beneath `%USERPROFILE%\.nuget\packages`.
+- **Portable forward.** The portable peer owns behavior; an optional native lateral
+  presents it. A component can also run headless.
+- **Declarative enums.** Enum identities and their metadata describe components
+  and relationships in ordinary, inspectable C# declarations.
+- **Live objects in an XML model.** XBoundObject binds enum values and object
+  instances to XElement through XBoundAttribute. Components meet through identity
+  and contracts in the model, rather than a chain of UI references.
+- **Native controls and application models remain yours.** A MAUI lateral keeps
+  its native base class, while your application's BindingContext remains separate
+  from the OnePage portable peer.
 
-In Visual Studio, open **Tools > Code Snippets Manager**, select **Visual C#**, and
-import the file. Then type `opportable` in your C# file and press **Tab** twice.
-Replace `Name` with your component name, such as `StatusView`, and add
-`using IVSoftware.OnePage.Portable.Mappable;` to the file's using directives.
-The [Visual Studio import guide](https://learn.microsoft.com/en-us/visualstudio/ide/walkthrough-creating-a-code-snippet?view=visualstudio)
-walks through the same steps.
+`Framework.Model` is the stable shared model root. A component's `XOP` is its
+model node. The XML is an inspectable graph with live bindings: saving XML text
+alone does not serialize or reconstruct those runtime object instances.
 
-## Write it yourself
+## Canonical snippets
 
-This is the complete starting point for the portable side:
+This package includes `snippets/opportable.snippet`. Its matching MAUI template,
+`snippets/opmaui.snippet`, ships in **IVSoftware.OnePage.Maui.Mappable**.
+Together they supersede the older generic lateral scaffolds, including
+`opplatform`, for new Mappable components.
 
-```csharp
-using IVSoftware.OnePage.Portable.Mappable;
+In Visual Studio, use **Tools > Code Snippets Manager > Visual C# > Import**.
+Find the files under the restored packages, normally beneath
+`%USERPROFILE%\.nuget\packages`. Type the shortcut and press **Tab** twice.
 
-public enum StatusViewId { Create, }
+Expand `opportable` in your portable project. For `name = StatusView`, it supplies
+the shared `IOnePageStatusView` contract and the portable `OPStatusViewImpl`.
+Expand `opmaui` with the same name in your MAUI project to supply `OPStatusView`.
+Import your portable component namespace in the platform file when the two
+projects use different namespaces.
 
-public interface IStatusView : IOnePageMappable, IOnePagePortableContext
-{
-}
+The shared component contract derives from `IOnePageMappable`. Portable and
+platform context roles remain distinct; the native control does not implement the
+portable role just to share the component contract.
 
-public class StatusViewImpl : OPMappableImpl, IStatusView
-{
-    public StatusViewImpl() : this(null) { }
+Either side can start a pair: `new OPStatusViewImpl()` can discover the native
+peer, or `new OPStatusView()` can supply its portable peer. Without a discovered
+platform candidate the portable object remains valid. Set its declared
+`OnePageId` before assigning `PXOP` to admit it to the intended model scope.
 
-    public StatusViewImpl(IOnePagePlatformContext? platform) : base(platform)
-    {
-    }
-}
-```
+Add component behavior in your own partial class. Keep identity, canonical-node
+admission and peer ownership with the existing foundation.
 
-Add your component's properties and behavior here. The inherited
-`OnPropertyChanged()` helper enters the shared PCI pipeline; the base retains
-ownership of identity, the model, and notifications.
+## Current namespaces and lateral selection
 
-The parameterless constructor asks OnePage to discover a platform peer. The other
-constructor retains an existing peer, so either side can start the pair. A portable
-component can also run headless when no platform peer is found.
+Shared contracts, declaration attributes and provenance live under
+`IVSoftware.OnePage.Portable.Interface.Mappable`, including its `.Attributes`
+and `.PCI` namespaces. `OPMappableImpl`, `Framework` and preview event arguments
+belong to `IVSoftware.OnePage.Portable.Mappable` and its implementation namespaces.
 
-For a MAUI presentation, use the matching `StatusView` name with the `opmaui`
-snippet supplied by **IVSoftware.OnePage.Maui.Mappable**.
+Discovery inspects declarations and implemented component contracts using Common's
+type inventory. A unique candidate can fill each role; ambiguity remains visible
+for the application's `Framework.PreviewType` arbitration. A platform assembly
+must be loaded to participate. Discovery, construction and model admission are
+separate operations.
 
+`AsTolerantPlatformContext<TInterface>` and
+`AsInsistentPlatformContext<TInterface>` require an interface type argument.
+The packaged C# analyzer reports OPMAP001 for concrete arguments, including
+concrete types inferred from a receiver. Use an explicit interface argument or
+an interface-typed receiver. Forwarding generic parameters must retain
+`[InterfaceOnly]`. This source check complements the existing runtime guards.
 
-## Namespace policy
-
-`IVSoftware.OnePage.Portable.Mappable` owns the shared contracts, `Framework`,
-and `OPMappableImpl`. Functional subnamespaces, including `.Attributes`, `.Events`,
-`.Enums`, and `.PCI`, remain beneath `.Mappable`. The capability name stays singular.
-Consumers of this source revision must update imports from the former shared root.
-
-The MAUI Mappable assembly registers these portable namespaces with the common
-OnePage XAML URI. This portable package retains no MAUI dependency.
-
-
-## Interface-only lateral resolution
-
-`AsTolerantPlatformContext<TInterface>` and `AsInsistentPlatformContext<TInterface>`
-require TInterface itself to be an interface. Their generic parameters carry
-`[InterfaceOnly]`, supplied by `IVSoftware.OnePage.Portable.Interface.Mappable.Attributes`.
-Runtime lateral selection, identity and guards are unchanged.
-
-The NuGet includes a C# analyzer at `analyzers/dotnet/cs/`. Normal PackageReference
-consumers receive OPMAP001 automatically as an enabled-by-default error; they do
-not install another package. This is an additional source check, not a CLR generic
-constraint. Explicitly disabling analyzers or suppressing the diagnostic bypasses
-the build-time check; the existing runtime guards remain.
-
-```csharp
-peer.AsTolerantPlatformContext<IOnePageMappable>(); // Valid interface argument.
-// A concrete-typed receiver infers a concrete TInterface and produces OPMAP001:
-// concretePeer.AsTolerantPlatformContext();
-```
-
-Casting the result does not change generic inference. Use an explicit interface
-argument or an interface-typed receiver. A forwarding generic parameter must also
-carry `[InterfaceOnly]`; an ordinary interface constraint is insufficient because
-it permits concrete implementations. The marker may also protect containing-type
-parameters so a generic wrapper cannot bypass the rule.
-
-The analyzer targets netstandard2.0 and Roslyn 4.8 (VS 2022 17.8 / .NET 8 or newer).
-ProjectReference consumers do not automatically inherit analyzer references; source
-builds must explicitly reference the analyzer project with OutputItemType=Analyzer
-and ReferenceOutputAssembly=false. Package consumers need no such wiring.
-
-Release note: compiling previously invalid concrete lateral calls now fails earlier
-with OPMAP001. This increment supplies no automatic code fix and changes no routing.
+See the packaged `AGENT.README.md` for the implementation field guide and
+`RELEASE-NOTES.md` for the prepared beta.3 changes.

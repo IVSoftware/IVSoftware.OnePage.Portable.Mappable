@@ -33,11 +33,12 @@
     <PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageReleaseNotes>1.0.0-beta.2
+    <PackageReleaseNotes>1.0.0-beta.3
 
-- Exposes validated OnePageId assignment and PXOP admission through IOnePageMappable.
-- Assign the declared OPID before setting PXOP so admission can adopt the existing canonical XOP for that identity.
-- Custom IOnePageMappable implementations must provide both setters. Platform peers can forward them to their portable context.</PackageReleaseNotes>
+- Restore documented headless construction while preserving explicit null rejection and later attachment.
+- Include the canonical opportable scaffold paired with opmaui from IVSoftware.OnePage.Maui.Mappable.
+- Refresh portable-forward, declarative enum and XBoundObject onboarding; include AGENT.README.md and RELEASE-NOTES.md.
+- All 99 included solution tests pass after the headless correction; snippet verification is recorded separately.</PackageReleaseNotes>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -45,6 +46,7 @@
     <SignAssembly>true</SignAssembly>
   </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.0" />
         <PackageReference Include="IVSoftware.Portable.Common" Version="1.1.2" />
         <PackageReference Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider" Version="1.0.3" />
         <PackageReference Include="IVSoftware.Portable.SQLiteMarkdown" Version="1.0.2-rc" />
@@ -58,6 +60,8 @@
   <ItemGroup>
     <None Remove="ReadMe.md;snippets/opportable.snippet" />
     <None Include="ReadMe.md" Pack="true" PackagePath="/" />
+    <None Include="../AGENT.README.md" Pack="true" PackagePath="/" />
+    <None Include="../RELEASE-NOTES.md" Pack="true" PackagePath="/" />
     <None Include="snippets/opportable.snippet" Pack="true" PackagePath="snippets/" />
     <None Include="../README/tenets-anyone.md" Pack="true" PackagePath="README/" />
     <None Include="../README/documentation-sources.md" Pack="true" PackagePath="README/" />
