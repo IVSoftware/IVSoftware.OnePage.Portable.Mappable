@@ -10,10 +10,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Portable.Mappable.MSTest", "IVSoftware.OnePage.Portable.Mappable.MSTest\IVSoftware.OnePage.Portable.Mappable.MSTest.csproj", "{D45BCAAB-8C23-7CA6-36D8-08C71F3C5626}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Maui.Mappable", "..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj", "{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.Maui.Mappable.Demo", "..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.Demo\IVSoftware.OnePage.Maui.Mappable.Demo.csproj", "{96030151-B8F3-8B59-94D2-B6DD2D8D8326}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.WinForms.Mappable", "..\IVSoftware.OnePage.WinForms.Mappable\IVSoftware.OnePage.WinForms.Mappable\IVSoftware.OnePage.WinForms.Mappable.csproj", "{D3520874-C66A-2C46-E147-DF4C2061DCAD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IVSoftware.OnePage.WinForms.Mappable.Demo", "..\IVSoftware.OnePage.WinForms.Mappable\IVSoftware.OnePage.WinForms.Mappable.Demo\IVSoftware.OnePage.WinForms.Mappable.Demo.csproj", "{DFEBD0E1-55F4-8B01-FCEA-0392CE4559CD}"
@@ -104,30 +100,6 @@ Global
 		{D45BCAAB-8C23-7CA6-36D8-08C71F3C5626}.Release|x64.Build.0 = Release|Any CPU
 		{D45BCAAB-8C23-7CA6-36D8-08C71F3C5626}.Release|x86.ActiveCfg = Release|Any CPU
 		{D45BCAAB-8C23-7CA6-36D8-08C71F3C5626}.Release|x86.Build.0 = Release|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Debug|x64.Build.0 = Debug|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Debug|x86.Build.0 = Debug|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Release|x64.ActiveCfg = Release|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Release|x64.Build.0 = Release|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Release|x86.ActiveCfg = Release|Any CPU
-		{61D6166A-CC18-ABC4-D9F2-F760C5BA3A9A}.Release|x86.Build.0 = Release|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Debug|x64.Build.0 = Debug|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Debug|x86.Build.0 = Debug|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Release|Any CPU.Build.0 = Release|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Release|x64.ActiveCfg = Release|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Release|x64.Build.0 = Release|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Release|x86.ActiveCfg = Release|Any CPU
-		{96030151-B8F3-8B59-94D2-B6DD2D8D8326}.Release|x86.Build.0 = Release|Any CPU
 		{D3520874-C66A-2C46-E147-DF4C2061DCAD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D3520874-C66A-2C46-E147-DF4C2061DCAD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D3520874-C66A-2C46-E147-DF4C2061DCAD}.Debug|x64.ActiveCfg = Debug|Any CPU
