@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "../IVSoftware.OnePage.Portable.Mappable.sln",
+    "projects": [
+      "IVSoftware.OnePage.Portable.Mappable.MSTest/IVSoftware.OnePage.Portable.Mappable.MSTest.csproj",
+      "IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests/IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests.csproj",
+      "IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests/IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests.csproj",
+      "IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests/IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests.csproj"
+    ]
+  }
+}

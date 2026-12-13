@@ -1,4 +1,5 @@
-﻿using ObjCRuntime;
+﻿using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using ObjCRuntime;
 using UIKit;
 
 namespace IVSoftware.OnePage.Maui.Prisma.Demo

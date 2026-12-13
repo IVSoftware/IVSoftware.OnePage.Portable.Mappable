@@ -1,4 +1,5 @@
-﻿using Android.App;
+﻿using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using Android.App;
 using Android.Runtime;
 
 namespace IVSoftware.OnePage.Maui.Prisma.Demo

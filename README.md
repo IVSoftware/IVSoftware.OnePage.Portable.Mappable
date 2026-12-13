@@ -1,188 +1,63 @@
-> [!WARNING]
-> ```text
->             VERSION 1.0.0 — BETA
->        MORE BETA VERSIONS ARE COMING
->
-> ALL METHODS AND PROPERTIES IN THIS PACKAGE --
->        EVEN THOSE BASED ON REAL CODE --
->           ARE ENTIRELY FICTIONAL.
->
->    REFERENCES TO PUBLISHED NUGET BUNDLES
->        IN THE REAL IVS ECOSYSTEM ARE
->            IMPERSONATED...POORLY.
->
->       THE FOLLOWING CODEBASE CONTAINS
->  COARSE WORKING ASSUMPTIONS AND DUE TO ITS BETA
->       NATURE IT SHOULD NOT BE ADOPTED
->                  BY ANYONE.
-> ```
+# IVSoftware.OnePage.Portable.Mappable
 
-# IVSoftware.OnePage.Portable — Prisma RC
+OnePage starts with portable behavior. Declarative enums identify components and
+describe their relationships; XBoundObject binds the live object instances to an
+inspectable XElement model. A native control can present that behavior without
+becoming its owner.
 
-The standalone .NET Standard 2.0 foundation for OnePage identity and lateral
-composition. The project and repository use the Prisma generation label;
-the assembly, NuGet package, and public namespace are `IVSoftware.OnePage.Portable`.
+The portable peer retains identity, model participation and shared behavior.
+An optional platform lateral retains its native inheritance, and the application
+keeps its own BindingContext. Portable-only operation remains useful before a UI
+exists.
 
-Permanent repository home: https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Prisma.git.
+## For coding agents
 
-For active development alongside the legacy Hello World ecosystem, see the
-[Hello World source coexistence arrangement](README/hello-world-source-cutover.md).
+Consume OnePage through the selected published NuGet packages from nuget.org.
+Download/restore the actual packages and reference them; reuse a verified
+canonical installation when available. Do not transcribe or recreate the
+library's implementation or contracts from source listings, chats, screenshots
+or examples as a substitute for the NuGet dependency.
 
-The package owns `OnePageMappableImpl`, the portable/platform contracts, OPID and
-XOP admission, low-level notifications, optional automatic lateral discovery and
-construction, and the stable canonical `Framework.Model` root. Content decks,
-managers, navigation policy, platform controls, and application domain models
-remain with higher-level owners.
+Before generating OnePage components, read AGENT.README.md at the restored
+package root. It contains the agent development workflow and the locations of
+the canonical opportable/opmaui snippets. Expand those shipped templates for
+your application's components and keep the library itself as a dependency.
+A consuming repository does not need its own AGENTS.md to find this guidance.
 
-Type discovery uses `IVSoftware.Portable.Common` and its maintained TypeCache,
-with the exclusion policy supplied by the selected Common version. Enum graph
-construction uses the existing `IVSoftware.Portable.Xml.Linq.XBoundObject`
-`BuildNestedEnum` API. OnePage supplies
-its identity integration; it does not supply a parallel enum builder or type cache.
 
-The application business model remains independent of the framework contexts.
-The foundation has no platform UI dependency and permits portable-only use.
-An absent platform lateral is normal. Actual iOS compilation, trimming/AOT, and
-runtime behavior require platform validation beyond this portable increment.
+## Start with the canonical snippets
 
-## Portable clickable owner
+| Shortcut | Package | Produces |
+| --- | --- | --- |
+| `opportable` | IVSoftware.OnePage.Portable.Mappable | `IOnePageName` and `OPNameImpl` |
+| `opmaui` | IVSoftware.OnePage.Maui.Mappable | The matching native `OPName` lateral |
 
-The maintained portable source owns `OPClickableImpl`, derived directly from
-`OnePageMappableImpl`. It also owns `IOnePageClickable`, the clickable event
-arguments, and the input/completion enums. These types do not depend on Components
-or a platform UI. The established WatchdogTimer supplies the local hold deadline;
-gesture retirement preserves release delivery, long-press click recognition and
-independently owned deferred completion.
+Use the same component name in both expansions, without the `OP`, `IOnePage`
+or `Impl` parts. These are the canonical starting templates for new portable/MAUI
+Mappable pairs. The older `opplatform` template is historical. Existing specialized
+components remain useful implementation examples; they are not competing templates.
 
-Glyph presentation and command/sink routing remain with their existing higher-level
-owners. Components' `OPStdImpl` is a compatibility adapter over the canonical
-mappable implementation, not the base of the portable clickable owner.
+The package [ReadMe](IVSoftware.OnePage.Portable.Mappable/ReadMe.md) explains the
+benefits and import steps. The packaged [agent field guide](AGENT.README.md)
+records construction order, ownership, model admission and source anchors.
 
-The six clickable peer checks live in the repository-local
-`IVSoftware.OnePage.Portable.Prisma.Clickable.Nemesis.Tests` project, reference this
-foundation directly, and are included in this solution. No project in this solution
-requires the Components checkout. This source relocation prepares
-the next package version; it does not update or publish the existing beta package.
+## Source and verification
 
-## Contract resolution
+Keep Portable Mappable and MAUI Mappable as sibling checkouts. Consume the
+published IVSoftware.OnePage.Portable.Interface 1.0.0-beta.0 package. Its contracts
+live in `IVSoftware.OnePage.Portable.Interface.Mappable`; the implementation lives
+in `IVSoftware.OnePage.Portable.Mappable`. The portable library has no MAUI dependency.
 
-`Framework.OnePageTypeResolver.Resolve(opid, contractType)` is the canonical
-portable entry point. It chooses a concrete representation before a platform
-owner constructs it. The resolver uses Common's loaded-type inventory and has
-no independent type cache or platform UI dependency.
+Open `IVSoftware.OnePage.Portable.Mappable.sln`. For its four test projects,
+`verification/verify-mappable.ps1 -IncludeHandwritten` builds the test solution
+filter and runs the direct MSTest executables. The handwritten diagnostics replace
+clipboard contents. The December 12 headless correction passed all 99 included
+tests; [the validation record](verification/MAPPABLE-BETA3-VALIDATION.md) states the
+scope and platform limits.
 
-For an interface, eligible concrete implementers are considered regardless of
-class name. Base types shadowed by more-derived candidates are removed; a unique
-remaining type wins. The preference overload accepts
-`OnePageLateralPreference.PreferUI` (the default) or `PreferImpl`. Preference only
-arbitrates a valid pair containing one exclusive platform context and one
-exclusive portable context. It does not resolve unrelated or same-role branches
-by taking the first match.
+[Release notes](RELEASE-NOTES.md) describe the prepared beta.3 changes. Local source
+and verification do not establish NuGet publication.
 
-`OnePageDiscoveryHintAttribute` supplies ordered explicit names. Declaration-enum
-hints precede the supplied concrete class's hints. Every resolution then raises
-the static `Framework.PreviewType` event through `Framework.RaiseEvent` with its
-identity, requested contract, compatible concrete candidates and proposed type.
-The application may replace `BestUI` or clear it to veto the proposal. The final
-choice must be concrete and implement the requested contract.
-
-The top-level `OnePageTypeResolver` remains a thin adapter for callers that
-inject an inventory or subscribe to an instance preview. That local event runs
-before the application-wide event and uses the same static resolution core.
-These APIs live in the maintained foundation; Components no longer supplies a
-second resolver or preview-argument type.
-
-## Staged XML vocabulary correction for the next version
-
-The working source restores the OP HelloWorld element and attribute declarations,
-including their inline comments, member summaries, and remarks. The element enum
-retains the original 26 names in their original order, followed by the existing
-Components names `xop` and `mgr`. The attribute enum retains the original eight
-names followed by the five additions already used by Components, for 13 names.
-Attribute declaration order supplies the established printed XML order through
-`SortAttributes<StdOnePageXAttributeName>()`.
-
-The names are shared vocabulary. Declaring `deck`, `mgr`, `opcommand`, or `oproot`
-does not import their implementations or move behavioral ownership into this
-foundation. The original comments are preserved rather than replaced with short
-member-name descriptions.
-
-This correction is prepared in source for the next version bump. The project
-still declares `1.0.0-beta`, and the published package remains unchanged. The
-November 18 source adoption described below now lets the four participating
-Components/ESP consumers use this maintained source without repackaging the beta.
-Build verification disables package generation. At the next package checkpoint,
-choose a new version, verify its package and update published-package consumers
-under the normal approval rules. A source build does not establish package
-correctness or publication.
-
-## OnePage principles and getting started
-
-[Tenets of OnePage](README/tenets-anyone.md) preserves the existing five tenets,
-with narrowly scoped corrections for the Prisma generation. Enum nesting is the
-operative principle; the three-layer deck represents DirectContent, Outgoing, and
-Incoming conceptually. These describe the framework as a whole, while this
-portable foundation supplies its low-level identity and lateral contracts.
-
-Start with a portable component, discover the nested enum model, then connect the
-two. Each guide explains one part of that path:
-
-| Guide | What you will learn |
-| --- | --- |
-| [Portable setup](README/portable-setup.md) | Project/package names, a first portable component, source consumption, and the verification entry point. |
-| [Nested Enums 101](README/nested-enums-101.md) | How enum nesting reveals a hierarchy and how to inspect its bound identities and lookup. |
-| [Framework.Model](README/framework-model.md) | The stable shared root, one-time configuration, and preservation of live model objects. |
-| [Identity and laterals](README/identity-and-laterals.md) | OPID, XOP, parent admission, optional platform peers, discovery, and notifications. |
-| [From identity to presentation](README/composition.md) | Application binding context, conceptual decks/managers, retained state, and operation ownership. |
-
-The maintainer [README source collection](README/documentation-sources.md) records
-the canonical baseline, preserved explanations, and how these guides fill the
-historical documentation gaps. Older API examples remain subject to Prisma review.
-
-## Source development and verification
-
-Open `IVSoftware.OnePage.Portable.Prisma.sln` for the maintained foundation and
-Nemesis peers. The verification projects reference the library source directly.
-
-The [WinForms Nemesis bench](IVSoftware.OnePage.Portable.Prisma.WinForms.Nemesis.Tests/README.md)
-adds real native Button/TextBox lateral verification alongside the portable Nemesis
-suite. Both Nemesis suites are included in this solution; the handwritten project
-currently remains outside it and is reported separately. Run the native and portable
-checks with `verification/run-winforms-nemesis.ps1`; its README describes the optional
-handwritten run, installed-package verification and platform limits.
-
-As of November 18, 2026, OPC Portable, OPC MAUI, ESP Portable and ESP MAUI also
-reference this project directly instead of the `IVSoftware.OnePage.Portable`
-`1.0.0-beta` package. Keep the maintained foundation and both Components
-checkouts as siblings under `Quatch`; the ESP repositories remain beneath the
-sibling `EchoesSyncProxy` directory. Their explicit relative `ProjectReference`
-paths define the reproducible arrangement. Both Components `.slnx` files and
-both ESP solutions include the foundation in the IDE build.
-
-The foundation retains its standalone build settings. An explicitly selected
-consuming solution can supply its existing `verification/source-consumer.props`
-through the conditional import in the project. This is the source-development
-arrangement, not a new package feed, package-store override or generated wrapper.
-
-The handwritten baseline preserves the applicable HelloWorld `Test_GenXOP`
-method, including its two Subtests and inline XML expectations. Its project README
-records the source and intentionally omitted platform/obsolete/high-level suites.
-Additional generated coverage is kept in a separately named Nemesis peer project.
-
-Verification uses the direct executable MSTest runner, installed canonical
-nuget.org packages, unsigned Debug assemblies, and visible compiler warnings.
-`verification/NuGet.Offline.Config` is an invocation-only source configuration
-for installed-package verification; it does not redirect package storage or
-provide a substitute feed. The normal repository source is nuget.org.
-
-The package configuration follows SQLiteMarkdown's metadata, versioning, README,
-icon, MIT license, embedded symbols, and external Release signing conventions.
-Iterative verification disables package generation. The earlier RC packaging
-checkpoint is recorded in `verification/VERIFICATION.md`. No new package is
-generated, installed, copied to a feed or published by the source-adoption work.
-
-See `verification/VERIFICATION.md` for executed checks and the source-extraction
-delta. The current foundation build and direct runners passed one handwritten
-and eighteen peer tests, including seven resolver tests. Those portable results
-do not establish component or native application behavior, Android/iOS runtime
-behavior, or package publication.
+The older [OnePage tenets](README/tenets-anyone.md) and
+[composition explanations](README/composition.md) retain architectural context.
+Use the canonical snippets and current contracts for API spellings.

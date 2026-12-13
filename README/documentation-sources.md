@@ -72,11 +72,11 @@ has no substantive content. Neither is a stronger documentation baseline.
 ## Prisma sources and current boundaries
 
 - [Standalone RC README](../README.md) and
-  [portable contracts](../IVSoftware.OnePage.Portable.Prisma/Interfaces.cs):
+  [portable contracts](../IVSoftware.OnePage.Portable.Mappable/Interfaces.cs):
   establish this package's current scope and public interface names.
-- [Framework](../IVSoftware.OnePage.Portable.Prisma/Framework.cs):
+- [Framework](../IVSoftware.OnePage.Portable.Mappable/Framework.cs):
   the canonical portable `Framework.Model` keeps its root identity.
-- [OnePageMappableImpl](../IVSoftware.OnePage.Portable.Prisma/Laterals/OnePageMappableImpl.cs):
+- [OPMappableImpl](../IVSoftware.OnePage.Portable.Mappable/Laterals/OPMappableImpl.cs):
   current identity, admission, and lateral attachment behavior.
 - [Components.Portable README](D:/Codex/IVSoftware/Quatch/IVSoftware.SasQuatch.Components.Portable/README.md):
   modern ownership and model explanations mixed with dated implementation records.

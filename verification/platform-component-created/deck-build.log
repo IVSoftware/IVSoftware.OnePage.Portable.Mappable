@@ -1,0 +1,19 @@
+  IVSoftware.OnePage.Portable.Mappable -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable\bin\Debug\netstandard2.0\IVSoftware.OnePage.Portable.Mappable.dll
+  XAML source generation is enabled (MauiXamlInflator=SourceGen). This generates C# code from XAML at compile time for better performance. To disable, remove the MauiXamlInflator line from your .csproj file (reverts to configuration-based defaults: Runtime in Debug, XamlC in Release).
+  IVSoftware.OnePage.Maui.Mappable -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\bin\Debug\net10.0-windows10.0.19041.0\IVSoftware.OnePage.Maui.Mappable.dll
+  IVSoftware.OnePage.Portable.Clickables -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Clickables\IVSoftware.OnePage.Portable.Clickables\bin\Debug\netstandard2.0\IVSoftware.OnePage.Portable.Clickables.dll
+  IVSoftware.OnePage.Portable.Deck -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Deck\IVSoftware.OnePage.Portable.Deck\bin\Debug\netstandard2.0\IVSoftware.OnePage.Portable.Deck.dll
+  XAML source generation is enabled (MauiXamlInflator=SourceGen). This generates C# code from XAML at compile time for better performance. To disable, remove the MauiXamlInflator line from your .csproj file (reverts to configuration-based defaults: Runtime in Debug, XamlC in Release).
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\OPDeckHost.OP.cs(18,52): error CS0535: 'OPDeckHost' does not implement interface member 'IOnePageMappable.DerivedOnePageInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj::TargetFramework=net10.0-windows10.0.19041.0]
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\OPDeck.cs(5,28): error CS0535: 'OPDeck' does not implement interface member 'IOnePageMappable.DerivedOnePageInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj::TargetFramework=net10.0-windows10.0.19041.0]
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\OPMenuDrawer.cs(11,34): error CS0535: 'OPMenuDrawer' does not implement interface member 'IOnePageMappable.DerivedOnePageInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj::TargetFramework=net10.0-windows10.0.19041.0]
+
+Build FAILED.
+
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\OPDeckHost.OP.cs(18,52): error CS0535: 'OPDeckHost' does not implement interface member 'IOnePageMappable.DerivedOnePageInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj::TargetFramework=net10.0-windows10.0.19041.0]
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\OPDeck.cs(5,28): error CS0535: 'OPDeck' does not implement interface member 'IOnePageMappable.DerivedOnePageInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj::TargetFramework=net10.0-windows10.0.19041.0]
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\OPMenuDrawer.cs(11,34): error CS0535: 'OPMenuDrawer' does not implement interface member 'IOnePageMappable.DerivedOnePageInterface' [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj::TargetFramework=net10.0-windows10.0.19041.0]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:10.00

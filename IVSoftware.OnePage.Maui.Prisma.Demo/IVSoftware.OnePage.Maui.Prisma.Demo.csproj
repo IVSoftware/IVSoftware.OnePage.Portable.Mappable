@@ -50,6 +50,7 @@
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.png" Resize="true" BaseSize="512,512" Color="#002B36" />
+		<MauiIcon Update="Resources\AppIcon\appicon.png" Color="#00000000" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Images\onepage.png" Color="#002B36" BaseSize="220,220" />
@@ -71,11 +72,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\IVSoftware.OnePage.Maui.Clickables\IVSoftware.OnePage.Maui.Clickables\IVSoftware.OnePage.Maui.Clickables.csproj" />
-	  <ProjectReference Include="..\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck\IVSoftware.OnePage.Maui.Deck.csproj" />
-	  <ProjectReference Include="..\IVSoftware.OnePage.Maui.NavSearchBar\IVSoftware.OnePage.Maui.NavSearchBar\IVSoftware.OnePage.Maui.NavSearchBar.csproj" />
-	  <ProjectReference Include="..\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views.csproj" />
+	  <ProjectReference Include="..\..\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views.csproj" />
 	</ItemGroup>
-
 </Project>
 

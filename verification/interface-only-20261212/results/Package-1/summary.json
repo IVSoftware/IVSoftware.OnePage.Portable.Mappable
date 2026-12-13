@@ -1,0 +1,8 @@
+{
+  "Status": "BOK",
+  "PackageVersion": "1.0.0-alpha.interfaceonly.20261212.1",
+  "AnalyzerEntry": "analyzers/dotnet/cs/IVSoftware.OnePage.Portable.Mappable.Analyzers.dll",
+  "RejectedConsumers": 5,
+  "ManualAnalyzerReference": false,
+  "Published": false
+}

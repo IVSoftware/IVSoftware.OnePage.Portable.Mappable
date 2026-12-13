@@ -1,0 +1,15 @@
+MSTest v4.0.2 (UTC 11/11/2025) [win-x64 - .NET 10.0.13]
+[+0/x0/?0] IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests.dll (net10.0|x64) - ChecksResolvedArgumentsAndForwarding ("class Calls { void Run(IProbe x) { Api.Echo<IProbe>(x); } }",0) (3s)
+
+[+0/x0/?0] IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests.dll (net10.0|x64) - ChecksResolvedArgumentsAndForwarding ("class Calls { void Run(IProbe x) { Api.Echo<IProbe>(x); } }",0) (6s)
+
+
+  In process file artifacts produced:
+    - D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\interface-only-20261212\results\Source-2\analyzer.trx
+
+Test run summary: Passed! - D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests\bin\Debug\net10.0\IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests.dll (net10.0|x64)
+  total: 38
+  failed: 0
+  succeeded: 38
+  skipped: 0
+  duration: 7s 740ms

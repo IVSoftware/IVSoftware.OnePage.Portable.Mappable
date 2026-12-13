@@ -10,9 +10,9 @@ presentation when the application needs it.
 
 | Name | Meaning |
 | --- | --- |
-| `IVSoftware.OnePage.Portable.Prisma` | The maintained repository, solution, and source-project name. |
-| `IVSoftware.OnePage.Portable` | The assembly name, package ID, and root public namespace. |
-| `IVSoftware.OnePage.Portable.Laterals` | The namespace containing `OnePageMappableImpl`. |
+| `IVSoftware.OnePage.Portable.Mappable` | The maintained repository, solution, source project, assembly name, and package ID. |
+| `IVSoftware.OnePage.Portable` | The preserved root public namespace and the planned listed umbrella package ID. |
+| `IVSoftware.OnePage.Portable.StdImpl` | The namespace containing `OPMappableImpl`. |
 
 The library targets .NET Standard 2.0. Its source verification applications target
 .NET 10. A compatible consumer can use the portable library without referencing a
@@ -20,13 +20,13 @@ MAUI, WinForms, WPF, or application-domain assembly.
 
 ## Use the maintained source
 
-Open [IVSoftware.OnePage.Portable.Prisma.sln](../IVSoftware.OnePage.Portable.Prisma.sln).
+Open [IVSoftware.OnePage.Portable.Mappable.sln](../IVSoftware.OnePage.Portable.Mappable.sln).
 For source development, reference the maintained library project from your
 portable consumer, just as the included test projects do. Keep that checkout
 arrangement reproducible; source development does not require generating a new
 package for every edit.
 
-The [project declaration](../IVSoftware.OnePage.Portable.Prisma/IVSoftware.OnePage.Portable.Prisma.csproj)
+The [project declaration](../IVSoftware.OnePage.Portable.Mappable/IVSoftware.OnePage.Portable.Mappable.csproj)
 defines the selected dependencies and package version. A package declaration is
 not evidence that a version has been published. When consuming a released
 package, use its actual published version and the same public namespaces.
@@ -51,13 +51,13 @@ an existing OnePage application.
 ```csharp
 using System;
 using IVSoftware.OnePage.Portable;
-using IVSoftware.OnePage.Portable.Laterals;
+using IVSoftware.OnePage.Portable.StdImpl;
 
 namespace FirstOnePage;
 
 public enum Pages { Home }
 
-public sealed class HomeImpl : OnePageMappableImpl
+public sealed class HomeImpl : OPMappableImpl
 {
     public string Greeting => "Hello, OnePage";
 }

@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 namespace IVSoftware.OnePage.WinForms.Prisma.Demo
 {
     internal static class Program

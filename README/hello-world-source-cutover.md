@@ -6,8 +6,9 @@ assembly and root namespace use that same identity. The separately existing
 `IVSoftware.Portable.OnePage` namespace family retains its identities; it is not
 merged into the renamed family.
 
-The maintained Prisma project remains the owner of the
-`IVSoftware.OnePage.Portable` namespace and assembly. Adding its project reference
+The maintained Mappable project remains the owner of the
+`IVSoftware.OnePage.Portable` namespace; its assembly is now
+`IVSoftware.OnePage.Portable.Mappable`. Adding its project reference
 makes Prisma available without moving existing Hello World type bindings,
 navigation, models, or behavior to Prisma.
 
@@ -21,15 +22,17 @@ IVSoftware/
     IVSoftware.Portable.OnePageA/
     IVSoftware.WinForms.OnePage/
   Quatch/
-    IVSoftware.OnePage.Portable.Prisma/
+    IVSoftware.OnePage.Portable.Mappable/
 ```
 
 All 39 project files in the four legacy repositories directly reference
-`Quatch/IVSoftware.OnePage.Portable.Prisma/IVSoftware.OnePage.Portable.Prisma/IVSoftware.OnePage.Portable.Prisma.csproj`
+`Quatch/IVSoftware.OnePage.Portable.Mappable/IVSoftware.OnePage.Portable.Mappable/IVSoftware.OnePage.Portable.Mappable.csproj`
 through relative paths. All five legacy solutions include this maintained
 project, including the secondary CollectionViews solution. Prisma's own test
-project already references it. Project and repository filenames remain stable;
-the legacy portable project's solution display name distinguishes its HW identity.
+project already references it. The November 28, 2026 rename aligns the maintained
+repository and project filenames with Mappable; the legacy portable project's
+solution display name distinguishes its HW identity. Earlier verification below
+records the assembly identities used at that time.
 
 This is source coexistence for active development, not a switch to a published
 NuGet package. Existing dependency declarations, target frameworks, source feeds,

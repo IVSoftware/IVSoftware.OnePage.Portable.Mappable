@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using Microsoft.Maui.LifecycleEvents;
 using Microsoft.Extensions.Logging;
 

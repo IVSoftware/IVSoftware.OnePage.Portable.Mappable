@@ -1,0 +1,11 @@
+  IVSoftware.OnePage.Portable.Mappable -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable\bin\Debug\netstandard2.0\IVSoftware.OnePage.Portable.Mappable.dll
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\PlatformComponentTests.cs(113,51): warning CS0067: The event 'PlatformComponentTests.LifecycleControl.PropertyChanged' is never used [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\PlatformComponent.Checks.csproj]
+  PlatformComponent.Checks -> D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\bin\Debug\net10.0-windows\PlatformComponent.Checks.dll
+
+Build succeeded.
+
+D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\PlatformComponentTests.cs(113,51): warning CS0067: The event 'PlatformComponentTests.LifecycleControl.PropertyChanged' is never used [D:\Codex\IVSoftware\OnePage (Prisma)\IVSoftware.OnePage.Portable.Mappable\verification\platform-component-created\PlatformComponent.Checks.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.95

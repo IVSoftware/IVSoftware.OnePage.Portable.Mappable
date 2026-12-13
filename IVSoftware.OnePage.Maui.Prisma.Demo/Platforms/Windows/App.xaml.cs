@@ -1,4 +1,5 @@
-using Microsoft.UI.Xaml;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using Microsoft.UI.Windowing;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -22,32 +23,39 @@ namespace IVSoftware.OnePage.Maui.Prisma.Demo.WinUI
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
 
         /// <summary>
-        /// Matches the WinForms starter's 390 × 700 client size plus its native frame.
+        /// Centers a DPI-scaled 360 × 640 client viewport on the window's display.
         /// </summary>
         internal static void InitializeWindowPlacement(Microsoft.UI.Xaml.Window window)
         {
-            var workArea = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(
-                window.AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
-            var dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(window));
-            // WinForms specifies its client size in pixels. Add the standard Windows
-            // resize frame and caption rather than scaling the client size a second time.
-            var frameWidth = GetSystemMetricsForDpi(32, dpi) + GetSystemMetricsForDpi(92, dpi);
-            var frameHeight = GetSystemMetricsForDpi(33, dpi) + GetSystemMetricsForDpi(92, dpi);
-            var captionHeight = GetSystemMetricsForDpi(4, dpi);
-            var width = Math.Min(390 + 2 * frameWidth, workArea.Width);
-            var height = Math.Min(700 + 2 * frameHeight + captionHeight, workArea.Height);
-            window.AppWindow.MoveAndResize(new global::Windows.Graphics.RectInt32(
-                workArea.X + (workArea.Width - width) / 2,
-                workArea.Y + (workArea.Height - height) / 2,
-                width, height));
-            window.AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "appicon.ico"));
+            window.Activate();
+
+            IntPtr hWnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+            var winId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
+            var display = DisplayArea.GetFromWindowId(winId, DisplayAreaFallback.Primary);
+            var appWindow = AppWindow.GetFromWindowId(winId);
+            var workArea = display.WorkArea;
+            const int viewportWidth = 360;
+            const int viewportHeight = 640;
+
+            var scale = GetDpiForWindow(hWnd) / (double)USER_DEFAULT_SCREEN_DPI;
+            if (scale <= 0)
+                scale = 1;
+
+            // MAUI uses device-independent units; AppWindow uses physical pixels.
+            var clientWidth = (int)Math.Round(viewportWidth * scale);
+            var clientHeight = (int)Math.Round(viewportHeight * scale);
+
+            appWindow.ResizeClient(new(clientWidth, clientHeight));
+            appWindow.Move(new(
+                workArea.X + (workArea.Width - appWindow.Size.Width) / 2,
+                workArea.Y + (workArea.Height - appWindow.Size.Height) / 2));
+            appWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "appicon.ico"));
         }
+
+        private const int USER_DEFAULT_SCREEN_DPI = 96;
 
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern uint GetDpiForWindow(IntPtr window);
-
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern int GetSystemMetricsForDpi(int index, uint dpi);
     }
 
 }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>Canonical OnePage Portable Lateral</Title>
+      <Author>IVSoftware,LLC</Author>
+      <Shortcut>opportable</Shortcut>
+      <Description>Portable behavior and shared component contract; pair with opmaui using the same bare name.</Description>
+    </Header>
+    <Snippet>
+      <Imports>
+        <Import><Namespace>IVSoftware.OnePage.Portable.Interface.Mappable</Namespace></Import>
+        <Import><Namespace>IVSoftware.OnePage.Portable.Mappable</Namespace></Import>
+      </Imports>
+      <Declarations>
+        <Literal>
+          <ID>name</ID>
+          <ToolTip>Component name without OP, IOnePage, or Impl; use the same name in opmaui.</ToolTip>
+          <Default>Name</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="CSharp"><![CDATA[
+public enum OP$name$Id { Create, }
+
+/// <summary>
+/// Shares this component's contract between its portable and platform laterals.
+/// </summary>
+public interface IOnePage$name$ : IOnePageMappable
+{
+}
+
+/// <summary>
+/// Owns portable behavior while the base retains OnePage identity and model participation.
+/// </summary>
+public partial class OP$name$Impl : OPMappableImpl, IOnePage$name$
+{
+    /// <summary>
+    /// Discovers an optional platform peer through the shared construction pipeline.
+    /// </summary>
+    public OP$name$Impl() : this(null) { }
+
+    /// <summary>
+    /// Retains the supplied platform endpoint or permits headless operation when discovery finds none.
+    /// </summary>
+    public OP$name$Impl(IOnePagePlatformContext? platform) : base(platform)
+    {
+        $end$
+    }
+}
+]]></Code>
+    </Snippet>
+  </CodeSnippet>
+</CodeSnippets>

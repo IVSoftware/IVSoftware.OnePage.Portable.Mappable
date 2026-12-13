@@ -1,3 +1,5 @@
+using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 namespace IVSoftware.OnePage.WinForms.Prisma.Demo
 {
     public partial class Form1 : Form
@@ -97,16 +99,15 @@ namespace IVSoftware.OnePage.WinForms.Prisma.Demo
         }
 
         /// <summary>
-        /// Centers the starter window after Windows has finished its startup placement.
+        /// Centers the window without changing its designer-owned size.
         /// </summary>
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
             var workArea = Screen.FromControl(this).WorkingArea;
-            var width = Math.Min(Width, workArea.Width);
-            var height = Math.Min(Height, workArea.Height);
-            Bounds = new Rectangle(workArea.Left + (workArea.Width - width) / 2,
-                workArea.Top + (workArea.Height - height) / 2, width, height);
+            Location = new Point(
+                workArea.Left + Math.Max(0, (workArea.Width - Width) / 2),
+                workArea.Top + Math.Max(0, (workArea.Height - Height) / 2));
         }
     }
 }
