@@ -1,5 +1,18 @@
 # IVSoftware.OnePage.Portable.Mappable
 
+Prepared package version: `1.0.0-beta.4`. Depends on Interface `1.0.0-beta.5`.
+
+Enum-first discovery uses `new PreviewTypeEventArgs(opid)` and the existing
+PreviewType arbitration before construction. Typed `[OnePageType<T>]` declarations
+come from `Interface.Mappable.Attributes`; original `[OnePage<T>]` declarations
+remain supported. Unilateral names and plural requirements stay unresolved in
+this release; ordered-candidate metadata is compiled out.
+
+`OPMappableImpl.DKL` has virtual public get/set accessors and retains an
+`IOnePageDualKeyLookup`. Assignments notify on change; an unset value keeps the
+existing lazy ancestor lookup. Scope owners can override or provision a retained
+provider. The opportable and bvp assets are refreshed from the authored bundles.
+
 Build the behavior first, and let the native UI be its presentation.
 OnePage gives a component a portable home through `OPMappableImpl`, so identity,
 model participation and shared behavior can be developed and tested without a
@@ -41,10 +54,18 @@ alone does not serialize or reconstruct those runtime object instances.
 
 This package includes `snippets/opportable.snippet`. Its matching MAUI template,
 `snippets/opmaui.snippet`, ships in **IVSoftware.OnePage.Maui.Mappable**.
+That package also includes `snippets/opxbvp.snippet` for a two-way bindable-property
+declaration. Portable Mappable also includes `snippets/bvp.snippet`, the canonical
+bindable-variable property with a backing field, equality guard, and
+`OnPropertyChanged()`. That makes four snippets across the two packages.
 Together they supersede the older generic lateral scaffolds, including
 `opplatform`, for new Mappable components.
 
-In Visual Studio, use **Tools > Code Snippets Manager > Visual C# > Import**.
+Interface beta.4 provides `tools/Install-IVSSnippets.ps1` to discover locally
+restored IVSoftware snippets and install them into Visual Studio. See its README
+for preview, version selection and overwrite options.
+
+For manual installation, use **Tools > Code Snippets Manager > Visual C# > Import**.
 Find the files under the restored packages, normally beneath
 `%USERPROFILE%\.nuget\packages`. Type the shortcut and press **Tab** twice.
 
@@ -73,18 +94,21 @@ Shared contracts, declaration attributes and provenance live under
 and `.PCI` namespaces. `OPMappableImpl`, `Framework` and preview event arguments
 belong to `IVSoftware.OnePage.Portable.Mappable` and its implementation namespaces.
 
+The canonical `StdOnePageXAttributeName` and `StdOnePageXElementName` enums now
+come from `IVSoftware.OnePage.Portable.Interface.Enums`. Legacy enum families
+remain available in `Interface.Mappable.Enums`.
+
 Discovery inspects declarations and implemented component contracts using Common's
 type inventory. A unique candidate can fill each role; ambiguity remains visible
 for the application's `Framework.PreviewType` arbitration. A platform assembly
 must be loaded to participate. Discovery, construction and model admission are
 separate operations.
 
-`AsTolerantPlatformContext<TInterface>` and
-`AsInsistentPlatformContext<TInterface>` require an interface type argument.
-The packaged C# analyzer reports OPMAP001 for concrete arguments, including
-concrete types inferred from a receiver. Use an explicit interface argument or
-an interface-typed receiver. Forwarding generic parameters must retain
-`[InterfaceOnly]`. This source check complements the existing runtime guards.
+Prefer the shared component interface as `T` when calling
+`AsTolerantPlatformContext<T>` or `AsInsistentPlatformContext<T>`; that return
+type can represent either lateral. The tolerant helper returns the supplied
+endpoint when no platform peer is available. The insistent helper rejects an
+unresolved platform peer. No InterfaceOnly marker or custom analyzer is packaged.
 
 See the packaged `AGENT.README.md` for the implementation field guide and
-`RELEASE-NOTES.md` for the prepared beta.3 changes.
+`RELEASE-NOTES.md` for the prepared beta.4 changes.

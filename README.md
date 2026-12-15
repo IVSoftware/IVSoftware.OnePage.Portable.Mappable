@@ -1,5 +1,7 @@
 # IVSoftware.OnePage.Portable.Mappable
 
+Prepared package version: `1.0.0-beta.4`.
+
 OnePage starts with portable behavior. Declarative enums identify components and
 describe their relationships; XBoundObject binds the live object instances to an
 inspectable XElement model. A native control can present that behavior without
@@ -30,9 +32,11 @@ A consuming repository does not need its own AGENTS.md to find this guidance.
 | Shortcut | Package | Produces |
 | --- | --- | --- |
 | `opportable` | IVSoftware.OnePage.Portable.Mappable | `IOnePageName` and `OPNameImpl` |
+| `bvp` | IVSoftware.OnePage.Portable.Mappable | A portable property, backing field, equality guard, and `OnPropertyChanged()` |
 | `opmaui` | IVSoftware.OnePage.Maui.Mappable | The matching native `OPName` lateral |
+| `opxbvp` | IVSoftware.OnePage.Maui.Mappable | A two-way `BindableProperty` declaration |
 
-Use the same component name in both expansions, without the `OP`, `IOnePage`
+Use the same component name in the paired opportable/opmaui expansions, without the `OP`, `IOnePage`
 or `Impl` parts. These are the canonical starting templates for new portable/MAUI
 Mappable pairs. The older `opplatform` template is historical. Existing specialized
 components remain useful implementation examples; they are not competing templates.
@@ -44,18 +48,25 @@ records construction order, ownership, model admission and source anchors.
 ## Source and verification
 
 Keep Portable Mappable and MAUI Mappable as sibling checkouts. Consume the
-published IVSoftware.OnePage.Portable.Interface 1.0.0-beta.0 package. Its contracts
+published IVSoftware.OnePage.Portable.Interface 1.0.0-beta.5 package. Its contracts
 live in `IVSoftware.OnePage.Portable.Interface.Mappable`; the implementation lives
 in `IVSoftware.OnePage.Portable.Mappable`. The portable library has no MAUI dependency.
 
-Open `IVSoftware.OnePage.Portable.Mappable.sln`. For its four test projects,
-`verification/verify-mappable.ps1 -IncludeHandwritten` builds the test solution
-filter and runs the direct MSTest executables. The handwritten diagnostics replace
+Open `IVSoftware.OnePage.Portable.Mappable.sln`. For its three test projects,
+`verification/verify-mappable.ps1 -IncludeHandwritten` builds each included test project
+and runs the direct MSTest executables. The handwritten diagnostics replace
 clipboard contents. The December 12 headless correction passed all 99 included
 tests; [the validation record](verification/MAPPABLE-BETA3-VALIDATION.md) states the
 scope and platform limits.
 
-[Release notes](RELEASE-NOTES.md) describe the prepared beta.3 changes. Local source
+The Interface beta.5 cutover passed unsigned Debug builds of all three included
+test projects and 73 Nemesis tests (62 portable, 11 WinForms) on ASTRALIS.
+The handwritten executable aborted at its existing clipboard diagnostic under
+the Codex sandbox, so this run does not establish a full-suite pass. See
+[the cutover validation](verification/MAPPABLE-INTERFACE-BETA5-VALIDATION.md).
+Signed Release/package generation and platform app runtime remain separate.
+
+[Release notes](RELEASE-NOTES.md) describe the prepared beta.4 changes. Local source
 and verification do not establish NuGet publication.
 
 The older [OnePage tenets](README/tenets-anyone.md) and

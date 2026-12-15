@@ -1,3 +1,5 @@
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Mappable.Collections;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;

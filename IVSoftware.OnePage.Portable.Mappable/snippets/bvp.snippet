@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet"><CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>Bindable Var Property</Title>
+			<Description>Add a Bindable Property</Description>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>bvp</Shortcut>
+		</Header>
+		<Snippet>
+			<Declarations>
+				<Literal>
+					<ID>type</ID>
+					<Default>Type</Default>
+				</Literal>
+				<Literal>
+					<ID>name</ID>
+					<Default>Name</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[public $type$ $name$
+            {
+                get => _$name$;
+		        set
+                {
+                    if(!Equals( _$name$, value))
+                    {
+                            _$name$ = value;
+                        OnPropertyChanged();
+                    }
+                }
+            }
+            $type$ _$name$ = default;        
+            $end$]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet></CodeSnippets>

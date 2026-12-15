@@ -238,6 +238,9 @@ public sealed class Nemesis_MappableAdmissionTests
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
+        // Child runners must write synthetic evidence in the writable temporary area.
+        start.ArgumentList.Add("--results-directory");
+        start.ArgumentList.Add(Path.Combine(Path.GetTempPath(), "IVS.Nemesis.Mappable", Guid.NewGuid().ToString("N"), scenario));
         start.Environment[marker] = scenario;
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         start.Environment["TESTINGPLATFORM_TELEMETRY_OPTOUT"] = "1";

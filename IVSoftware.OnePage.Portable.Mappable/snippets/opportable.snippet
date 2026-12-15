@@ -1,53 +1,128 @@
-<?xml version="1.0" encoding="utf-8"?>
-<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
-  <CodeSnippet Format="1.0.0">
-    <Header>
-      <Title>Canonical OnePage Portable Lateral</Title>
-      <Author>IVSoftware,LLC</Author>
-      <Shortcut>opportable</Shortcut>
-      <Description>Portable behavior and shared component contract; pair with opmaui using the same bare name.</Description>
-    </Header>
-    <Snippet>
-      <Imports>
-        <Import><Namespace>IVSoftware.OnePage.Portable.Interface.Mappable</Namespace></Import>
-        <Import><Namespace>IVSoftware.OnePage.Portable.Mappable</Namespace></Import>
-      </Imports>
-      <Declarations>
-        <Literal>
-          <ID>name</ID>
-          <ToolTip>Component name without OP, IOnePage, or Impl; use the same name in opmaui.</ToolTip>
-          <Default>Name</Default>
-        </Literal>
-      </Declarations>
-      <Code Language="CSharp"><![CDATA[
-public enum OP$name$Id { Create, }
+<?xml version="1.0" encoding="utf-8"?><CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet"><CodeSnippet Format="1.0.0">
+		<Header>
+			<Title>OnePagePortableContext</Title>
+			<Author>IVSoftware,LLC</Author>
+			<Shortcut>opportable</Shortcut>
+		</Header>
+		<Snippet>
+			<Imports>
+				<Import>
+					<Namespace>System</Namespace>
+				</Import>
+				<Import>
+					<Namespace>System.ComponentModel</Namespace>
+				</Import>
+				<Import>
+					<Namespace>IVSoftware.OnePage.Portable.Interface.Mappable.Attributes</Namespace>
+				</Import>
+				<Import>
+					<Namespace>IVSoftware.OnePage.Portable.Mappable</Namespace>
+				</Import>
+				<Import>
+					<Namespace>IVSoftware.OnePage.Portable.Interface.Mappable</Namespace>
+				</Import>
+				<Import>
+					<Namespace>IVSoftware.OnePage.Portable.Interface.Mappable.PCI</Namespace>
+				</Import>
+				<Import>
+					<Namespace>IVSoftware.Portable.Xml.Linq</Namespace>
+				</Import>
+				<Import>
+					<Namespace>IVSoftware.Portable.Xml.Linq.XBoundObject</Namespace>
+				</Import>
+			<Import><Namespace>IVSoftware.Portable.Common.Attributes</Namespace></Import></Imports>
+			<Declarations>
+				<Literal>
+					<ID>name</ID>
+					<ToolTip>Component name without OP, IOnePage, or Impl; use the same name in opmaui.</ToolTip>
+					<Default>Name</Default>
+				</Literal>
+				<Literal>
+					<ID>contract</ID>
+					<ToolTip>Shared component contract derived from IOnePageMappable.</ToolTip>
+					<Default>IOnePageMappable</Default>
+				</Literal>
+			</Declarations>
+			<Code Language="CSharp">
+				<![CDATA[public enum OP$name$Id { Create, }
 
-/// <summary>
-/// Shares this component's contract between its portable and platform laterals.
-/// </summary>
-public interface IOnePage$name$ : IOnePageMappable
-{
-}
+    public interface IOnePage$name$
+    : $contract$
+    { }
+	
+	[OnePageSnippetGuidance("Recommended: Copy to a separate file to implement the specialized interface.")]
+    partial class OP$name$Impl
+	: IOnePage$name$ 
+    { }    
 
-/// <summary>
-/// Owns portable behavior while the base retains OnePage identity and model participation.
-/// </summary>
-public partial class OP$name$Impl : OPMappableImpl, IOnePage$name$
-{
     /// <summary>
-    /// Discovers an optional platform peer through the shared construction pipeline.
+    /// Owns this component's portable behavior through the shared mappable base.
     /// </summary>
-    public OP$name$Impl() : this(null) { }
-
-    /// <summary>
-    /// Retains the supplied platform endpoint or permits headless operation when discovery finds none.
-    /// </summary>
-    public OP$name$Impl(IOnePagePlatformContext? platform) : base(platform)
+	[Agent(AgentGuidance.ExplicitlyNotApproved)]
+    public partial class OP$name$Impl 
+	: OPMappableImpl
+	, IOnePagePortableContext
     {
-        $end$
-    }
-}
-]]></Code>
-    </Snippet>
-  </CodeSnippet>
-</CodeSnippets>
+        /// <summary>
+        /// Discovers the platform peer through the shared construction pipeline.
+        /// </summary>
+        public OP$name$Impl() : this(null) { }
+
+        /// <summary>
+        /// Retains the supplied platform peer without discovering another.
+        /// </summary>		
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
+        public OP$name$Impl(IOnePagePlatformContext? platformContext)
+            : base(platformContext)
+        {
+            if (
+                this.GetDerivedIMappable() 
+                is { IsInterface: true } type
+                && type == typeof(IOnePage$name$))
+            {
+                XOP.SetBoundAttributeValue(this, "$name$".ToLower());
+            }
+        }
+		
+        public override Enum DefaultOnePageId => OP$name$Id.Create.Auto();
+
+        /// <summary>
+        /// Exposes the platform peer through the shared component contract.
+        /// </summary>		
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
+        public new IOnePage$name$? PlatformContext
+        {
+            get => (IOnePage$name$?)base.PlatformContext;
+        }
+
+        /// <summary>
+        /// Keeps component-specific reactions within the shared property authority epoch.
+        /// </summary>		
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
+        protected override void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            var auth = PCIAuthorities[e.PropertyName ?? string.Empty];
+            using (auth.RequestAuthority(Provenance.Portable))
+            {
+                base.OnPropertyChanged(sender, e);$end$
+            }
+        }
+		
+		public override XBoundAttribute XBA
+        {
+            get
+            {
+                if (_xba is null)
+                {
+                    _xba = new XBoundAttribute(
+                        name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
+                        tag: this);
+                }
+                return _xba;
+            }
+        }
+        XBoundAttribute? _xba = null;
+    }]]>
+			</Code>
+		</Snippet>
+	</CodeSnippet></CodeSnippets>

@@ -18,20 +18,31 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
     /// </summary>
     public class PreviewTypeEventArgs : HandledEventArgs
     {
-        public PreviewTypeEventArgs(IOnePageMappable opm)
+        /// <summary>
+        /// Discovers candidates from an existing component and its declared identity.
+        /// </summary>
+        public PreviewTypeEventArgs(IOnePageMappable opm) : this(opm, null) { }
+
+        /// <summary>
+        /// Discovers candidates from an enum declaration before any component is constructed.
+        /// </summary>
+        public PreviewTypeEventArgs(Enum opid) : this(null, opid) { }
+
+        private PreviewTypeEventArgs(IOnePageMappable? opm, Enum? opid)
         {
             _opm = opm;
-            if (opm is null)
+            _opid = opid;
+            if (opm is null && opid is null)
             {
                 this.ThrowHard<ArgumentException>(
-                    $"{nameof(PreviewTypeEventArgs)} requires non-null IOnePageMappable in CTor.");
+                    $"{nameof(PreviewTypeEventArgs)} requires a non-null mappable instance or enum identity.");
             }
             else
             {
                 Type[] concreteCandidates;
 
                 // Short-circuit on an authoritative member declaration.
-                if (opm.OnePageId.GetOnePageTypeFromAttribute() is { } typeFromMember &&
+                if ((opid ?? opm!.OnePageId).GetOnePageTypeFromAttribute() is { } typeFromMember &&
                     !typeFromMember.ContainsGenericParameters &&
                     (typeFromMember.IsInterface ||
                         (typeFromMember.IsClass && !typeFromMember.IsAbstract)))
@@ -91,6 +102,9 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
                     // Any unresolved context role remains null.
                     return;
                 }
+                // An enum-only request remains unresolved for application PreviewType arbitration.
+                if (opm is null) return;
+
                 // Collect the instance's interfaces derived from IOnePageMappable.
                 var onePageInterfaces = opm
                     .GetType()
@@ -175,7 +189,8 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
             }
         }
 
-        IOnePageMappable _opm;
+        private readonly IOnePageMappable? _opm;
+        private readonly Enum? _opid;
 
         [Flags]
         enum Weight
@@ -184,7 +199,10 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
             IsLessDerived = 0x2,
             Concrete = 0x4,
         }
-        public Enum OnePageId => _opm.OnePageId;
+        /// <summary>
+        /// Retains the enum-only request identity or observes the existing component's identity.
+        /// </summary>
+        public Enum OnePageId => _opm?.OnePageId ?? _opid!;
 
         /// <summary>
         ///  Fluent self-raise.
@@ -201,10 +219,12 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         public Type[] DerivedOnePageInterfaces { get; } = [];
 
 
+#if false // Deferred: required XOP types do not define ordered candidate selection.
         /// <summary>
         /// Gets whether the enum member declares ordered alternatives for the requested roles.
         /// </summary>
         public bool HasOrderedCandidates { get; }
+#endif
 
         // End User Dev may choose to override these.
         public Type? BestPortableContext { get; set; }

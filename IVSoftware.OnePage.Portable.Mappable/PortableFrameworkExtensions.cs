@@ -1,3 +1,5 @@
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using System.Reflection;
@@ -278,39 +280,43 @@ public static partial class PortableFrameworkExtensions
     }
 
     /// <summary>
-    /// Return T from a class or an enum OnePageAttribute<T>, or null if absent.
+    /// Reads the type's OnePageType declaration, preserving the original generic OnePageAttribute form.
     /// </summary>
-    /// <remarks>
-    /// Throws if multiple matching attributes are found.
-    /// </remarks>
     public static Type? GetOnePageTypeFromAttribute(this Type type)
-        => type
-            .GetCustomAttributes(inherit: false)
-            .OfType<OnePageAttribute>()
-            .Select(attribute => attribute.GetType())
-            .SingleOrDefault(type =>
-                type.IsGenericType &&
-                type.GetGenericTypeDefinition() == typeof(OnePageAttribute<>))
-            ?.GetGenericArguments()[0];
+        => GetDeclaredOnePageType(type);
 
     /// <summary>
-    /// Return T from an enum member's OnePageAttribute<T>, or null if absent.
+    /// Reads an enum member's OnePageType declaration before component construction.
     /// </summary>
-    /// <remarks>
-    /// - Allows member-level declarations on OnePageAttribute<T>:
-    /// - Throws if multiple matching attributes are found.
-    /// </remarks>
     public static Type? GetOnePageTypeFromAttribute(this Enum opid)
-        => opid
-            .GetType()
-            .GetField(opid.ToString())
-            ?.GetCustomAttributes(inherit: false)
-            .OfType<OnePageAttribute>()
-            .Select(attribute => attribute.GetType())
-            .SingleOrDefault(type =>
-                type.IsGenericType &&
-                type.GetGenericTypeDefinition() == typeof(OnePageAttribute<>))
-            ?.GetGenericArguments()[0];
+        => GetDeclaredOnePageType(opid.GetType().GetField(opid.ToString()));
+
+    private static Type? GetDeclaredOnePageType(MemberInfo? declaration)
+    {
+        if (declaration is null) return null;
+
+        Type? result = null;
+        foreach (var attribute in declaration.GetCustomAttributes<OnePageAttribute>(inherit: false))
+        {
+            var attributeType = attribute.GetType();
+            var declaredType = attribute is OnePageTypeAttribute onePageType
+                ? onePageType.Type
+                : attributeType.IsGenericType && attributeType.GetGenericTypeDefinition() == typeof(OnePageAttribute<>)
+                    ? attributeType.GetGenericArguments()[0]
+                    : null;
+            if (declaredType is null) continue;
+
+            if (result is not null)
+            {
+                declaration.ThrowHard<InvalidOperationException>(
+                    $"Multiple OnePage type declarations are applied to {declaration.DeclaringType?.FullName ?? declaration.Name}.{declaration.Name}.");
+                return null;
+            }
+
+            result = declaredType;
+        }
+        return result;
+    }
 
     public static Enum Auto<T>(this T @this, uint? testValue = null) where T : Enum
     {
@@ -389,30 +395,27 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static TInterface AsTolerantPlatformContext<[InterfaceOnly] TInterface>(this TInterface iopm)
-        where TInterface : IOnePageMappable
+    public static T AsTolerantPlatformContext<T>(this T opm)
+        where T : IOnePageMappable
     {
-        if (!typeof(TInterface).IsInterface)
+        if (opm.GetDerivedIMappable() is { } iopm)
         {
-            iopm.ThrowHard<ArgumentException>(
-                $"Expecting an interface. Received concrete class {typeof(TInterface).Name}.");
-        }
+            // A platform lateral already represents the preferred endpoint.
+            if (opm is IOnePagePlatformContext)
+            {
+                return opm;
+            }
 
-        // A platform lateral already represents the preferred endpoint.
-        if (iopm is IOnePagePlatformContext)
-        {
-            return (TInterface)iopm;
-        }
-
-        // Follow the portable peer's existing bilateral connection.
-        if (iopm is IOnePagePortableContext portableContext &&
-            portableContext.PlatformContext is IOnePageMappable validRedirect)
-        {
-            return (TInterface)validRedirect;
+            // Follow the portable peer's existing bilateral connection.
+            if (opm is IOnePagePortableContext portableContext &&
+                portableContext.PlatformContext is IOnePageMappable validRedirect)
+            {
+                return (T)validRedirect;
+            }
         }
 
         // Preserve the original endpoint when no platform lateral is attached.
-        return iopm;
+        return opm;
     }
 
     /// <summary>
@@ -421,31 +424,27 @@ public static partial class PortableFrameworkExtensions
     /// <remarks>
     /// Preserves existing peer identities and bilateral attachment.
     /// </remarks>
-    public static TInterface AsInsistentPlatformContext<[InterfaceOnly] TInterface>(this TInterface iopm)
-        where TInterface : IOnePageMappable
+    public static T AsInsistentPlatformContext<T>(this T opm)
+        where T : IOnePageMappable
     {
-        if (!typeof(TInterface).IsInterface)
+        if (opm.GetDerivedIMappable() is { } iopm)
         {
-            iopm.ThrowHard<ArgumentException>(
-                $"Expecting an interface. Received concrete class {typeof(TInterface).Name}.");
-        }
+            // A platform lateral already represents the preferred endpoint.
+            if (opm is IOnePagePlatformContext)
+            {
+                return opm;
+            }
 
-        // A platform lateral already represents the preferred endpoint.
-        if (iopm is IOnePagePlatformContext)
-        {
-            return iopm;
+            // Follow the portable peer's existing bilateral connection.
+            if (opm is IOnePagePortableContext portableContext &&
+                portableContext.PlatformContext is IOnePageMappable validRedirect)
+            {
+                return (T)validRedirect;
+            }
         }
-
-        // Follow the portable peer's existing bilateral connection.
-        if (iopm is IOnePagePortableContext portableContext &&
-            portableContext.PlatformContext is IOnePageMappable validRedirect)
-        {
-            return (TInterface)validRedirect;
-        }
-
         // Preserve the original endpoint when no platform lateral is attached.
-        iopm.ThrowHard<InvalidCastException>($"Expecting {iopm.GetType()} resolves to PlatformContext.");
-        return iopm;
+        opm.ThrowHard<InvalidCastException>($"Expecting {opm.GetType()} resolves to PlatformContext.");
+        return opm;
     }
 
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, Enum eventId)

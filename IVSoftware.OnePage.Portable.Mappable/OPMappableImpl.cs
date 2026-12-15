@@ -1,3 +1,4 @@
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
@@ -16,7 +17,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
@@ -397,15 +398,20 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 requestedParent.Add(XOP);
             }
 
-            DKL?.StartOrRestartDLKAuditWDT();
+            // The SDK provider owns auditing; assigned interface implementations need not derive from it.
+            (DKL as DualKeyLookup)?.StartOrRestartDLKAuditWDT();
 
             return true;
         }
 
         /// <summary>
-        /// Immutable once set. Never bind this to XOP.
+        /// Retains an assigned provider or lazily discovers an inherited OnePage lookup.
         /// </summary>
-        public IOnePageDualKeyLookup? DKL
+        /// <remarks>
+        /// Overrides may establish a local lookup scope. Clearing the stored value
+        /// permits ancestor discovery on a subsequent read.
+        /// </remarks>
+        public virtual IOnePageDualKeyLookup? DKL
         {
             get
             {
@@ -419,9 +425,16 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
                 return _dkl;
             }
+            set
+            {
+                if (!Equals(_dkl, value))
+                {
+                    _dkl = value;
+                    OnPropertyChanged();
+                }
+            }
         }
-
-        Collections.OPDualKeyLookupImpl? _dkl = null;
+        IOnePageDualKeyLookup? _dkl = null;
 
         /// <summary>
         /// Retains the single authority dictionary shared with the platform peer.

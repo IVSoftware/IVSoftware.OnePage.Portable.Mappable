@@ -14,12 +14,11 @@ $taskProperties = @('/p:SignAssembly=false', '/p:GeneratePackageOnBuild=false',
 $taskSuites = @(
     @{ Project = 'IVSoftware.OnePage.Portable.Mappable.MSTest'; Framework = 'net10.0-windows'; Label = 'handwritten' },
     @{ Project = 'IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests'; Framework = 'net10.0'; Label = 'portable' },
-    @{ Project = 'IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests'; Framework = 'net10.0-windows'; Label = 'winforms' },
-    @{ Project = 'IVSoftware.OnePage.Portable.Mappable.Analyzers.Tests'; Framework = 'net10.0'; Label = 'analyzers' }
+    @{ Project = 'IVSoftware.OnePage.Portable.Mappable.WinForms.Nemesis.Tests'; Framework = 'net10.0-windows'; Label = 'winforms' }
 )
 $taskSummary = [ordered]@{
     Machine = $env:COMPUTERNAME
-    BuildScope = 'All four test projects in IVSoftware.OnePage.Portable.Mappable.sln and their source dependencies'
+    BuildScope = 'All three test projects in IVSoftware.OnePage.Portable.Mappable.sln and their source dependencies'
     FullPlatformSolutionBuild = $false
     Build = 'NotRun'
     Suites = @()
@@ -48,15 +47,22 @@ try {
         throw 'The solution filter differs from the suite inventory.'
     }
 
-    Invoke-TaskChecked 'dotnet' (@('restore', $taskFilter, '--configfile', (Join-Path $PSScriptRoot 'NuGet.WinForms.Offline.Config'),
-        '/m:1', '/nr:false', '/p:RestoreDisableParallel=true', '/p:NuGetAudit=false', '--verbosity', 'minimal') + $taskProperties) 'restore.log'
+    # Restore the same solution members directly; SDK filter parsing can encode parentheses in the checkout path.
+    foreach ($taskProject in $taskExpected) {
+        $taskLabel = Split-Path (Split-Path $taskProject -Parent) -Leaf
+        Invoke-TaskChecked 'dotnet' (@('restore', $taskProject, '--configfile', (Join-Path $PSScriptRoot 'NuGet.WinForms.Offline.Config'),
+            '/m:1', '/nr:false', '/p:RestoreDisableParallel=true', '/p:NuGetAudit=false', '--verbosity', 'minimal') + $taskProperties) "restore-$taskLabel.log"
+    }
     $taskAssets = @($taskExpected | ForEach-Object { (Split-Path $_ -Parent) + '/obj/project.assets.json' })
     & (Join-Path $PSScriptRoot 'verify-winforms-packages.ps1') -Assets $taskAssets
     if (!$?) { throw 'Canonical installed-package verification failed; no build or execution.' }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'results/winforms/package-verification.txt') -Destination (Join-Path $taskResults 'package-verification.log')
 
-    Invoke-TaskChecked 'dotnet' (@('build', $taskFilter, '--no-restore', '-c', 'Debug', '/m:1', '/nr:false',
-        '/p:UseSharedCompilation=false', '--verbosity', 'minimal') + $taskProperties) 'build.log'
+    foreach ($taskProject in $taskExpected) {
+        $taskLabel = Split-Path (Split-Path $taskProject -Parent) -Leaf
+        Invoke-TaskChecked 'dotnet' (@('build', $taskProject, '--no-restore', '-c', 'Debug', '/m:1', '/nr:false',
+            '/p:UseSharedCompilation=false', '--verbosity', 'minimal') + $taskProperties) "build-$taskLabel.log"
+    }
     $taskSummary.Build = 'Passed'
     $taskFailed = $false
     foreach ($taskSuite in $taskSuites) {
@@ -85,8 +91,8 @@ try {
         $taskSummary.Suites += $taskRecord
     }
     if ($taskFailed) { throw 'At least one suite failed; inspect summary.json and its TRX. No package, deployment, launch or automatic retry was attempted.' }
-    if (!$IncludeHandwritten) { Write-Output 'Selected Nemesis/analyzer suites passed; handwritten execution remains unverified by this run.' }
-    else { Write-Output 'All four included test suites passed.' }
+    if (!$IncludeHandwritten) { Write-Output 'Selected Nemesis suites passed; handwritten execution remains unverified by this run.' }
+    else { Write-Output 'All three included test suites passed.' }
 }
 catch {
     $taskSummary.Error = $_.Exception.Message

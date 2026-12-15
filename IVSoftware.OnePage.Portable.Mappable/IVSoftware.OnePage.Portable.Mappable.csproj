@@ -23,7 +23,7 @@
     <PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Mappable.git</PackageProjectUrl>
     <BaseVersion>1.0.0</BaseVersion>
     <VersionPrefix>$(BaseVersion)</VersionPrefix>
-    <VersionSuffix>beta.3</VersionSuffix>
+    <VersionSuffix>beta.4</VersionSuffix>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>Thomas C. Gregor</Authors>
     <Owners>IVSoftware LLC</Owners>
@@ -33,12 +33,15 @@
     <PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageReleaseNotes>1.0.0-beta.3
+    <PackageReleaseNotes>1.0.0-beta.4
 
-- Restore documented headless construction while preserving explicit null rejection and later attachment.
-- Include the canonical opportable scaffold paired with opmaui from IVSoftware.OnePage.Maui.Mappable.
-- Refresh portable-forward, declarative enum and XBoundObject onboarding; include AGENT.README.md and RELEASE-NOTES.md.
-- All 99 included solution tests pass after the headless correction; snippet verification is recorded separately.</PackageReleaseNotes>
+- Depend on IVSoftware.OnePage.Portable.Interface 1.0.0-beta.5 and consume the renamed OnePageType declarations.
+- Make OPMappableImpl.DKL virtual and publicly settable, retaining an IOnePageDualKeyLookup backing field and lazy ancestor discovery.
+- Add PreviewTypeEventArgs(Enum opid), sharing discovery with the existing instance-based constructor and preserving PreviewType arbitration before component creation.
+- Preserve original OnePageAttribute&lt;T&gt; declarations; conflicting declarations use ThrowHard.
+- Refresh opportable from the authored bundle, including its contract literal and OP credential declarations; include the authored bvp snippet alongside it.
+- Retain the InterfaceOnly analyzer removal, canonical XML-name enums and packaged snippet guidance.
+- Beta releases provide no stable API guarantee. Build and test evidence is recorded separately.</PackageReleaseNotes>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -46,7 +49,7 @@
     <SignAssembly>true</SignAssembly>
   </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.0" />
+        <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.5" />
         <PackageReference Include="IVSoftware.Portable.Common" Version="1.1.2" />
         <PackageReference Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider" Version="1.0.3" />
         <PackageReference Include="IVSoftware.Portable.SQLiteMarkdown" Version="1.0.2-rc" />
@@ -58,11 +61,12 @@
         <PackageReference Include="IVSoftware.GlyphProvider.Portable" Version="1.2.0-rc" />
     </ItemGroup>
   <ItemGroup>
-    <None Remove="ReadMe.md;snippets/opportable.snippet" />
+    <None Remove="ReadMe.md;snippets/opportable.snippet;snippets/bvp.snippet" />
     <None Include="ReadMe.md" Pack="true" PackagePath="/" />
     <None Include="../AGENT.README.md" Pack="true" PackagePath="/" />
     <None Include="../RELEASE-NOTES.md" Pack="true" PackagePath="/" />
     <None Include="snippets/opportable.snippet" Pack="true" PackagePath="snippets/" />
+    <None Include="snippets/bvp.snippet" Pack="true" PackagePath="snippets/" />
     <None Include="../README/tenets-anyone.md" Pack="true" PackagePath="README/" />
     <None Include="../README/documentation-sources.md" Pack="true" PackagePath="README/" />
     <None Include="../README/portable-setup.md" Pack="true" PackagePath="README/" />
@@ -83,9 +87,4 @@
     <Folder Include="Util\NewFolder\" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
-  <ItemGroup>
-    <!-- Build-time tooling only; Roslyn is not a runtime package dependency. -->
-    <ProjectReference Include="../IVSoftware.OnePage.Portable.Mappable.Analyzers/IVSoftware.OnePage.Portable.Mappable.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
-    <None Include="../IVSoftware.OnePage.Portable.Mappable.Analyzers/bin/$(Configuration)/netstandard2.0/IVSoftware.OnePage.Portable.Mappable.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs/" Visible="false" />
-  </ItemGroup>
 </Project>

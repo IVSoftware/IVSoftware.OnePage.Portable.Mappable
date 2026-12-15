@@ -1,6 +1,6 @@
-# Nemesis: check packaging declarations, expand the two canonical files, and optionally compile/run them.
+# Nemesis: check four packaged snippets, expand the lateral pair, and optionally compile/run its witness.
 [CmdletBinding()]
-param([switch] $Compile)
+param([switch] $Compile, [string] $ResultsDirectory)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -8,7 +8,7 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $taskNewLine = [Environment]::NewLine
 $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $taskMauiRoot = Join-Path (Split-Path $taskRoot -Parent) 'IVSoftware.OnePage.Maui.Mappable'
-$taskResults = Join-Path $taskRoot ('verification/results/snippets/' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$taskResults = if ($ResultsDirectory) { [IO.Path]::GetFullPath($ResultsDirectory) } else { Join-Path $taskRoot ('verification/results/snippets/' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 New-Item -ItemType Directory -Path $taskResults -Force | Out-Null
 $taskSummary = [ordered]@{ StaticAssets = 'NotRun'; Compilation = 'NotRun'; RuntimeWitness = 'NotRun'; PackageCreated = $false; Published = $false }
 $taskProperties = @('/p:SignAssembly=false', '/p:GeneratePackageOnBuild=false', '/p:TreatWarningsAsErrors=false', '/p:WarningsAsErrors=')
@@ -25,7 +25,12 @@ function Expand-Snippet([string] $Path, [string] $Name, [string] $File) {
     $taskNs = [Xml.XmlNamespaceManager]::new($taskSnippet.NameTable)
     $taskNs.AddNamespace('s', 'http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet')
     $taskCode = $taskSnippet.SelectSingleNode('//s:Code', $taskNs).InnerText
-    $taskCode = $taskCode.Replace('$name$', $Name).Replace('$base$', 'ContentView').Replace('$end$', '')
+    foreach ($taskLiteral in @($taskSnippet.SelectNodes('//s:Declarations/s:Literal', $taskNs))) {
+        $taskToken = '$' + $taskLiteral.ID + '$'
+        $taskValue = switch ($taskLiteral.ID) { 'name' { $Name } 'base' { 'ContentView' } default { [string]$taskLiteral.Default } }
+        $taskCode = $taskCode.Replace($taskToken, $taskValue)
+    }
+    $taskCode = $taskCode.Replace('$end$', '')
     if ($taskCode -match '\$[A-Za-z_][A-Za-z0-9_]*\$') { throw "Unexpanded snippet placeholder in $Path" }
     $taskImports = @($taskSnippet.SelectNodes('//s:Imports/s:Import/s:Namespace', $taskNs) | ForEach-Object { 'using ' + $_.InnerText + ';' })
     $taskSource = ($taskImports -join $taskNewLine) + $taskNewLine + 'namespace IVSoftware.OnePage.SnippetVerification;' + $taskNewLine + $taskCode
@@ -37,18 +42,22 @@ try {
     $taskMauiProject = Join-Path $taskMauiRoot 'IVSoftware.OnePage.Maui.Mappable/IVSoftware.OnePage.Maui.Mappable.csproj'
     $taskPortableSnippet = Join-Path $taskRoot 'IVSoftware.OnePage.Portable.Mappable/snippets/opportable.snippet'
     $taskMauiSnippet = Join-Path $taskMauiRoot 'IVSoftware.OnePage.Maui.Mappable/snippets/opmaui.snippet'
-    $taskExpectedSnippets = @($taskPortableSnippet, $taskMauiSnippet) | ForEach-Object { [IO.Path]::GetFullPath($_) }
+    $taskBvpSnippet = Join-Path $taskRoot 'IVSoftware.OnePage.Portable.Mappable/snippets/bvp.snippet'
+    $taskXbvpSnippet = Join-Path $taskMauiRoot 'IVSoftware.OnePage.Maui.Mappable/snippets/opxbvp.snippet'
+    $taskExpectedSnippets = @($taskPortableSnippet, $taskBvpSnippet, $taskMauiSnippet, $taskXbvpSnippet) | ForEach-Object { [IO.Path]::GetFullPath($_) }
     $taskActualSnippets = @(
         Get-ChildItem -LiteralPath $taskRoot, $taskMauiRoot -Filter '*.snippet' -Recurse -File |
             Where-Object { $_.FullName -notmatch '[\\/](bin|obj|results|\.git)[\\/]' } |
             ForEach-Object FullName
     )
-    if (@(Compare-Object $taskActualSnippets $taskExpectedSnippets).Count -ne 0) { throw 'The two repositories must contain only opportable and opmaui snippet files.' }
+    if (@(Compare-Object $taskActualSnippets $taskExpectedSnippets).Count -ne 0) { throw 'The two repositories must contain exactly opportable, bvp, opmaui, and opxbvp snippet files.' }
 
     $taskAssets = @()
     foreach ($taskOwner in @(
         @{ Project = $taskPortableProject; Shortcut = 'opportable' },
-        @{ Project = $taskMauiProject; Shortcut = 'opmaui' }
+        @{ Project = $taskPortableProject; Shortcut = 'bvp' },
+        @{ Project = $taskMauiProject; Shortcut = 'opmaui' },
+        @{ Project = $taskMauiProject; Shortcut = 'opxbvp' }
     )) {
         [xml]$taskProjectXml = [IO.File]::ReadAllText($taskOwner.Project)
         foreach ($taskAsset in @(

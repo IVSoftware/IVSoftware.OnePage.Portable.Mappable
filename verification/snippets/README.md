@@ -5,8 +5,10 @@ repository. The script uses the actual packaged opportable/opmaui files, with a
 shared name and a ContentView native base, and generates its consumer under the
 ignored verification/results folder.
 
-It verifies that those are the only two snippet files across the two repositories,
-that each package declares its snippet, ReadMe, AGENT.README and RELEASE-NOTES
+It inventories exactly four snippet files across the two repositories:
+`opportable` and `bvp` in Portable Mappable, `opmaui` and `opxbvp` in MAUI Mappable.
+It verifies
+that each package declares its snippets, ReadMe, AGENT.README and RELEASE-NOTES
 assets, and that each asset exists. It expands the snippets with their declared
 imports, then optionally restores only from already installed packages, verifies
 provenance, compiles and runs the generated consumer.
@@ -26,3 +28,14 @@ Without `-Compile`, only static asset checks and source expansion run; the JSON
 summary marks compilation and runtime as NotRun. Every failing build stops the
 script without launch or automatic retry. Debug builds disable strong-name
 signing and warnings-as-errors on the command line, preserving project policy.
+
+## Authored snippet sources
+
+The authored input paths and the namespace adaptations for packaged copies are
+recorded in [AUTHORED-SOURCES.md](AUTHORED-SOURCES.md). Source bodies and literal
+defaults are retained. Static expansion supports the portable `contract` literal.
+
+Use `-ResultsDirectory <path>` to keep static-check output in a chosen writable
+folder. This refresh ran static asset checks and source expansion only; it did
+not build shared outputs, invoke the optional compiler witness, generate a
+package, change a version, or overwrite an existing release artifact.

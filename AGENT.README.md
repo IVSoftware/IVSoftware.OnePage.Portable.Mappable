@@ -17,16 +17,30 @@ Locate the NuGet global-packages root with dotnet nuget locals global-packages -
 Within that root, inspect:
 - ivsoftware.onepage.portable.mappable/<version>/AGENT.README.md
 - ivsoftware.onepage.portable.mappable/<version>/snippets/opportable.snippet
+- ivsoftware.onepage.portable.mappable/<version>/snippets/bvp.snippet
 - ivsoftware.onepage.maui.mappable/<selected-version>/AGENT.README.md
 - ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opmaui.snippet
+- ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opxbvp.snippet
 
-The portable package contains opportable. The MAUI companion contains opmaui.
-Both are canonical; opplatform is retired. Do not invent a missing companion
+The portable package contains opportable and bvp, the portable bindable-variable
+property. The MAUI companion contains opmaui and opxbvp, the native bindable-property
+declaration template. All four are canonical;
+opplatform is retired. Do not invent a missing companion
 template or assume its version equals the portable package's version. If only
 this guide was supplied, obtain the actual required template from the developer
 or their selected package/source checkout before expanding its boilerplate.
 NuGet packaging makes this guide available; it does not automatically load it
 into an agent's instructions. The package README points here.
+
+## Intermediate OnePage staging
+
+Agreed December 14, 2026: keep established OnePage NuGet dependencies as
+PackageReference while bridging unpublished increments in bounded temporary
+`#if DEBUG || USE_STAGED` blocks. Do not switch these dependencies back to sibling
+source projects or substitute binaries. USE_STAGED is only a searchable find-me;
+do not define it as a build symbol. Retire each block after adopting the published
+owning package. The canonical rule is in Gabriel.Reference/FIRST-PRINCIPLES.md
+under Canonical NuGet provenance and active development.
 
 ## Consume the published NuGet; do not transcribe the library
 
@@ -293,13 +307,20 @@ that sequence.
 - `IVSoftware.OnePage.Portable.Mappable/OPMappableImpl.Synchronization.cs`:
   declared property exchange and retained synchronization tokens.
 - `IVSoftware.OnePage.Portable.Mappable/Events/PreviewTypeEventArgs.cs`:
-  instance discovery and candidate roles.
+  enum-first and instance discovery, authoritative typed declarations, candidate
+  roles, and existing PreviewType arbitration. Unilateral names and plural
+  requirements remain deferred.
 - `IVSoftware.OnePage.Portable.Mappable/PortableFrameworkExtensions.Merge.cs`:
   actual-node transfer and lookup ownership.
 - The published Interface package owns the contracts; Common owns type inventory.
 - `verification/MAPPABLE-BETA3-VALIDATION.md`: all 99 included solution tests
   passed after the surgical headless correction. That is source test evidence,
   not a signed package release or Android/iOS runtime certificate.
+
+The Interface beta.5 cutover is recorded in
+`verification/MAPPABLE-INTERFACE-BETA5-VALIDATION.md`: all three test projects
+build and 73 Nemesis tests pass. The handwritten suite's clipboard diagnostic
+was blocked by the Codex sandbox; do not report that suite as passed.
 
 Check AGENTS.md and enclosing Agent annotations before edits. The maintainer
 explicitly authorized the headless constructor guard and current snippet/docs

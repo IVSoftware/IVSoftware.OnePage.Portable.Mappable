@@ -1,5 +1,9 @@
 # InterfaceOnly verification
 
+Retired December 14, 2026. The marker, analyzer, test projects, verification
+script and consumer source have been removed. The instructions below describe
+the historical checkpoint only; retained results are not current validation.
+
 The analyzer and tests are source projects in the Mappable repository. The tests
 use Roslyn's semantic model and the real compiled Interface/Mappable metadata.
 They run with the direct executable MSTest runner, without dotnet test or sockets.
