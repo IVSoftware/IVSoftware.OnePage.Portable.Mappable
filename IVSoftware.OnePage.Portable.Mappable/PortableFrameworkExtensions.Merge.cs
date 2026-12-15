@@ -59,7 +59,7 @@ public static partial class PortableFrameworkExtensions
         // A declared ID wins over an auto ID. When both are auto, the destination wins.
         var adoptSourceId = sourceId is not null &&
             (destinationId is null || (destinationId.IsAuto() && !sourceId.IsAuto()));
-        var offlineAttribute = srce.Attribute(nameof(StdOnePageXAttributeName.dualkeylookup));
+        var offlineAttribute = srce.Attribute(nameof(StdOnePageXAttributeName.opdkl));
         var offlineLookup = (offlineAttribute as XBoundAttribute)?.Tag as OfflineDualKeyLookup;
         var receivingLookup = offlineLookup is null
             ? null
@@ -69,7 +69,7 @@ public static partial class PortableFrameworkExtensions
         foreach (var attribute in attributes)
         {
             if (attribute.Name.LocalName == nameof(StdOnePageXAttributeName.opid) ||
-                attribute.Name.LocalName == nameof(StdOnePageXAttributeName.dualkeylookup))
+                attribute.Name.LocalName == nameof(StdOnePageXAttributeName.opdkl))
             {
                 continue;
             }
@@ -117,7 +117,7 @@ public static partial class PortableFrameworkExtensions
             {
                 case nameof(StdOnePageXAttributeName.opid):
                     continue;
-                case nameof(StdOnePageXAttributeName.dualkeylookup):
+                case nameof(StdOnePageXAttributeName.opdkl):
                     if (offlineLookup is not null && receivingLookup is null)
                     {
                         attribute.Remove();
