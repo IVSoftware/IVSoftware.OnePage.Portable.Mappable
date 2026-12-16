@@ -1,7 +1,6 @@
 <Project>
 	<Import
-		Project="$(MSBuildThisFileDirectory)..\..\IVSoftware.OnePage.Maui.Mappable\OnePage.Source.props"
-		Condition="'$(SolutionName)' == 'IVSoftware.OnePage.Maui.Mappable'" />
+		Project="$(MSBuildThisFileDirectory)..\..\OnePage.Source.prop" />
 
 	<!-- This standalone package owns its build settings; Quatch's recovery overrides belong to its apps. -->
 
@@ -37,7 +36,7 @@
 		<BaseVersion>1.0.0</BaseVersion>
 		<VersionPrefix>$(BaseVersion)</VersionPrefix>
 		<VersionSuffix>beta.4</VersionSuffix>
-		<GeneratePackageOnBuild Condition="'$(OPDebugWithMappableSource)' != 'true' And '$(OPDebugWithInterfaceSource)' != 'true'">true</GeneratePackageOnBuild>
+		<GeneratePackageOnBuild Condition="'$(Configuration)' != 'Debug' Or ('$(OPDebugWithInterfaceSource)' != 'true' And '$(OPDebugWithPortableMappableSource)' != 'true' And '$(OPDebugWithMauiMappableSource)' != 'true')">true</GeneratePackageOnBuild>
 		<Authors>Thomas C. Gregor</Authors>
 		<Owners>IVSoftware LLC</Owners>
 		<Copyright>Copyright © 2026 IVSoftware LLC</Copyright>
@@ -67,10 +66,10 @@
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
 			Version="1.0.0-beta.5"
-			Condition="'$(OPDebugWithMappableSource)' != 'true' And '$(OPDebugWithInterfaceSource)' != 'true'" />
+			Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
 		<ProjectReference
 			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
-			Condition="'$(OPDebugWithMappableSource)' == 'true' Or '$(OPDebugWithInterfaceSource)' == 'true'" />
+			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
 
 		<PackageReference
 			Include="IVSoftware.Portable.Common"
