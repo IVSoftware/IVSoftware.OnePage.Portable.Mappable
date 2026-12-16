@@ -1,4 +1,7 @@
 <Project>
+  <Import
+    Project="$(MSBuildThisFileDirectory)..\..\OnePage.Source.prop" />
+
   <!-- This standalone package owns its build settings; Quatch's recovery overrides belong to its apps. -->
   <PropertyGroup>
     <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
@@ -80,6 +83,7 @@
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <ItemGroup>
-    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" />
+    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
+    <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.5" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
   </ItemGroup>
 </Project>

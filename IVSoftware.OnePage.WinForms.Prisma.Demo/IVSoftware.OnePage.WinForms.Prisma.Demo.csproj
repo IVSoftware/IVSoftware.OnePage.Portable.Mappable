@@ -1,4 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import
+    Project="$(MSBuildThisFileDirectory)..\..\OnePage.Source.prop" />
+
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -18,6 +21,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" />
+    <ProjectReference Include="../../IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface/IVSoftware.OnePage.Portable.Interface.csproj" Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
+    <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.5" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup Label="OnePageTransitiveSourceOverrides">
+    <ProjectReference
+      Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
+      Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />
   </ItemGroup>
 </Project>
