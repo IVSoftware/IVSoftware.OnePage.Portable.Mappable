@@ -81,7 +81,7 @@ public static partial class Framework
         {
             lock (_lock)
             {
-                return DHostSuspendObjectChanges.IsZero();
+                return !DHostSuspendObjectChanges.IsZero();
             }
         }
     }
