@@ -9,6 +9,8 @@ using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Xml.Linq;
+using System.Runtime.CompilerServices;
+using IVSoftware.OnePage.Portable.Interface.Mappable;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -175,6 +177,35 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
+    public static Enum? ToBestOnePageIdFromTags(this XElement @this)
+    {
+        var opids = new List<Enum>();
+        if(@this.ToOPID() is { } opid)
+        {
+            opids.Add(opid);
+        }
+        opids
+            .AddRange(
+                @this
+                .Attributes()
+                .OfType<XBoundAttribute>()
+                .Select(_ => _.Tag)
+                .OfType<IOnePageMappable>()
+                .Select(_ => _.OnePageId));
+
+        opids.Sort((a, b) =>
+            a.IsAuto()
+            .CompareTo(
+                b.IsAuto()));
+
+        if (opids.Count > 1 && !opids[1].IsAuto())
+        {
+            @this.ThrowSoft<InvalidOperationException>("Multiple non-auto OnePage IDs.");
+        }
+
+        return opids.FirstOrDefault();
+    }
+
     public static void StartOrRestartDLKAuditWDT(this DualKeyLookup? _)
     {
         if (_ is DualKeyLookup)
@@ -182,6 +213,7 @@ public static partial class PortableFrameworkExtensions
             WDTDKLAudit.StartOrRestart();
         }
     }
+
 
     private static WatchdogTimer WDTDKLAudit
     {
@@ -196,7 +228,7 @@ public static partial class PortableFrameworkExtensions
                 {
                     foreach (var xdeck in Framework.Model.Descendants(nameof(StdOnePageXElementName.deck)))
                     {
-
+                        typeof(Framework).ThrowSoft<NotImplementedException>("Audit is pending.");
                     }
                     // FOR EACH DECK IN MODEL
                     //   FOR EACH XOP.Has<ENUM>() or otherwise detects OPID ADD to LIST of KVP

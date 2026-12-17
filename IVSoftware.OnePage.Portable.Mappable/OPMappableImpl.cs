@@ -234,7 +234,15 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
         public XElement XOP
         {
-            get => _xop;
+            get
+            {
+                if(_xop is null)
+                {
+                    _xop = new XElement(nameof(StdOnePageXElementName.xop));
+                    _xop.Changed += bootstrapGenesis;
+                }
+                return _xop;
+            }
             // Called by PXOP setter.
             private set
             {
@@ -259,7 +267,59 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
             }
         }
-        XElement _xop = new XElement(nameof(StdOnePageXElementName.xop));
+
+        private void bootstrapGenesis(object sender, XObjectChangeEventArgs e)
+        {
+            if (!Framework.IsSuspendObjectChanges)
+            {
+                switch (e.ObjectChange)
+                {
+                    case XObjectChange.Add:
+                        XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
+
+                        if (xop is not null)
+                        {
+                            Enum?
+                                opid = xop.ToOPID(),
+                                opidBest = xop.ToBestOnePageIdFromTags();
+                            if ((opid) is null)
+                            {
+                                if (opidBest is not null)
+                                {
+                                    using (xop.SuspendXObjectChanges())
+                                    {
+                                        // Upgrade to any opid regardless of IsAuto();
+                                        xop.SetBoundOPID(opidBest, includeText: true);
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (opid.IsAuto())
+                                {
+                                    if (opidBest?.IsAuto() == false)
+                                    {
+                                        using (xop.SuspendXObjectChanges())
+                                        {
+                                            // Upgrade to any opid that is !IsAuto();
+                                            xop.SetBoundOPID(opidBest, includeText: true);
+                                        }
+                                    }
+                                }
+                                else
+                                {   /* G T K */
+                                    // Already has canonical, non-auto OPID.
+                                }
+                            }
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        XElement _xop = null!;
         private bool IsImmutable =>
             XOP.Parent is not null && // i.e. the ACTUAL parent in the model as opposed to PXOP
             !OnePageId.IsAuto();
@@ -292,6 +352,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     if (OnParentChanged(value, EventArgs.Empty))
                     {
+                        _xop.Changed -= bootstrapGenesis;
                         OnPropertyChanged();
                     }
                 }

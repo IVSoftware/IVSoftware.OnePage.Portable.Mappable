@@ -73,7 +73,19 @@ public static partial class Framework
     static XElement? _model = null;
 
     #region G E N E S I S
+
     internal static DisposableHost DHostSuspendObjectChanges { get; } = new();
+    public static bool IsSuspendObjectChanges
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return DHostSuspendObjectChanges.IsZero();
+            }
+        }
+    }
+    static object _lock = new();
 
     /// <summary>
     /// Holds former parents by XML object until the change is handled or the watchdog expires.
