@@ -160,7 +160,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public Enum OnePageId
         {
             // A read is observation only. Do not restore lazy identity initialization here.
-            get => _onePageId ?? DefaultOnePageId;
+            get => 
+                _onePageId 
+                ?? DefaultOnePageId;
 
             set
             {
@@ -199,6 +201,22 @@ namespace IVSoftware.OnePage.Portable.Mappable
         // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = null!;
 
+        /// <summary>
+        /// Getter fallback if null.
+        /// </summary>
+        public virtual Enum DefaultOnePageId
+        {
+            get
+            {
+                if (_defaultOnePageId is null)
+                {
+                    _defaultOnePageId = OnePageMappableId.Create.Auto();
+                }
+                return _defaultOnePageId;
+            }
+        }
+        Enum? _defaultOnePageId = null;
+
         public virtual XBoundAttribute XBA
         {
             get
@@ -213,20 +231,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
             }
         }
         XBoundAttribute? _xba = null;
-
-
-        public virtual Enum DefaultOnePageId
-        {
-            get
-            {
-                if (_defaultOnePageId is null)
-                {
-                    _defaultOnePageId = OnePageMappableId.Create.Auto();
-                }
-                return _defaultOnePageId;
-            }
-        }
-        Enum? _defaultOnePageId = null;
 
         public XElement XOP
         {
