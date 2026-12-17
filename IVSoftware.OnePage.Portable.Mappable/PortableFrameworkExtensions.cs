@@ -29,17 +29,17 @@ public static partial class PortableFrameworkExtensions
     /// </summary>
     public static XBoundAttribute? ReverseLookupXBA(this IOnePageMappable @this)
     {
-        foreach(var xba in @this.XOP.Attributes().OfType<XBoundAttribute>())
+        foreach (var xba in @this.XOP.Attributes().OfType<XBoundAttribute>())
         {
-            if(ReferenceEquals(@this, xba.Tag))
+            if (ReferenceEquals(@this, xba.Tag))
             {
                 return xba;
             }
-            if(@this is IOnePagePlatformContext platformContext && ReferenceEquals(platformContext.PortableContext, xba.Tag))
+            if (@this is IOnePagePlatformContext platformContext && ReferenceEquals(platformContext.PortableContext, xba.Tag))
             {
                 return xba;
             }
-            if(@this is IOnePagePortableContext portableContext && ReferenceEquals(portableContext.PlatformContext, xba.Tag))
+            if (@this is IOnePagePortableContext portableContext && ReferenceEquals(portableContext.PlatformContext, xba.Tag))
             {
                 return xba;
             }
@@ -452,4 +452,10 @@ public static partial class PortableFrameworkExtensions
 
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
         => sender.AsFrameworkEventSender((Enum)eventId);
+
+    public static IDisposable SuspendXObjectChanges(this object? sender, Dictionary<string, object>? properties = null)
+    => Framework.DHostSuspendObjectChanges.GetToken(sender:sender, properties: properties);
+
+    public static IDisposable SuspendXObjectChanges(this object? sender, string key, object value)
+    => Framework.DHostSuspendObjectChanges.GetToken(sender:sender, key: key, value: value);
 }

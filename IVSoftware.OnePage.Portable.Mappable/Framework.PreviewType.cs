@@ -10,6 +10,7 @@ public static partial class Framework
     {
         RegisterEventHandler((typeof(PreviewTypeEventArgs), OnPreviewType));
         XBoundAttribute.ObjectBound += OnObjectBound;
+        XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
     }
 
     /// <summary>

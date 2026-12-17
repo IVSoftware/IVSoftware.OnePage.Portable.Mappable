@@ -4,6 +4,7 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.Util;
 using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.ComponentModel;
@@ -18,17 +19,41 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 public static partial class Framework
 {
     /// <summary>
-    /// Substitutes the OnePage lookup when XBoundObject first binds an empty lookup.
+    /// 
     /// </summary>
     private static void OnObjectBound(object? sender, ObjectBoundEventArgs e)
     {
-        if (e.BoundObject is XBoundAttribute attribute &&
-            attribute.Tag is DualKeyLookup lookup &&
-            lookup.GetType() == typeof(DualKeyLookup))
+        // Ensure specific OP concrete Collections.OPDualKeyLookupImpl() type.
+        if (e.BoundObject is XBoundAttribute xba)
         {
-            var replacement = new Collections.OPDualKeyLookupImpl();
-            foreach (var key in lookup.EnumKeys) replacement[key] = lookup[key];
-            attribute.Tag = replacement;
+            // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
+            if (xba.Tag is DualKeyLookup unk)
+            {
+                if (unk is not Collections.OPDualKeyLookupImpl)
+                {
+                    var replacement = new Collections.OPDualKeyLookupImpl();
+                    foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
+                    xba.Tag = replacement;
+                }
+            }
+            else
+            {
+                if(xba.Tag is IOnePageMappable)
+                {
+
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    private static void OnBoundObjectChanged(object? sender, ObjectBoundEventArgs e)
+    {
+        if(sender is XBoundAttribute xba && xba.Parent is XElement xop)
+        {
+
         }
     }
 
@@ -48,34 +73,39 @@ public static partial class Framework
     static XElement? _model = null;
 
     #region G E N E S I S
+    internal static DisposableHost DHostSuspendObjectChanges { get; } = new();
+
     /// <summary>
     /// Holds former parents by XML object until the change is handled or the watchdog expires.
     /// </summary>
-    static XObjectRemovedEventDictionary _dictRemovedEvents = new();
+    readonly static XObjectRemovedEventDictionary _dictRemovedEvents = new();
 
     /// <summary>
     /// Captures an XML object's parent before removal detaches it from the model.
     /// </summary>
     private static void OnXObjectChanging(object? sender, XObjectChangeEventArgs e)
     {
-        switch (e.ObjectChange)
+        if (DHostSuspendObjectChanges.IsZero())
         {
-            case XObjectChange.Remove:
-                switch (sender)
-                {
-                    case XElement xel when xel.Parent is { } parent:
-                        _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(parent);
-                        break;
-                    case XBoundAttribute xba:
-                        _dictRemovedEvents[xba] = new XObjectRemovedEventArgs(xba.Parent);
-                        break;
-                    case XAttribute xattr:
-                        _dictRemovedEvents[xattr] = new XObjectRemovedEventArgs(xattr.Parent);
-                        break;
-                }
-                break;
-            default:
-                break;
+            switch (e.ObjectChange)
+            {
+                case XObjectChange.Remove:
+                    switch (sender)
+                    {
+                        case XElement xel when xel.Parent is { } parent:
+                            _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(parent);
+                            break;
+                        case XBoundAttribute xba:
+                            _dictRemovedEvents[xba] = new XObjectRemovedEventArgs(xba.Parent);
+                            break;
+                        case XAttribute xattr:
+                            _dictRemovedEvents[xattr] = new XObjectRemovedEventArgs(xattr.Parent);
+                            break;
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
     }
 
@@ -96,19 +126,22 @@ public static partial class Framework
     /// </remarks>
     private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
     {
-        switch (sender)
+        if (DHostSuspendObjectChanges.IsZero())
         {
-            case XElement xel:
-                OnXElementChanged(xel, e);
-                break;
-            case XBoundAttribute xba:
-                OnXBoundAttributeChanged(xba, e);
-                _dictRemovedEvents.Remove(xba);
-                break;
-            case XAttribute xattr:
-                OnXAttributeChanged(xattr, e);
-                _dictRemovedEvents.Remove(xattr);
-                break;
+            switch (sender)
+            {
+                case XElement xel:
+                    OnXElementChanged(xel, e);
+                    break;
+                case XBoundAttribute xba:
+                    OnXBoundAttributeChanged(xba, e);
+                    _dictRemovedEvents.Remove(xba);
+                    break;
+                case XAttribute xattr:
+                    OnXAttributeChanged(xattr, e);
+                    _dictRemovedEvents.Remove(xattr);
+                    break;
+            }
         }
     }
 
