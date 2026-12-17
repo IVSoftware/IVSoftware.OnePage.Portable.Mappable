@@ -38,6 +38,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
             XOP.Add(XBA);
+#if DEBUG
+            var cMe = XOP.ToString();
+            { }
+#endif
             if (platformContext is null)
             {                
                 if (Framework.RaiseEvent(this.AsFrameworkEventSender((Enum)FrameworkEvent.PreviewType), new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
