@@ -1,5 +1,5 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Mappable.Collections;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
@@ -178,33 +178,84 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
-    public static Enum? ToBestOnePageIdFromTags(this XElement @this)
+    public static Enum? ToBestOnePageIdFromTags(this XElement xop)
     {
-        var opids = new List<Enum>();
-        if(@this.ToOPID() is { } opid)
-        {
-            opids.Add(opid);
-        }
-        opids
-            .AddRange(
-                @this
-                .Attributes()
-                .OfType<XBoundAttribute>()
-                .Select(_ => _.Tag)
-                .OfType<IOnePageMappable>()
-                .Select(_ => _.OnePageId));
+        var current = xop.ToOPID();
 
-        opids.Sort((a, b) =>
-            a.IsAuto()
-            .CompareTo(
-                b.IsAuto()));
+        var candidates = xop
+            .Attributes()
+            .OfType<XBoundAttribute>()
+            .Select(attribute => attribute.Tag)
+            .OfType<IOnePageMappable>()
+            .Select(opm => opm.OnePageId)
+            .ToList();
 
-        if (opids.Count > 1 && !opids[1].IsAuto())
+        if (current is not null)
         {
-            @this.ThrowSoft<InvalidOperationException>("Multiple non-auto OnePage IDs.");
+            candidates.Insert(0, current);
         }
 
-        return opids.FirstOrDefault();
+        var declared = candidates
+            .Where(opid => !opid.IsAuto())
+            .Distinct()
+            .Take(2)
+            .ToArray();
+
+        if (declared.Length > 1)
+        {
+            xop.ThrowSoft<InvalidOperationException>(
+                "Multiple distinct non-auto OnePage IDs.");
+            return null;
+        }
+
+        return declared.FirstOrDefault()
+            ?? current
+            ?? candidates.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Establishes one OPID across an XOP and its bound mappable participants.
+    /// </summary>
+    private static bool TryArbitrateOPIDs(XElement xop)
+    {
+        if (Framework.IsSuspendObjectChanges)
+        {
+            return false;
+        }
+
+        var participants = xop
+            .Attributes()
+            .OfType<XBoundAttribute>()
+            .Select(attribute => attribute.Tag)
+            .OfType<IOnePageMappable>()
+            .ToArray();
+
+        var winner = xop.ToBestOnePageIdFromTags();
+        if (winner is null)
+        {
+            return false;
+        }
+
+        using (xop.SuspendXObjectChanges())
+        {
+            xop.WithBoundOPID(winner);
+
+            if (!Equals(xop.ToOPID(), winner))
+            {
+                return false;
+            }
+
+            foreach (var participant in participants)
+            {
+                if (!Equals(participant.OnePageId, winner))
+                {
+                    participant.OnePageId = winner;
+                }
+            }
+        }
+
+        return participants.All(
+            participant => Equals(participant.OnePageId, winner));
     }
 
     public static void SortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum

@@ -1,5 +1,5 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using System.Reflection;
@@ -517,14 +517,22 @@ public static partial class PortableFrameworkExtensions
         @this.XOP.RenameAttribute(nameBefore, nameAfter);
         return @this;
     }
-    public static XElement WithCustomAutoId<T>(
-    this XElement @this,
-    uint id)
-    {
-        XBoundAttribute? xba;
-        if((xba = @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault()) is not null)
-        {
 
+    public static XElement WithCustomAutoId<T>(
+        this XElement @this,
+        uint id)
+        where T: Enum
+    {
+        if(@this.Attributes().OfType<XBoundAttribute>().FirstOrDefault() is XBoundAttribute xba)
+        {
+            var @enum = (T)Enum.ToObject(typeof(T), id);
+            xba.Tag = @enum;
+            // Cannot use ToFullKey() because of Create.
+            xba.Value = $"[{typeof(T).Name}.{id}]";
+        }
+        else
+        {
+            @this.ThrowSoft<NotSupportedException>("Expecting an 'opid' attribute.");
         }
         return @this;
     }

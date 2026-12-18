@@ -1,4 +1,4 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
@@ -17,7 +17,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 
 namespace IVSoftware.OnePage.Portable.Mappable
@@ -173,23 +173,15 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
                 else if (_onePageId is null || _onePageId.IsAuto())
                 {
-                    if (value.IsAuto())
+                    XOP
+                        .WithBoundOPID(value)
+                        .SortAttributes<StdOnePageXAttributeName>();
+
+                    if (Equals(XOP.ToOPID(), value))
                     {
-                        // Auto-generated IDs are not elegible as permanent OPIDs
-                        this.ThrowPolicyException(EUDContractPolicy.IdError);
-                        return;
-                    }
-                    else
-                    {
-                        XOP
-                            .WithBoundOPID(value)
-                            .SortAttributes<StdOnePageXAttributeName>();
-                        if (Equals(XOP.ToOPID(), value))
-                        {
-                            _onePageId = value;
-                            UpdateFrameworkEventSubscription();
-                            OnPropertyChanged();
-                        }
+                        _onePageId = value;
+                        UpdateFrameworkEventSubscription();
+                        OnPropertyChanged();
                     }
                 }
                 else

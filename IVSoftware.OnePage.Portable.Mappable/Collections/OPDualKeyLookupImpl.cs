@@ -18,7 +18,7 @@ public class OPDualKeyLookupImpl
     , IOnePageDualKeyLookup
     , IOnePageMappable
 {
-    IEnumerable<Enum> IOnePageDualKeyLookup.EnumKeys => EnumKeys;
+    private readonly IOnePageMappable _impl = new OPDKLImpl();
 
     public Enum OnePageId { get => _impl.OnePageId; set => _impl.OnePageId = value; }
 
@@ -40,7 +40,6 @@ public class OPDualKeyLookupImpl
     {
         public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
     }
-    private readonly IOnePageMappable _impl = new OPDKLImpl();
 
     public event PropertyChangedEventHandler PropertyChanged
     {

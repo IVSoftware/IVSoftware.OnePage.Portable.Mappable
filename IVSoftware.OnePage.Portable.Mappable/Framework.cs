@@ -16,6 +16,7 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 /// <summary>
 /// Maintains the Model for a OnePage application.
 /// </summary>
+[Agent(AgentGuidance.ExplicitlyNotApproved)]
 public static partial class Framework
 {
     /// <summary>
@@ -26,6 +27,31 @@ public static partial class Framework
         // Ensure specific OP concrete Collections.OPDualKeyLookupImpl() type.
         if (e.BoundObject is XBoundAttribute xba)
         {
+            if (Enum.TryParse(xba.Name.LocalName, out StdOnePageXAttributeName attr))
+            {
+                switch (attr)
+                {
+                    case StdOnePageXAttributeName.opid:
+                        if (xba.Parent is { } xop)
+                        {
+                            if (xba.Tag is Enum opid)
+                            {
+                                // Gabriel: Here's where we arbitrate the OPIDs
+                                return;
+                            }
+                        }
+                        else
+                        {   /* G T K */
+                            /* Deferred until XOP joins the Model. */
+                        }
+                        break;
+                    case StdOnePageXAttributeName.opdkl:
+                        { }
+                        break;
+                    default:
+                        break;
+                }
+            }
             // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
             if (xba.Tag is DualKeyLookup unk)
             {
@@ -51,9 +77,52 @@ public static partial class Framework
     /// </summary>
     private static void OnBoundObjectChanged(object? sender, ObjectBoundEventArgs e)
     {
-        if(sender is XBoundAttribute xba && xba.Parent is XElement xop)
+        if( sender is XBoundAttribute xba)
         {
+            if(Enum.TryParse(xba.Name.LocalName, out StdOnePageXAttributeName attr))
+            {
+                switch (attr)
+                {
+                    case StdOnePageXAttributeName.opid:
+                        if(xba.Parent is { } xop)
+                        {
+                            if(xba.Tag is Enum opid)
+                            {
+#if DEBUG
+                                throw new NotImplementedException("ToDo");
+#endif
+                                return;
+                            }
+                        }
+                        else
+                        {   /* G T K */
+                            /* Deferred until XOP joins the Model. */
+                        }
+                        break;
+                    default:
+                        break;
+                }
 
+            }
+            if(xba.Tag is IOnePageMappable opm)
+            {
+                if(xba.Parent is XElement xop)
+                {
+                    // [Agent("Preserve empty clause.)]
+                }
+                else
+                {
+                    // [Agent("Preserve empty clause.)]
+                }
+            }
+            else
+            {
+                // [Agent("Preserve empty clause.)]
+            }
+        }
+        else
+        {
+            // [Agent("Preserve empty clause.)]
         }
     }
 
