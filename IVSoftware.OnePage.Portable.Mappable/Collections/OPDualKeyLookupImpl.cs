@@ -5,6 +5,7 @@ using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Collections;
 
+public enum OPDualKeyLookupID {  Create, }
 /// <summary>
 /// Identifies the published XBoundObject lookup as a OnePage lookup.
 /// </summary>
@@ -35,7 +36,10 @@ public class OPDualKeyLookupImpl
 
     public IOnePagePlatformContext? PlatformContext => _impl.PlatformContext;
 
-    private class OPDKLImpl : OPMappableImpl { }
+    private class OPDKLImpl : OPMappableImpl 
+    {
+        public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
+    }
     private readonly IOnePageMappable _impl = new OPDKLImpl();
 
     public event PropertyChangedEventHandler PropertyChanged

@@ -18,6 +18,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
+using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
@@ -286,13 +287,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
                             {
                                 if (opidBest is not null)
                                 {
-                                    using (xop.SuspendXObjectChanges())
-                                    {
-                                        // Upgrade to any opid regardless of IsAuto();
-                                        xop
-                                            .WithBoundOPID(opidBest)
-                                            .SortAttributes<StdOnePageXAttributeName>();
-                                    }
+                                    // Upgrade to any opid regardless of IsAuto();
+                                    xop
+                                        .WithBoundOPID(opidBest)
+                                        .SortAttributes<StdOnePageXAttributeName>();
                                 }
                             }
                             else
@@ -301,13 +299,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
                                 {
                                     if (opidBest?.IsAuto() == false)
                                     {
-                                        using (xop.SuspendXObjectChanges())
-                                        {
-                                            // Upgrade to any opid that is !IsAuto();
-                                            xop
-                                                .WithBoundOPID(opidBest)
-                                                .SortAttributes<StdOnePageXAttributeName>();
-                                        }
+                                        // Upgrade to any opid that is !IsAuto();
+                                        xop
+                                            .WithBoundOPID(opidBest)
+                                            .SortAttributes<StdOnePageXAttributeName>();
                                     }
                                 }
                                 else

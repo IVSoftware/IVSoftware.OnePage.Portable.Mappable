@@ -11,6 +11,7 @@ using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Xml.Linq;
 using System.Runtime.CompilerServices;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
+using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -204,6 +205,21 @@ public static partial class PortableFrameworkExtensions
         }
 
         return opids.FirstOrDefault();
+    }
+
+    public static void SortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum
+    {
+        if (suspendChanges)
+        {
+            using (@this.SuspendXObjectChanges())
+            {
+                XBoundExtensions.SortAttributes<T>(@this);
+            }
+        }
+        else
+        {
+                XBoundExtensions.SortAttributes<T>(@this);
+        }
     }
 
     public static void StartOrRestartDLKAuditWDT(this DualKeyLookup? _)
