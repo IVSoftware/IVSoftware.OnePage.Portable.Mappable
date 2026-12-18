@@ -463,6 +463,7 @@ public static partial class PortableFrameworkExtensions
     this XElement @this,
     string nameBefore,
     string nameAfter) => @this.WithRenameAttribute(nameBefore, nameAfter);
+
     public static XElement WithRenameAttribute(
     this XElement @this,
     string nameBefore,
@@ -514,6 +515,17 @@ public static partial class PortableFrameworkExtensions
         where T: IOnePageMappable
     {
         @this.XOP.RenameAttribute(nameBefore, nameAfter);
+        return @this;
+    }
+    public static XElement WithCustomAutoId<T>(
+    this XElement @this,
+    uint id)
+    {
+        XBoundAttribute? xba;
+        if((xba = @this.Attributes().OfType<XBoundAttribute>().FirstOrDefault()) is not null)
+        {
+
+        }
         return @this;
     }
 }

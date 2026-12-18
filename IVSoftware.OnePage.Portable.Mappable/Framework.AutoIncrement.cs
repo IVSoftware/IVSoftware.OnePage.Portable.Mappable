@@ -6,6 +6,9 @@ public static partial class Framework
     /// <summary>
     /// Allocates the next value from OnePage's shared temporary identity sequence.
     /// </summary>
+    /// <remarks>
+    /// We *could* increment per-type, but deliberately choose not to.
+    /// </remarks>
     public static uint GetAutoIncrementUINT()
     {
         return _autoIncrementIdValue++;
