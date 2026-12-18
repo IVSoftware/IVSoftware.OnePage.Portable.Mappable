@@ -454,10 +454,10 @@ public static partial class PortableFrameworkExtensions
         => sender.AsFrameworkEventSender((Enum)eventId);
 
     public static IDisposable SuspendXObjectChanges(this object? sender, Dictionary<string, object>? properties = null)
-    => Framework.DHostSuspendObjectChanges.GetToken(sender:sender, properties: properties);
+    => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, properties: properties);
 
     public static IDisposable SuspendXObjectChanges(this object? sender, string key, object value)
-    => Framework.DHostSuspendObjectChanges.GetToken(sender:sender, key: key, value: value);
+    => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, key: key, value: value);
 
     public static void RenameAttribute(
     this XElement @this,
@@ -505,6 +505,15 @@ public static partial class PortableFrameworkExtensions
             attribute.Remove();
         }
 
+        return @this;
+    }
+    public static T WithRenameAttribute<T>(
+        this T @this,
+        string nameBefore,
+        string nameAfter)
+        where T: IOnePageMappable
+    {
+        @this.XOP.RenameAttribute(nameBefore, nameAfter);
         return @this;
     }
 }
