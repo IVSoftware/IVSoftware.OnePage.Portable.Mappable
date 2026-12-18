@@ -19,6 +19,7 @@ using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
@@ -38,7 +39,12 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            XOP.Add(XBA);
+            var e = new InitializingXBAEventArgs(
+                new XBoundAttribute(
+                    name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
+                    tag: this));
+            Framework.RaiseEvent(new FrameworkEventSender(this, FrameworkEvent.InitializingXBA),e);
+            XOP.Add(e.XBA);
             if (platformContext is null)
             {                
                 if (Framework.RaiseEvent(this.AsFrameworkEventSender((Enum)FrameworkEvent.PreviewType), new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
@@ -210,20 +216,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         Enum? _defaultOnePageId = null;
 
-        public virtual XBoundAttribute XBA
-        {
-            get
-            {
-                if (_xba is null)
-                {
-                    _xba = new XBoundAttribute(
-                        name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
-                        tag: this);
-                }
-                return _xba;
-            }
-        }
-        XBoundAttribute? _xba = null;
 
         public XElement XOP
         {
@@ -498,6 +490,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public PCIAuthorityDictionary PCIAuthorities { get; } = new();
 
         IOnePagePCIAuthorityDictionary IOnePagePortableContext.PCIAuthorities => PCIAuthorities;
+
+        XBoundAttribute IOnePageMappable.XBA => throw new NotImplementedException();
 
         /// <summary>
         /// Raises a local notification for a property owned by this instance.

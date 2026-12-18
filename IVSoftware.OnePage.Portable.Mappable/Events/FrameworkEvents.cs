@@ -10,5 +10,6 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         PropertyChanged,
         XElementChanged,
         PreviewType,
+        InitializingXBA,
     }
 }
