@@ -228,6 +228,12 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
+    public static XElement WithSortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum
+    {
+        @this.SortAttributes<T>();
+        return @this;
+    }
+
     public static void StartOrRestartDLKAuditWDT(this DualKeyLookup? _)
     {
         if (_ is DualKeyLookup)

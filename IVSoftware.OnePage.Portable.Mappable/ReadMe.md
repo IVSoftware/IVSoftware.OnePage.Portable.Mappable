@@ -1,3 +1,23 @@
+> [!WARNING]
+> ```text
+>             VERSION 1.0.0 — BETA
+>        MORE BETA VERSIONS ARE COMING
+>
+> ALL METHODS AND PROPERTIES IN THIS PACKAGE --
+>        EVEN THOSE BASED ON REAL CODE --
+>           ARE ENTIRELY FICTIONAL.
+>
+>    REFERENCES TO PUBLISHED NUGET BUNDLES
+>        IN THE REAL IVS ECOSYSTEM ARE
+>            IMPERSONATED...POORLY.
+>
+>       THE FOLLOWING CODEBASE CONTAINS
+>  COARSE WORKING ASSUMPTIONS AND DUE TO ITS BETA
+>       NATURE IT SHOULD NOT BE ADOPTED
+>                  BY ANYONE.
+> ```
+
+
 # IVSoftware.OnePage.Portable.Mappable
 
 Prepared package version: `1.0.0-beta.4`. Depends on Interface `1.0.0-beta.5`.
