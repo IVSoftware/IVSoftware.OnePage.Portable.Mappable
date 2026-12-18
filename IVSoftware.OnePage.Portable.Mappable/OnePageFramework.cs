@@ -61,7 +61,7 @@ internal sealed partial class OnePageFramework : IOnePageFramework
         {
             if (e.BoundObject is IOnePageMappable opm)
             {
-                using (opm.XOP.SuspendXObjectChanges())
+                using (sender.SuspendXObjectChanges())
                 {
                     if (opm.XOP.ToOPID() is null)
                     {

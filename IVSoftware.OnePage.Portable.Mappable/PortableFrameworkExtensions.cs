@@ -167,10 +167,13 @@ public static partial class PortableFrameworkExtensions
             {
                 @this.SetAttributeValue(nameof(StdAttributeNameXBoundViewObject.text), opid.ToString());
             }
-            @this.SetBoundAttributeValue(
-                opid,
-                nameof(StdOnePageXAttributeName.opid),
-                $"[{opid.ToFullKey()}]");
+            using (@this.SuspendXObjectChanges())
+            {
+                @this.SetBoundAttributeValue(
+                    opid,
+                    nameof(StdOnePageXAttributeName.opid),
+                    $"[{opid.ToFullKey()}]");
+            }
         }
         return @this;
     }
@@ -478,7 +481,10 @@ public static partial class PortableFrameworkExtensions
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
         => sender.AsFrameworkEventSender((Enum)eventId);
 
-    public static IDisposable SuspendXObjectChanges(this XElement sender, Dictionary<string, object>? properties = null)
+    /// <summary>
+    /// This *must* stay object. Do not insist on XElement.
+    /// </summary>
+    public static IDisposable SuspendXObjectChanges(this object? sender, Dictionary<string, object>? properties = null)
     => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, properties: properties);
 
     public static IDisposable SuspendXObjectChanges(this object? sender, string key, object value)

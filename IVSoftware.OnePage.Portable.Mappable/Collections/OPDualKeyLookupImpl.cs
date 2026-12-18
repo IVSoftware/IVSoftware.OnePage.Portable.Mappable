@@ -3,6 +3,7 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -24,24 +25,65 @@ public class OPDualKeyLookupImpl
     , IOnePageDualKeyLookup
     , IOnePageMappable
 {
+
     public IOnePageMappable @base
     {
         get
         {
             if (_impl is null)
             {
-                _impl = new _OPDKLImpl_(this);
+                using (this.WithOnDispose(
+                    onInit: (sender, e) =>
+                    {
+                        Framework.FrameworkEventRaised += localOnFrameworkEvent;
+                    },
+                    onDispose: (sender, e) =>
+                    {
+                        Framework.FrameworkEventRaised -= localOnFrameworkEvent;
+                    }))
+                {
+                    _impl = new _OPDKLImpl_();
+                }
+                void localOnFrameworkEvent(object sender, EventArgs eUnk)
+                {
+                    if (
+                        sender is FrameworkEventSender fes
+                        && fes.Sender is _OPDKLImpl_
+                        && eUnk is InitializingXBAEventArgs e)
+                    {
+                        switch (fes.EventId)
+                        {
+                            case FrameworkEvent.InitializingXBA:
+                                using (this.SuspendXObjectChanges())
+                                {
+                                    e.XBA = new XBoundAttribute(
+                                        name: nameof(StdOnePageXAttributeName.opdkl),
+                                        tag: this,
+                                        text: $"[{typeof(OPDualKeyLookupImpl).Name}]");
+                                }
+                                break;
+                        }
+                    }
+                }
             }
             return _impl;
         }
     }
     IOnePageMappable? _impl = null;
 
-    public Enum OnePageId { get => @base.OnePageId; set => @base.OnePageId = value; }
+    public Enum OnePageId 
+    { 
+        get => @base.OnePageId;
+        set => @base.OnePageId = value;
+    }
 
     public XElement XOP => @base.XOP;
 
-    public XElement PXOP { get => @base.PXOP; set => @base.PXOP = value; }
+    public XElement PXOP
+    {
+        get => @base.PXOP;
+        set => @base.PXOP = value;
+    }
 
     public IOnePageDualKeyLookup? DKL => @base.DKL;
 
@@ -55,47 +97,6 @@ public class OPDualKeyLookupImpl
 
     private class _OPDKLImpl_ : OPMappableImpl
     {
-        /// <summary>
-        /// Optional mechanism to customize the XBA name and text.
-        /// </summary>
-        /// <remarks>
-        /// - See example in _OPDKLImpl_
-        /// - In a typical scenario, the Tag instance is unavailable
-        ///   and must be supplied in the concrete constructor.
-        /// </remarks>
-        static _OPDKLImpl_()
-        {
-            Framework.FrameworkEventRaised += localOnFrameworkEvent;
-
-            void localOnFrameworkEvent(object sender, EventArgs eUnk)
-            {
-                if (sender is FrameworkEventSender fes && eUnk is InitializingXBAEventArgs e)
-                {
-                    switch (fes.EventId)
-                    {
-                        case FrameworkEvent.InitializingXBA:
-                            e.XBA = new XBoundAttribute(
-                                name: nameof(StdOnePageXAttributeName.opdkl),
-                                tag: OPDualKeyLookupID.Create,
-                                text: $"[{typeof(OPDualKeyLookupImpl).Name}]");
-                            break;
-                    }
-                }
-            }
-        }
-
-        public _OPDKLImpl_(IOnePageMappable xbaTag)
-        {
-            if (XOP.Attribute(nameof(StdOnePageXAttributeName.opdkl)) is XBoundAttribute xba)
-            {
-                xba.Tag = xbaTag;
-            }
-            else
-            {
-                this.ThrowFramework<InvalidOperationException>();
-            }
-        }
-
         public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
     }
 
