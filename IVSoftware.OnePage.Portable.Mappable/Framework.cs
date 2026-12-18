@@ -20,38 +20,18 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 public static partial class Framework
 {
     /// <summary>
-    /// 
+    /// Normalizes newly bound lookups before identity arbitration is connected.
     /// </summary>
     private static void OnObjectBound(object? sender, ObjectBoundEventArgs e)
     {
+        if (IsSuspendObjectChanges)
+        {
+            return;
+        }
+
         // Ensure specific OP concrete Collections.OPDualKeyLookupImpl() type.
         if (e.BoundObject is XBoundAttribute xba)
         {
-            if (Enum.TryParse(xba.Name.LocalName, out StdOnePageXAttributeName attr))
-            {
-                switch (attr)
-                {
-                    case StdOnePageXAttributeName.opid:
-                        if (xba.Parent is { } xop)
-                        {
-                            if (xba.Tag is Enum opid)
-                            {
-                                // Gabriel: Here's where we arbitrate the OPIDs
-                                return;
-                            }
-                        }
-                        else
-                        {   /* G T K */
-                            /* Deferred until XOP joins the Model. */
-                        }
-                        break;
-                    case StdOnePageXAttributeName.opdkl:
-                        { }
-                        break;
-                    default:
-                        break;
-                }
-            }
             // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
             if (xba.Tag is DualKeyLookup unk)
             {
@@ -62,68 +42,22 @@ public static partial class Framework
                     xba.Tag = replacement;
                 }
             }
-            else
-            {
-                if(xba.Tag is IOnePageMappable)
-                {
 
-                }
-            }
+            // Arbitration wiring awaits the canonical-XOP participant decision.
         }
     }
 
     /// <summary>
-    /// 
+    /// Receives Tag changes without entering an active identity reconciliation.
     /// </summary>
     private static void OnBoundObjectChanged(object? sender, ObjectBoundEventArgs e)
     {
-        if( sender is XBoundAttribute xba)
+        if (IsSuspendObjectChanges)
         {
-            if(Enum.TryParse(xba.Name.LocalName, out StdOnePageXAttributeName attr))
-            {
-                switch (attr)
-                {
-                    case StdOnePageXAttributeName.opid:
-                        if(xba.Parent is { } xop)
-                        {
-                            if(xba.Tag is Enum opid)
-                            {
-#if DEBUG
-                                throw new NotImplementedException("ToDo");
-#endif
-                                return;
-                            }
-                        }
-                        else
-                        {   /* G T K */
-                            /* Deferred until XOP joins the Model. */
-                        }
-                        break;
-                    default:
-                        break;
-                }
+            return;
+        }
 
-            }
-            if(xba.Tag is IOnePageMappable opm)
-            {
-                if(xba.Parent is XElement xop)
-                {
-                    // [Agent("Preserve empty clause.)]
-                }
-                else
-                {
-                    // [Agent("Preserve empty clause.)]
-                }
-            }
-            else
-            {
-                // [Agent("Preserve empty clause.)]
-            }
-        }
-        else
-        {
-            // [Agent("Preserve empty clause.)]
-        }
+        // Arbitration wiring awaits the canonical-XOP participant decision.
     }
 
     public static XElement Model
@@ -155,6 +89,55 @@ public static partial class Framework
         }
     }
     static object _lock = new();
+
+    /// <summary>
+    /// Establishes one OPID across an XOP and its bound mappable participants.
+    /// </summary>
+    /// <remarks>
+    /// Canonical-node owners call again after completing adoption of a merged XOP.
+    /// A false result does not establish admission readiness.
+    /// </remarks>
+    internal static bool TryArbitrateOPIDs(XElement xop)
+    {
+        if (IsSuspendObjectChanges)
+        {
+            return false;
+        }
+
+        var participants = xop
+            .Attributes()
+            .OfType<XBoundAttribute>()
+            .Select(attribute => attribute.Tag)
+            .OfType<IOnePageMappable>()
+            .ToArray();
+
+        var winner = xop.ToBestOnePageIdFromTags();
+        if (winner is null)
+        {
+            return false;
+        }
+
+        using (xop.SuspendXObjectChanges())
+        {
+            xop.WithBoundOPID(winner);
+
+            if (!Equals(xop.ToOPID(), winner))
+            {
+                return false;
+            }
+
+            foreach (var participant in participants)
+            {
+                if (!Equals(participant.OnePageId, winner))
+                {
+                    participant.OnePageId = winner;
+                }
+            }
+        }
+
+        return participants.All(
+            participant => Equals(participant.OnePageId, winner));
+    }
 
     /// <summary>
     /// Holds former parents by XML object until the change is handled or the watchdog expires.

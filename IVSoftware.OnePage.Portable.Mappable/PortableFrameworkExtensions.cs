@@ -328,14 +328,39 @@ public static partial class PortableFrameworkExtensions
         return (T)auto;
     }
 
-    public static bool IsAuto(this object @this)
+    /// <summary>
+    /// Reports recognition of the named-zero auto-ID convention.
+    /// </summary>
+    public static event EventHandler<AutoIdDetectionEventArgs>? AutoIdDetection;
+
+    /// <summary>
+    /// Recognizes numeric auto IDs and conventional Create-zero identities.
+    /// </summary>
+    public static bool IsAuto(this object value)
     {
-        if (@this is Enum value)
+        if (value is not Enum opid)
         {
-            // True if we CAN'T parse it.
-            return uint.TryParse(value.ToString(), out var _);
+            return false;
         }
-        return false;
+
+        var enumType = opid.GetType();
+        var memberName = opid.ToString();
+
+        if (Equals(opid, Enum.ToObject(enumType, 0)) &&
+            memberName == "Create" &&
+            Enum.GetNames(enumType).Length == 1)
+        {
+            var typeName = enumType.Name;
+            var e = new AutoIdDetectionEventArgs(
+                opid,
+                typeName.EndsWith("Id", StringComparison.Ordinal) ||
+                typeName.EndsWith("ID", StringComparison.Ordinal));
+
+            AutoIdDetection?.Invoke(opid, e);
+            return e.IsAuto;
+        }
+
+        return uint.TryParse(memberName, out _);
     }
 
 
@@ -523,7 +548,7 @@ public static partial class PortableFrameworkExtensions
         uint id)
         where T: Enum
     {
-        if(@this.Attributes().OfType<XBoundAttribute>().FirstOrDefault() is XBoundAttribute xba)
+        if(@this.Attribute(StdOnePageXAttributeName.opid) is XBoundAttribute xba)
         {
             var @enum = (T)Enum.ToObject(typeof(T), id);
             xba.Tag = @enum;

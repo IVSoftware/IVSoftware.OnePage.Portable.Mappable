@@ -213,51 +213,6 @@ public static partial class PortableFrameworkExtensions
             ?? candidates.FirstOrDefault();
     }
 
-    /// <summary>
-    /// Establishes one OPID across an XOP and its bound mappable participants.
-    /// </summary>
-    private static bool TryArbitrateOPIDs(XElement xop)
-    {
-        if (Framework.IsSuspendObjectChanges)
-        {
-            return false;
-        }
-
-        var participants = xop
-            .Attributes()
-            .OfType<XBoundAttribute>()
-            .Select(attribute => attribute.Tag)
-            .OfType<IOnePageMappable>()
-            .ToArray();
-
-        var winner = xop.ToBestOnePageIdFromTags();
-        if (winner is null)
-        {
-            return false;
-        }
-
-        using (xop.SuspendXObjectChanges())
-        {
-            xop.WithBoundOPID(winner);
-
-            if (!Equals(xop.ToOPID(), winner))
-            {
-                return false;
-            }
-
-            foreach (var participant in participants)
-            {
-                if (!Equals(participant.OnePageId, winner))
-                {
-                    participant.OnePageId = winner;
-                }
-            }
-        }
-
-        return participants.All(
-            participant => Equals(participant.OnePageId, winner));
-    }
-
     public static void SortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum
     {
         if (suspendChanges)
