@@ -53,37 +53,48 @@ public class OPDualKeyLookupImpl
 
     XBoundAttribute IOnePageMappable.XBA => throw new NotImplementedException();
 
-    private class _OPDKLImpl_ : OPMappableImpl 
+    private class _OPDKLImpl_ : OPMappableImpl
     {
+        /// <summary>
+        /// Optional mechanism to customize the XBA name and text.
+        /// </summary>
+        /// <remarks>
+        /// - See example in _OPDKLImpl_
+        /// - In a typical scenario, the Tag instance is unavailable
+        ///   and must be supplied in the concrete constructor.
+        /// </remarks>
         static _OPDKLImpl_()
         {
             Framework.FrameworkEventRaised += localOnFrameworkEvent;
 
             void localOnFrameworkEvent(object sender, EventArgs eUnk)
             {
-                if( sender is FrameworkEventSender fes 
-                    && fes.Sender is _OPDKLImpl_ impl
-                    && eUnk is InitializingXBAEventArgs e)
+                if (sender is FrameworkEventSender fes && eUnk is InitializingXBAEventArgs e)
                 {
                     switch (fes.EventId)
                     {
                         case FrameworkEvent.InitializingXBA:
                             e.XBA = new XBoundAttribute(
-                                name: nameof(StdOnePageXAttributeName.opdkl), 
-                                tag: impl._host,
+                                name: nameof(StdOnePageXAttributeName.opdkl),
+                                tag: OPDualKeyLookupID.Create,
                                 text: $"[{typeof(OPDualKeyLookupImpl).Name}]");
-                            Framework.FrameworkEventRaised -= localOnFrameworkEvent;
                             break;
                     }
                 }
             }
         }
 
-        public _OPDKLImpl_(IOnePageMappable owner)
+        public _OPDKLImpl_(IOnePageMappable xbaTag)
         {
-            _host = owner;
+            if (XOP.Attribute(nameof(StdOnePageXAttributeName.opdkl)) is XBoundAttribute xba)
+            {
+                xba.Tag = xbaTag;
+            }
+            else
+            {
+                this.ThrowFramework<InvalidOperationException>();
+            }
         }
-        IOnePageMappable _host { get; }
 
         public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
     }
