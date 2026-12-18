@@ -1,5 +1,8 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
+using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -36,8 +39,6 @@ public class OPDualKeyLookupImpl
 
     public Enum OnePageId { get => @base.OnePageId; set => @base.OnePageId = value; }
 
-    public XBoundAttribute XBA => @base.XBA;
-
     public XElement XOP => @base.XOP;
 
     public XElement PXOP { get => @base.PXOP; set => @base.PXOP = value; }
@@ -50,29 +51,37 @@ public class OPDualKeyLookupImpl
 
     public IOnePagePlatformContext? PlatformContext => @base.PlatformContext;
 
+    XBoundAttribute IOnePageMappable.XBA => throw new NotImplementedException();
+
     private class _OPDKLImpl_ : OPMappableImpl 
     {
         static _OPDKLImpl_()
         {
             Framework.FrameworkEventRaised += localOnFrameworkEvent;
 
-            void localOnFrameworkEvent(object sender, EventArgs e)
+            void localOnFrameworkEvent(object sender, EventArgs eUnk)
             {
-                throw new NotImplementedException();
+                if( sender is FrameworkEventSender fes 
+                    && fes.Sender is _OPDKLImpl_ impl
+                    && eUnk is InitializingXBAEventArgs e)
+                {
+                    switch (fes.EventId)
+                    {
+                        case FrameworkEvent.InitializingXBA:
+                            e.XBA = new XBoundAttribute(
+                                name: nameof(StdOnePageXAttributeName.opdkl), 
+                                tag: impl._host,
+                                text: $"[{typeof(OPDualKeyLookupImpl).Name}]");
+                            Framework.FrameworkEventRaised -= localOnFrameworkEvent;
+                            break;
+                    }
+                }
             }
         }
 
         public _OPDKLImpl_(IOnePageMappable owner)
         {
             _host = owner;
-            //var text = $"[{owner.GetType().Name}]";
-            //XOP.RenameAttribute(
-            //XBA.Name.LocalName,
-            //nameof(StdOnePageXAttributeName.opdkl));
-
-            //var xba = XBA;
-            //xba.Tag = owner;
-            //xba.Value = $"[{owner.GetType().Name}]";
         }
         IOnePageMappable _host { get; }
 

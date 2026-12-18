@@ -20,11 +20,12 @@ using System.Xml.Linq;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 using IVSoftware.OnePage.Portable.Mappable.Staged;
+using System.Diagnostics;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
 
-    [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitlyNotApproved)]
+    [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitlyNotApproved), DebuggerDisplay("{DebuggerDisplay}")]
     public abstract partial class OPMappableImpl
     : IOnePageMappable
     , IOnePagePortableContext
@@ -199,6 +200,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = null!;
+
+        protected virtual string DebuggerDisplay => OnePageId.ToFullKey();
 
         /// <summary>
         /// Getter fallback if null.
