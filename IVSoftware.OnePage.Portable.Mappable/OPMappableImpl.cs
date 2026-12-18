@@ -289,7 +289,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
                                     using (xop.SuspendXObjectChanges())
                                     {
                                         // Upgrade to any opid regardless of IsAuto();
-                                        xop.SetBoundOPID(opidBest);
+                                        xop
+                                            .WithBoundOPID(opidBest)
+                                            .SortAttributes<StdOnePageXAttributeName>();
                                     }
                                 }
                             }
@@ -302,7 +304,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
                                         using (xop.SuspendXObjectChanges())
                                         {
                                             // Upgrade to any opid that is !IsAuto();
-                                            xop.SetBoundOPID(opidBest);
+                                            xop
+                                                .WithBoundOPID(opidBest)
+                                                .SortAttributes<StdOnePageXAttributeName>();
                                         }
                                     }
                                 }

@@ -458,4 +458,53 @@ public static partial class PortableFrameworkExtensions
 
     public static IDisposable SuspendXObjectChanges(this object? sender, string key, object value)
     => Framework.DHostSuspendObjectChanges.GetToken(sender:sender, key: key, value: value);
+
+    public static void RenameAttribute(
+    this XElement @this,
+    string nameBefore,
+    string nameAfter) => @this.WithRenameAttribute(nameBefore, nameAfter);
+    public static XElement WithRenameAttribute(
+    this XElement @this,
+    string nameBefore,
+    string nameAfter)
+    {
+        if (@this.Attribute(nameBefore) is not { } attribute)
+        {
+            return @this;
+        }
+
+        XName newName = nameAfter;
+        if (attribute.Name == newName)
+        {
+            return @this;
+        }
+
+        // The current XBoundAttribute constructor discards namespaces.
+        if (attribute is XBoundAttribute && newName.Namespace != XNamespace.None)
+        {
+            throw new NotSupportedException("Namespaced XBoundAttribute names are not supported.");
+        }
+
+        using (@this.SuspendXObjectChanges())
+        {
+
+            XAttribute renamed = attribute is XBoundAttribute bound
+                ? new XBoundAttribute(
+                    name: newName,
+                    tag: bound.Tag,
+                    text: attribute.Value,
+                    options: SetOption.None)
+                {
+                    // Preserve empty or whitespace values despite constructor fallback.
+                    Value = attribute.Value,
+                }
+                : new XAttribute(newName, attribute.Value);
+
+            // A duplicate-name failure leaves the original attribute attached.
+            @this.Add(renamed);
+            attribute.Remove();
+        }
+
+        return @this;
+    }
 }
