@@ -1,16 +1,17 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
+using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
-using IVSoftware.OnePage.Portable.Mappable.Collections;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Collections;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
-using System.Xml.Linq;
 using System.Runtime.CompilerServices;
-using IVSoftware.OnePage.Portable.Interface.Mappable;
+using System.Xml.Linq;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
@@ -217,14 +218,20 @@ public static partial class PortableFrameworkExtensions
     {
         if (suspendChanges)
         {
-            using (@this.SuspendXObjectChanges())
+            using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.SortAttributes))
             {
-                XBoundExtensions.SortAttributes<T>(@this);
+                if ((Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.SortAttributes))
+                {
+                    XBoundExtensions.SortAttributes<T>(@this);
+                }
+                else
+                {   /* G T K */
+                }
             }
         }
         else
         {
-                XBoundExtensions.SortAttributes<T>(@this);
+            XBoundExtensions.SortAttributes<T>(@this);
         }
     }
 

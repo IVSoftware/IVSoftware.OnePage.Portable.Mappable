@@ -16,6 +16,7 @@ using System.Runtime.CompilerServices;
 using System.Diagnostics;
 using IVSoftware.Portable.Common.Attributes;
 using System.ComponentModel;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -478,12 +479,6 @@ public static partial class PortableFrameworkExtensions
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
         => sender.AsFrameworkEventSender((Enum)eventId);
 
-    public static IDisposable SuspendXObjectChanges(this object? sender, Dictionary<string, object>? properties = null)
-    => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, properties: properties);
-
-    public static IDisposable SuspendXObjectChanges(this object? sender, string key, object value)
-    => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, key: key, value: value);
-
     public static void RenameAttribute(
     this XElement @this,
     string nameBefore,
@@ -511,9 +506,8 @@ public static partial class PortableFrameworkExtensions
             throw new NotSupportedException("Namespaced XBoundAttribute names are not supported.");
         }
 
-        using (@this.SuspendXObjectChanges())
+        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Suspend))
         {
-
             XAttribute renamed = attribute is XBoundAttribute bound
                 ? new XBoundAttribute(
                     name: newName,
@@ -533,13 +527,23 @@ public static partial class PortableFrameworkExtensions
 
         return @this;
     }
-    public static T WithRenameAttribute<T>(
-        this T @this,
+    public static TCustomId WithRenameAttribute<TCustomId>(
+        this TCustomId @this,
         string nameBefore,
         string nameAfter)
-        where T: IOnePageMappable
+        where TCustomId: IOnePageMappable
     {
         @this.XOP.RenameAttribute(nameBefore, nameAfter);
+        return @this;
+    }
+
+    public static TSelf WithCustomAutoId<TSelf, TCustomId>(
+        this TSelf @this,
+        uint id)
+        where TSelf : IOnePageMappable
+        where TCustomId : Enum
+    {
+        _ = @this.XOP.WithCustomAutoId<TCustomId>(id);
         return @this;
     }
 
@@ -561,4 +565,34 @@ public static partial class PortableFrameworkExtensions
         }
         return @this;
     }
+
+    public static T WithSelfBind<T>(
+        this T @this,
+        string? name = null,
+        string? text = null)
+        where T : IOnePageMappable
+    { 
+        if(@this.ReverseLookupXBA() is { } xbaExists)
+        {
+#if DEBUG
+            @this.ThrowHard<NotImplementedException>("Arbitration with existing XBA has not been implemented.");
+#endif
+        }
+        else
+        {
+            @this.XOP.SetBoundAttributeValue(@this, name: name, text: text);
+        }
+        return @this;
+    }
+
+    public static TSelf WithSelfBindAndCustomId<TSelf, TCustomId>(
+        this TSelf @this,
+        uint id,
+        string? name = null,
+        string? text = null)
+        where TSelf : IOnePageMappable
+        where TCustomId : Enum
+        => @this
+            .WithSelfBind(name: name, text: text)
+            .WithCustomAutoId<TSelf, TCustomId>(id);
 }

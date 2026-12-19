@@ -25,46 +25,7 @@ public class OPDualKeyLookupImpl
     , IOnePageDualKeyLookup
     , IOnePageMappable
 {
-    public IOnePageMappable @base
-    {
-        get
-        {
-            if (_impl is null)
-            {
-                using (this.WithOnDispose(
-                    onInit: (sender, e) =>
-                    {
-                        Framework.FrameworkEventRaised += localOnFrameworkEvent;
-                    },
-                    onDispose: (sender, e) =>
-                    {
-                        Framework.FrameworkEventRaised -= localOnFrameworkEvent;
-                    }))
-                {
-                    _impl = new _OPDKLImpl_();
-                }
-                void localOnFrameworkEvent(object sender, EventArgs eUnk)
-                {
-                    if (
-                        sender is FrameworkEventSender fes
-                        && fes.Sender is _OPDKLImpl_
-                        && eUnk is InitializingXBAEventArgs e)
-                    {
-                        switch (fes.EventId)
-                        {
-                            case FrameworkEvent.InitializingXBA:
-                                e.Name = nameof(StdOnePageXAttributeName.opdkl);
-                                e.Tag = this;
-                                e.Text = $"[{typeof(OPDualKeyLookupImpl).Name}]";
-                                break;
-                        }
-                    }
-                }
-            }
-            return _impl;
-        }
-    }
-    IOnePageMappable? _impl = null;
+    readonly IOnePageMappable @base = new _base_();
 
     public Enum OnePageId { get => @base.OnePageId; set => @base.OnePageId = value; }
 
@@ -82,7 +43,7 @@ public class OPDualKeyLookupImpl
 
     public IOnePagePlatformContext? PlatformContext => @base.PlatformContext;
 
-    private class _OPDKLImpl_ : OPMappableImpl 
+    private class _base_ : OPMappableImpl 
     {
         public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
     }

@@ -2,6 +2,7 @@ using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.OnePage.Portable.Mappable.Util;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
@@ -13,32 +14,6 @@ using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
-    namespace Staged
-    {
-        /// <summary>
-        /// Carries the proposed bound attribute for OnePage credential initialization.
-        /// </summary>
-        /// <remarks>
-        /// This payload does not restore XBA to IOnePageMappable.
-        /// Runtime event dispatch and attachment are responsibilities of the implementation.
-        /// </remarks>
-        public class InitializingXBAEventArgs : EventArgs
-        {
-            /// <summary>
-            /// Retains the proposed attribute before an initialization handler customizes it.
-            /// </summary>
-            public InitializingXBAEventArgs(string name, object tag, string? text = null)
-            {
-                Name = name;
-                Tag = tag;
-                Text = text;
-            }
-            public string Name { get; set; }
-            public object Tag { get; set; }
-            public string? Text { get; set; }
-        }
-    }
-
     /// <summary>
     /// Owns the canonical OnePage model, event routing, and process-lifetime state.
     /// </summary>
@@ -98,7 +73,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             {
                 if (e.BoundObject is IOnePageMappable opm)
                 {
-                    using (opm.XOP.SuspendXObjectChanges())
+                    using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Suspend))
                     {
                         if (opm.XOP.ToOPID() is null)
                         {
@@ -125,7 +100,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Retains suspension tokens shared by framework helpers and model callbacks.
         /// </summary>
-        internal static DisposableHost DHostSuspendObjectChanges { get; } = new();
+        internal static AuthorityEpochProvider<ModelChangeAuthority> ModelChangeAuthorityHost { get; } = new();
 
         /// <summary>
         /// Reports whether framework reactions to XML changes are suspended.
@@ -134,13 +109,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
         {
             get
             {
-                lock (_lock)
+                lock (_fLock)
                 {
-                    return !DHostSuspendObjectChanges.IsZero();
+                    return !ModelChangeAuthorityHost.IsZero();
                 }
             }
         }
-        private static readonly object _lock = new();
+        private static readonly object _fLock = new();
 
         /// <summary>
         /// Establishes one OPID across an XOP and its bound mappable participants.
@@ -169,7 +144,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 return false;
             }
 
-            using (xop.SuspendXObjectChanges())
+            using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Suspend))
             {
                 xop.WithBoundOPID(winner);
 
@@ -201,7 +176,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         private static void OnXObjectChanging(object? sender, XObjectChangeEventArgs e)
         {
-            if (DHostSuspendObjectChanges.IsZero())
+            if (ModelChangeAuthorityHost.IsZero())
             {
                 switch (e.ObjectChange)
                 {
@@ -234,7 +209,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </remarks>
         private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
         {
-            if (DHostSuspendObjectChanges.IsZero())
+            if (ModelChangeAuthorityHost.IsZero())
             {
                 switch (sender)
                 {

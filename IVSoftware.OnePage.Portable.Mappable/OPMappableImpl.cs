@@ -39,20 +39,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            var e = new InitializingXBAEventArgs(
-                    name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
-                    tag: this);
-            Framework.RaiseEvent(new FrameworkEventSender(this, FrameworkEvent.InitializingXBA), e);
-
-            if (string.IsNullOrEmpty(e.Text))
-            {
-                XOP.Add(new XBoundAttribute(e.Name, e.Tag));
-            }
-            else
-            {
-                XOP.Add(new XBoundAttribute(e.Name, e.Tag, e.Text!));
-            }
-
             // A headless Impl is valid when discovery finds no platform type.
             if (platformContext is not null)
             {
