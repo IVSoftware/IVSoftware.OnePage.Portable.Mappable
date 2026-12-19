@@ -41,16 +41,19 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
             var e = new InitializingXBAEventArgs(
-                new XBoundAttribute(
                     name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
-                    tag: this));
+                    tag: this);
             Framework.RaiseEvent(new FrameworkEventSender(this, FrameworkEvent.InitializingXBA), e);
 
             // Rule #1: Suspending here is critical.
             // Rule #2: Never forget Rule #1
-            using (this.SuspendXObjectChanges())
+            if(string.IsNullOrEmpty(e.Text))
             {
-                XOP.Add(e.XBA);
+                XOP.Add(new XBoundAttribute(e.Name, e.Tag));
+            }
+            else
+            {
+                XOP.Add(new XBoundAttribute(e.Name, e.Tag, e.Text!));
             }
             if (platformContext is null)
             {                

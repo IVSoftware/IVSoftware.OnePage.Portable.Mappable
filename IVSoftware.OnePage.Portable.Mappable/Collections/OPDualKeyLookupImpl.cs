@@ -25,7 +25,6 @@ public class OPDualKeyLookupImpl
     , IOnePageDualKeyLookup
     , IOnePageMappable
 {
-
     public IOnePageMappable @base
     {
         get
@@ -54,13 +53,9 @@ public class OPDualKeyLookupImpl
                         switch (fes.EventId)
                         {
                             case FrameworkEvent.InitializingXBA:
-                                using (this.SuspendXObjectChanges())
-                                {
-                                    e.XBA = new XBoundAttribute(
-                                        name: nameof(StdOnePageXAttributeName.opdkl),
-                                        tag: this,
-                                        text: $"[{typeof(OPDualKeyLookupImpl).Name}]");
-                                }
+                                e.Name = nameof(StdOnePageXAttributeName.opdkl);
+                                e.Tag = this;
+                                e.Text = $"[{typeof(OPDualKeyLookupImpl).Name}]";
                                 break;
                         }
                     }
