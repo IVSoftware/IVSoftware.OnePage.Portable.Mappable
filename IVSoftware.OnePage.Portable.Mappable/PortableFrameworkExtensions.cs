@@ -537,16 +537,6 @@ public static partial class PortableFrameworkExtensions
         return @this;
     }
 
-    public static TSelf WithCustomAutoId<TSelf, TCustomId>(
-        this TSelf @this,
-        uint id)
-        where TSelf : IOnePageMappable
-        where TCustomId : Enum
-    {
-        _ = @this.XOP.WithCustomAutoId<TCustomId>(id);
-        return @this;
-    }
-
     public static XElement WithCustomAutoId<T>(
         this XElement @this,
         uint id)
@@ -603,15 +593,4 @@ public static partial class PortableFrameworkExtensions
         }
         return @this;
     }
-
-    public static TSelf WithSelfBindAndCustomId<TSelf, TCustomId>(
-        this TSelf @this,
-        uint id,
-        string? name = null,
-        string? text = null)
-        where TSelf : IOnePageMappable
-        where TCustomId : Enum
-        => @this
-            .WithSelfBind(name: name, text: text)
-            .WithCustomAutoId<TSelf, TCustomId>(id);
 }
