@@ -566,11 +566,11 @@ public static partial class PortableFrameworkExtensions
         return @this;
     }
 
-    public static T WithSelfBind<T>(
-        this T @this,
+    public static TSelf WithSelfBind<TSelf>(
+        this TSelf @this,
         string? name = null,
         string? text = null)
-        where T : IOnePageMappable
+        where TSelf : IOnePageMappable
     { 
         if(@this.ReverseLookupXBA() is { } xbaExists)
         {
@@ -581,6 +581,25 @@ public static partial class PortableFrameworkExtensions
         else
         {
             @this.XOP.SetBoundAttributeValue(@this, name: name, text: text);
+        }
+        return @this;
+    }
+
+    public static TSelf WithSelfBind<TSelf>(
+        this TSelf @this,
+        Enum stdName,
+        string? text = null)
+        where TSelf : IOnePageMappable
+    {
+        if (@this.ReverseLookupXBA() is { } xbaExists)
+        {
+#if DEBUG
+            @this.ThrowHard<NotImplementedException>("Arbitration with existing XBA has not been implemented.");
+#endif
+        }
+        else
+        {
+            @this.XOP.SetBoundAttributeValue(@this, name: stdName.ToString(), text: text);
         }
         return @this;
     }
