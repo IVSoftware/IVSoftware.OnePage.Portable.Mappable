@@ -187,6 +187,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Removal notifications share the former parent captured for the subtree root.
         /// A handled framework exception allows removal to be reported without that parent.
         /// </remarks>
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
         private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
         {
             XObjectChangeEventArgs eventArgs = e;
@@ -201,18 +202,16 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     }
                     else
                     {
-                        if ((dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>()) is not null)
+                        dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                        if (xel.CanUpgradeOPID(out var opid, dkl))
                         {
-                            if(xel.CanUpgradeOPID(out var opid, dkl))
+                            xel.ExecuteUpgradeOPID(opid!, dkl);
+                        }
+                        else
+                        {
+                            if (opid is null)
                             {
-                                xel.ExecuteUpgradeOPID(opid!, dkl);
-                            }
-                            else
-                            {
-                                if (opid is null)
-                                {
-                                    xel.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
-                                }
+                                xel.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
                             }
                         }
                     }
@@ -256,6 +255,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Reserved for framework behavior on bound-attribute changes.
         /// Callers can observe object binding through XBoundAttribute.ObjectBound.
         /// </remarks>
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
         private static void OnXBoundAttributeChanged(XBoundAttribute xba, XObjectChangeEventArgs e)
         {
             switch (e.ObjectChange)

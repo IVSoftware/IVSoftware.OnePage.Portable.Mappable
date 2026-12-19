@@ -177,7 +177,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     case XObjectChange.Add:
                         XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
-
                         if (xop is not null)
                         {
                             var dkl = xop.AncestorOfType<Staged.IOnePageDualKeyLookup>();
