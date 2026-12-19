@@ -180,35 +180,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
                         if (xop is not null)
                         {
-                            Enum?
-                                opid = xop.ToOPID(),
-                                opidBest = xop.ToBestOPIDFromTags();
-                            if ((opid) is null)
+                            var dkl = xop.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                            if (xop.CanUpgradeOPID(out var opid, dkl))
                             {
-                                if (opidBest is not null)
-                                {
-                                    // Upgrade to any opid regardless of IsAuto();
-                                    xop
-                                        .WithBoundOPID(opidBest)
-                                        .SortAttributes<StdOnePageXAttributeName>();
-                                }
-                            }
-                            else
-                            {
-                                if (opid.IsAuto())
-                                {
-                                    if (opidBest?.IsAuto() == false)
-                                    {
-                                        // Upgrade to any opid that is !IsAuto();
-                                        xop
-                                            .WithBoundOPID(opidBest)
-                                            .SortAttributes<StdOnePageXAttributeName>();
-                                    }
-                                }
-                                else
-                                {   /* G T K */
-                                    // Already has canonical, non-auto OPID.
-                                }
+                                xop.ExecuteUpgradeOPID(opid!, dkl);
                             }
                         }
                         break;

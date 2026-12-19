@@ -118,55 +118,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         private static readonly object _fLock = new();
 
         /// <summary>
-        /// Establishes one OPID across an XOP and its bound mappable participants.
-        /// </summary>
-        /// <remarks>
-        /// Canonical-node owners call again after completing adoption of a merged XOP.
-        /// A false result does not establish admission readiness.
-        /// </remarks>
-        internal static bool TryArbitrateOPIDs(XElement xop)
-        {
-            if (IsSuspendObjectChanges)
-            {
-                return false;
-            }
-
-            var participants = xop
-                .Attributes()
-                .OfType<XBoundAttribute>()
-                .Select(attribute => attribute.Tag)
-                .OfType<IOnePageMappable>()
-                .ToArray();
-
-            var winner = xop.ToBestOPIDFromTags();
-            if (winner is null)
-            {
-                return false;
-            }
-
-            using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Suspend))
-            {
-                xop.WithBoundOPID(winner);
-
-                if (!Equals(xop.ToOPID(), winner))
-                {
-                    return false;
-                }
-
-                foreach (var participant in participants)
-                {
-                    if (!Equals(participant.OnePageId, winner))
-                    {
-                        participant.OnePageId = winner;
-                    }
-                }
-            }
-
-            return participants.All(
-                participant => Equals(participant.OnePageId, winner));
-        }
-
-        /// <summary>
         /// Holds former parents by XML object until the change is handled or the watchdog expires.
         /// </summary>
         private static readonly XObjectRemovedEventDictionary _dictRemovedEvents = new();
@@ -243,7 +194,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
             {
                 case XObjectChange.Add:
                     // Genesis Index:
-                    var bestOPID = xel.ToBestOPIDFromTags();
                     Staged.IOnePageDualKeyLookup? dkl;
                     if ((dkl = xel.To<Staged.IOnePageDualKeyLookup>()) is not null)
                     {
@@ -253,13 +203,16 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     {
                         if ((dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>()) is not null)
                         {
-                            if (bestOPID is null)
+                            if(xel.CanUpgradeOPID(out var opid, dkl))
                             {
-                                xel.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
+                                xel.ExecuteUpgradeOPID(opid!, dkl);
                             }
                             else
                             {
-                                dkl[bestOPID] = xel;
+                                if (opid is null)
+                                {
+                                    xel.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
+                                }
                             }
                         }
                     }
@@ -310,17 +263,17 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 case XObjectChange.Add when xba.Parent is not null:
                     // Genesis Arbitration and DKL:
                     // The node may have an opid, but that won't cause change or be changed
-                    Enum? 
-                        currentOPID = xba.Parent.ToOPID(),
-                        bestOPID  = xba.Parent.ToBestOPIDFromTags();
-                    if (Equals(currentOPID, bestOPID))
-                    {   /* G T K */
+                    var dkl = xba.Parent.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                    if (xba.Parent.CanUpgradeOPID(out var opidBest, dkl))
+                    {
+                        xba.Parent.ExecuteUpgradeOPID(opidBest!, dkl);
                     }
                     else
                     {
-#if DEBUG
-                        xba.Parent.ThrowHard<NotImplementedException>("Requires arbitration");
-#endif
+                        if (opidBest is null)
+                        {
+                            xba.Parent.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
+                        }
                     }
                     break;
                 default:

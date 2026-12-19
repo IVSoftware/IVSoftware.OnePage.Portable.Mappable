@@ -179,9 +179,9 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
-    public static Enum? ToBestOPIDFromTags(this XElement xop)
+    public static bool CanUpgradeOPID(this XElement xop, out Enum? bestOpid, Staged.IOnePageDualKeyLookup? dkl)
     {
-        var current = xop.ToOPID();
+        var currentOPID = xop.ToOPID();
 
         var candidates = xop
             .Attributes()
@@ -191,9 +191,9 @@ public static partial class PortableFrameworkExtensions
             .Select(opm => opm.OnePageId)
             .ToList();
 
-        if (current is not null)
+        if (currentOPID is not null)
         {
-            candidates.Insert(0, current);
+            candidates.Insert(0, currentOPID);
         }
 
         var declared = candidates
@@ -206,12 +206,57 @@ public static partial class PortableFrameworkExtensions
         {
             xop.ThrowSoft<InvalidOperationException>(
                 "Multiple distinct non-auto OnePage IDs.");
-            return null;
+            bestOpid = null;
         }
 
-        return declared.FirstOrDefault()
-            ?? current
+        bestOpid = declared.FirstOrDefault()
+            ?? currentOPID
             ?? candidates.FirstOrDefault();
+
+        if (dkl is null)
+        {
+            return !Equals(currentOPID, bestOpid);
+        }
+        else
+        {
+            bool isCurrent = dkl!.TryGetValue(xop, out var opid) && Equals(currentOPID, bestOpid);
+            return !isCurrent;
+        }
+    }
+
+    public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, Staged.IOnePageDualKeyLookup? dkl)
+    {
+        if(xop.ToOPID() is { } opidCurrent)
+        {
+            if (opidBest?.IsAuto() == false)
+            {
+                // Upgrade to any opid that is !IsAuto();
+                xop
+                    .WithBoundOPID(opidBest)
+                    .SortAttributes<StdOnePageXAttributeName>();
+            }
+        }
+        else
+        {
+            // Initialize to any opid regardless of IsAuto();
+            xop
+                .WithBoundOPID(opidBest)
+                .SortAttributes<StdOnePageXAttributeName>();
+        }
+
+        if(dkl is not null)
+        {
+            if(opidBest is null)
+            {
+#if DEBUG
+                dkl.ThrowHard<NotSupportedException>("DKL does not allow removing keys.");
+#endif
+            }
+            else
+            {
+                dkl[opidBest] = xop;
+            }
+        }
     }
 
     public static void SortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum
