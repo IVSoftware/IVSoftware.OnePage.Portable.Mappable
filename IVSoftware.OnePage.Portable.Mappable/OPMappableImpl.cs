@@ -118,6 +118,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Getter fallback if null.
         /// </summary>
+        [Careful("Don't change. The idea is to have NO INCREMENT here is overridden. Straight { get; } would subvert.")]
         public virtual Enum DefaultOnePageId
         {
             get
@@ -181,7 +182,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         {
                             Enum?
                                 opid = xop.ToOPID(),
-                                opidBest = xop.ToBestOnePageIdFromTags();
+                                opidBest = xop.ToBestOPIDFromTags();
                             if ((opid) is null)
                             {
                                 if (opidBest is not null)

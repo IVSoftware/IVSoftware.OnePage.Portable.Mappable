@@ -7,7 +7,8 @@ using System.Text;
 namespace IVSoftware.OnePage.Portable.Mappable.Staged
 {
     public interface IOnePageDualKeyLookup 
-        :IOnePageMappable
+        : IOnePageMappable
+        , Interface.Mappable.IOnePageDualKeyLookup
         , IDualKeyLookup 
     {
     }

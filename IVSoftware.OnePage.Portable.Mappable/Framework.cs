@@ -138,7 +138,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 .OfType<IOnePageMappable>()
                 .ToArray();
 
-            var winner = xop.ToBestOnePageIdFromTags();
+            var winner = xop.ToBestOPIDFromTags();
             if (winner is null)
             {
                 return false;
@@ -242,6 +242,21 @@ namespace IVSoftware.OnePage.Portable.Mappable
             switch (e.ObjectChange)
             {
                 case XObjectChange.Add:
+                    // Genesis Index:
+                    var bestOPID = xel.ToBestOPIDFromTags();
+                    Staged.IOnePageDualKeyLookup? dkl;
+                    if ((dkl = xel.To<Staged.IOnePageDualKeyLookup>()) is not null)
+                    {
+                        // GABRIEL: This will be an ancestor check for Brisk Dictionary
+                    }
+                    else
+                    {
+                        if ((dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>()) is not null)
+                        {
+
+                        }
+                    }
+                    
                     break;
                 case XObjectChange.Remove:
                     if (_dictRemovedEvents.TryTake(xel, out var removed) && removed is not null)
@@ -283,6 +298,16 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </remarks>
         private static void OnXBoundAttributeChanged(XBoundAttribute xba, XObjectChangeEventArgs e)
         {
+            switch (e.ObjectChange)
+            {
+                case XObjectChange.Add when xba.Parent is not null:
+                    // Genesis Arbitration and DKL:
+                    // The node may have an opid, but that won't cause change or be changed
+                    var bestOPID  = xba.Parent.ToBestOPIDFromTags();
+                    break;
+                default:
+                    break;
+            }
         }
 
         /// <summary>

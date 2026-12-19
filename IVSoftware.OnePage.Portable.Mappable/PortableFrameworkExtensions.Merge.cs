@@ -179,7 +179,7 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
-    public static Enum? ToBestOnePageIdFromTags(this XElement xop)
+    public static Enum? ToBestOPIDFromTags(this XElement xop)
     {
         var current = xop.ToOPID();
 
