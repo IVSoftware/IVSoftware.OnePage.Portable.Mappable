@@ -253,7 +253,14 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     {
                         if ((dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>()) is not null)
                         {
-
+                            if (bestOPID is null)
+                            {
+                                xel.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
+                            }
+                            else
+                            {
+                                dkl[bestOPID] = xel;
+                            }
                         }
                     }
                     
@@ -303,7 +310,18 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 case XObjectChange.Add when xba.Parent is not null:
                     // Genesis Arbitration and DKL:
                     // The node may have an opid, but that won't cause change or be changed
-                    var bestOPID  = xba.Parent.ToBestOPIDFromTags();
+                    Enum? 
+                        currentOPID = xba.Parent.ToOPID(),
+                        bestOPID  = xba.Parent.ToBestOPIDFromTags();
+                    if (Equals(currentOPID, bestOPID))
+                    {   /* G T K */
+                    }
+                    else
+                    {
+#if DEBUG
+                        xba.Parent.ThrowHard<NotImplementedException>("Requires arbitration");
+#endif
+                    }
                     break;
                 default:
                     break;
