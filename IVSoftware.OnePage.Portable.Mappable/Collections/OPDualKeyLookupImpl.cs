@@ -44,7 +44,7 @@ public class OPDualKeyLookupImpl
 
     private class _base_ : OPMappableImpl 
     {
-        public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
+        public override Enum DefaultOnePageId { get; } = OPDualKeyLookupID.Create.Auto();
     }
 
     public event PropertyChangedEventHandler PropertyChanged
