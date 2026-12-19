@@ -6,7 +6,11 @@ namespace IVSoftware.OnePage.Portable.Mappable.Staged
 {
     public enum ModelChangeAuthority
     {
-        Suspend,
+        RenameAttribute,
+
         SortAttributes,
+        BoundObjectChanged,
+        ObjectBound,
+        Bootstrap,
     }
 }

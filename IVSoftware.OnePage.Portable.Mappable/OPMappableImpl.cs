@@ -171,24 +171,27 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
         private void bootstrapGenesis(object sender, XObjectChangeEventArgs e)
         {
-            if (!Framework.IsSuspendObjectChanges)
+            switch (e.ObjectChange)
             {
-                switch (e.ObjectChange)
-                {
-                    case XObjectChange.Add:
-                        XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
-                        if (xop is not null)
+                case XObjectChange.Add:
+                    XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
+                    if (xop is not null)
+                    {
+                        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
                         {
-                            var dkl = xop.AncestorOfType<Staged.IOnePageDualKeyLookup>();
-                            if (xop.CanUpgradeOPID(out var opid, dkl))
+                            if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.Bootstrap)
                             {
-                                xop.ExecuteUpgradeOPID(opid!, dkl);
+                                var dkl = xop.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                                if (xop.CanUpgradeOPID(out var opid, dkl))
+                                {
+                                    xop.ExecuteUpgradeOPID(opid!, dkl);
+                                }
                             }
                         }
-                        break;
-                    default:
-                        break;
-                }
+                    }
+                    break;
+                default:
+                    break;
             }
         }
 

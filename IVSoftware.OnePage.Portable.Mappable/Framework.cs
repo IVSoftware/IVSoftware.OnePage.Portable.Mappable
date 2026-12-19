@@ -33,30 +33,46 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
 
         /// <summary>
-        /// Normalizes newly bound lookups before identity arbitration is connected.
+        /// Normalizes newly bound lookups and arbitrates the binding XOP's identity.
         /// </summary>
         private static void OnObjectBound(object? sender, ObjectBoundEventArgs e)
         {
-            if (IsSuspendObjectChanges)
-            {
-                return;
-            }
-
             // Ensure specific OP concrete Collections.OPDualKeyLookupImpl() type.
             if (e.BoundObject is XBoundAttribute xba)
             {
-                // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
-                if (xba.Tag is DualKeyLookup unk)
+                using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.ObjectBound))
                 {
-                    if (unk is not Collections.OPDualKeyLookupImpl)
+                    if (ModelChangeAuthorityHost.Authority == ModelChangeAuthority.ObjectBound)
                     {
-                        var replacement = new Collections.OPDualKeyLookupImpl();
-                        foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
-                        xba.Tag = replacement;
+                        // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
+                        if (xba.Tag is DualKeyLookup unk)
+                        {
+                            if (unk is not Collections.OPDualKeyLookupImpl)
+                            {
+                                var replacement = new Collections.OPDualKeyLookupImpl();
+                                foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
+                                xba.Tag = replacement;
+                            }
+                        }
+
+                        if (xba.Tag is IOnePageMappable && sender is XElement xel)
+                        {
+                            var dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                            if (xel.CanUpgradeOPID(out var opid, dkl))
+                            {
+                                xel.ExecuteUpgradeOPID(opid!, dkl);
+                            }
+                            else
+                            {
+                                if (opid is null)
+                                {
+                                    xel.ThrowHard<NullReferenceException>(
+                                        "Expecting OPID is present on node.");
+                                }
+                            }
+                        }
                     }
                 }
-
-                // Arbitration wiring awaits the canonical-XOP participant decision.
             }
         }
 
@@ -65,15 +81,11 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         private static void OnBoundObjectChanged(object? sender, ObjectBoundEventArgs e)
         {
-            if (IsSuspendObjectChanges)
+            if (e.BoundObject is IOnePageMappable opm)
             {
-                return;
-            }
-            else
-            {
-                if (e.BoundObject is IOnePageMappable opm)
+                using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.BoundObjectChanged))
                 {
-                    using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Suspend))
+                    if (ModelChangeAuthorityHost.Authority == ModelChangeAuthority.BoundObjectChanged)
                     {
                         if (opm.XOP.ToOPID() is null)
                         {
@@ -101,21 +113,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Retains suspension tokens shared by framework helpers and model callbacks.
         /// </summary>
         internal static AuthorityEpochProvider<ModelChangeAuthority> ModelChangeAuthorityHost { get; } = new();
-
-        /// <summary>
-        /// Reports whether framework reactions to XML changes are suspended.
-        /// </summary>
-        public static bool IsSuspendObjectChanges
-        {
-            get
-            {
-                lock (_fLock)
-                {
-                    return !ModelChangeAuthorityHost.IsZero();
-                }
-            }
-        }
-        private static readonly object _fLock = new();
 
         /// <summary>
         /// Holds former parents by XML object until the change is handled or the watchdog expires.

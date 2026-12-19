@@ -506,26 +506,29 @@ public static partial class PortableFrameworkExtensions
             throw new NotSupportedException("Namespaced XBoundAttribute names are not supported.");
         }
 
-        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Suspend))
+        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.RenameAttribute))
         {
-            XAttribute renamed = attribute is XBoundAttribute bound
-                ? new XBoundAttribute(
-                    name: newName,
-                    tag: bound.Tag,
-                    text: attribute.Value,
-                    options: SetOption.None)
-                {
-                    // Preserve empty or whitespace values despite constructor fallback.
-                    Value = attribute.Value,
-                }
-                : new XAttribute(newName, attribute.Value);
+            if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.RenameAttribute)
+            {
+                XAttribute renamed = attribute is XBoundAttribute bound
+                    ? new XBoundAttribute(
+                        name: newName,
+                        tag: bound.Tag,
+                        text: attribute.Value,
+                        options: SetOption.None)
+                    {
+                        // Preserve empty or whitespace values despite constructor fallback.
+                        Value = attribute.Value,
+                    }
+                    : new XAttribute(newName, attribute.Value);
 
-            // A duplicate-name failure leaves the original attribute attached.
-            @this.Add(renamed);
-            attribute.Remove();
+                // A duplicate-name failure leaves the original attribute attached.
+                @this.Add(renamed);
+                attribute.Remove();
+            }
+
+            return @this;
         }
-
-        return @this;
     }
     public static TCustomId WithRenameAttribute<TCustomId>(
         this TCustomId @this,
