@@ -6,17 +6,13 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 public static partial class Framework
 {
     /// <summary>
-    /// Forwards preview arbitration through the shared framework owner.
+    /// Gives typed preview subscribers the registered arbitration arguments.
     /// </summary>
     internal static void OnPreviewType(object? sender, EventArgs args)
-        => _instance.OnPreviewType(sender, args);
+        => PreviewType?.Invoke(sender, (PreviewTypeEventArgs)args);
 
     /// <summary>
-    /// Preserves the typed preview hook on the instance's event stream.
+    /// Gives the application the final word on proposed OnePage lateral types.
     /// </summary>
-    public static event EventHandler<PreviewTypeEventArgs>? PreviewType
-    {
-        add => _instance.PreviewType += value;
-        remove => _instance.PreviewType -= value;
-    }
+    public static event EventHandler<PreviewTypeEventArgs>? PreviewType;
 }

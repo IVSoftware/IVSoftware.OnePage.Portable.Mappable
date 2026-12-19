@@ -3,7 +3,15 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 public static partial class Framework
 {
     /// <summary>
-    /// Allocates the next temporary identity from the shared framework owner.
+    /// Allocates the next value from the shared temporary identity sequence.
     /// </summary>
-    public static uint GetAutoIncrementUINT() => _instance.GetAutoIncrementUINT();
+    /// <remarks>
+    /// The sequence is shared across enum types.
+    /// </remarks>
+    public static uint GetAutoIncrementUINT()
+    {
+        return _autoIncrementIdValue++;
+    }
+
+    private static uint _autoIncrementIdValue = 0x10000000;
 }
