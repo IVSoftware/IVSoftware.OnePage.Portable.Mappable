@@ -374,7 +374,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Overrides may establish a local lookup scope. Clearing the stored value
         /// permits ancestor discovery on a subsequent read.
         /// </remarks>
-        public virtual IOnePageDualKeyLookup? DKL
+        public virtual Interface.Mappable.IOnePageDualKeyLookup? DKL
         {
             get
             {
@@ -397,7 +397,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
             }
         }
-        IOnePageDualKeyLookup? _dkl = null;
+        Interface.Mappable.IOnePageDualKeyLookup? _dkl = null;
 
         /// <summary>
         /// Retains the single authority dictionary shared with the platform peer.

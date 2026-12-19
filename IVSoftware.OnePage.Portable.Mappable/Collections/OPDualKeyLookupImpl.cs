@@ -1,7 +1,6 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
@@ -20,9 +19,9 @@ public enum OPDualKeyLookupID {  Create, }
 /// XBoundObject owns both dictionary views and their enumeration. The explicit
 /// EnumKeys projection preserves OnePage's existing interface over the SDK key view.
 /// </remarks>
-public class OPDualKeyLookupImpl 
+public class OPDualKeyLookupImpl
     : DualKeyLookup
-    , IOnePageDualKeyLookup
+    , Staged.IOnePageDualKeyLookup
     , IOnePageMappable
 {
     readonly IOnePageMappable @base = new _base_();
