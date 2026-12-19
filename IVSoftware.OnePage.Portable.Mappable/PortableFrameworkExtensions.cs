@@ -570,6 +570,7 @@ public static partial class PortableFrameworkExtensions
         }
         else
         {
+            name ??= @this.GetType().ToLowerCaseNameFromUpperCaseCharacters();
             @this.XOP.SetBoundAttributeValue(@this, name: name, text: text);
         }
         return @this;
