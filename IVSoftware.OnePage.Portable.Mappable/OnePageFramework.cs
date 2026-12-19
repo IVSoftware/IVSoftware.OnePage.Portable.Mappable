@@ -57,8 +57,23 @@ internal sealed partial class OnePageFramework : IOnePageFramework
         {
             return;
         }
-
-        // Arbitration wiring awaits the canonical-XOP participant decision.
+        else
+        {
+            if (e.BoundObject is IOnePageMappable opm)
+            {
+                using (opm.XOP.SuspendXObjectChanges())
+                {
+                    if (opm.XOP.ToOPID() is null)
+                    {
+                        opm.XOP.SetBoundOPID(opm.OnePageId);
+                    }
+                    else
+                    {
+                        // Arbitration wiring awaits the canonical-XOP participant decision.
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>

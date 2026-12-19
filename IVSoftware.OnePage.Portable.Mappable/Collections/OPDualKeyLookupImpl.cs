@@ -1,5 +1,8 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
+using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -9,6 +12,7 @@ using System.Xml.Linq;
 namespace IVSoftware.OnePage.Portable.Mappable.Collections;
 
 public enum OPDualKeyLookupID {  Create, }
+
 /// <summary>
 /// Identifies the published XBoundObject lookup as a OnePage lookup.
 /// </summary>
@@ -27,7 +31,35 @@ public class OPDualKeyLookupImpl
         {
             if (_impl is null)
             {
-                _impl = new _OPDKLImpl_(this);
+                using (this.WithOnDispose(
+                    onInit: (sender, e) =>
+                    {
+                        Framework.FrameworkEventRaised += localOnFrameworkEvent;
+                    },
+                    onDispose: (sender, e) =>
+                    {
+                        Framework.FrameworkEventRaised -= localOnFrameworkEvent;
+                    }))
+                {
+                    _impl = new _OPDKLImpl_();
+                }
+                void localOnFrameworkEvent(object sender, EventArgs eUnk)
+                {
+                    if (
+                        sender is FrameworkEventSender fes
+                        && fes.Sender is _OPDKLImpl_
+                        && eUnk is InitializingXBAEventArgs e)
+                    {
+                        switch (fes.EventId)
+                        {
+                            case FrameworkEvent.InitializingXBA:
+                                e.Name = nameof(StdOnePageXAttributeName.opdkl);
+                                e.Tag = this;
+                                e.Text = $"[{typeof(OPDualKeyLookupImpl).Name}]";
+                                break;
+                        }
+                    }
+                }
             }
             return _impl;
         }
@@ -52,30 +84,6 @@ public class OPDualKeyLookupImpl
 
     private class _OPDKLImpl_ : OPMappableImpl 
     {
-        static _OPDKLImpl_()
-        {
-            Framework.FrameworkEventRaised += localOnFrameworkEvent;
-
-            void localOnFrameworkEvent(object sender, EventArgs e)
-            {
-                throw new NotImplementedException();
-            }
-        }
-
-        public _OPDKLImpl_(IOnePageMappable owner)
-        {
-            _host = owner;
-            //var text = $"[{owner.GetType().Name}]";
-            //XOP.RenameAttribute(
-            //XBA.Name.LocalName,
-            //nameof(StdOnePageXAttributeName.opdkl));
-
-            //var xba = XBA;
-            //xba.Tag = owner;
-            //xba.Value = $"[{owner.GetType().Name}]";
-        }
-        IOnePageMappable _host { get; }
-
         public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
     }
 
