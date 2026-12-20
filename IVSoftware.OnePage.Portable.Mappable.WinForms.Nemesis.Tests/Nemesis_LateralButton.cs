@@ -43,7 +43,6 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
     IOnePagePortableContext IOnePageMappable.PortableContext => (IOnePagePortableContext)PortableContext;
     public IOnePagePlatformContext PlatformContext => this;
     public XElement XOP => PortableContext.XOP;
-    public IVSoftware.Portable.Xml.Linq.XBoundAttribute XBA => PortableContext.XBA;
     public Type? DerivedOnePageInterface => PortableContext.DerivedOnePageInterface;
     public event EventHandler? PlatformComponentCreated;
 

@@ -180,7 +180,7 @@ public static partial class PortableFrameworkExtensions
     }
 
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
-    public static bool CanUpgradeOPID(this XElement xop, out Enum? bestOpid, Staged.IOnePageDualKeyLookup? dkl)
+    public static bool CanUpgradeOPID(this XElement xop, out Enum? bestOpid, IOnePageDualKeyLookup? dkl)
     {
         var currentOPID = xop.ToOPID();
 
@@ -227,7 +227,7 @@ public static partial class PortableFrameworkExtensions
 
 
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
-    public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, Staged.IOnePageDualKeyLookup? dkl)
+    public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, IOnePageDualKeyLookup? dkl)
     {
         if(xop.ToOPID() is { } opidCurrent)
         {

@@ -169,8 +169,6 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
 
             public XElement XOP => ((IOnePageMappable)PortableContext).XOP;
 
-            public IVSoftware.Portable.Xml.Linq.XBoundAttribute XBA => PortableContext.XBA;
-
             public Type? DerivedOnePageInterface => PortableContext.DerivedOnePageInterface;
 
             [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

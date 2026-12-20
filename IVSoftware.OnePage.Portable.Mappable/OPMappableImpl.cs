@@ -181,7 +181,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         {
                             if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.Bootstrap)
                             {
-                                var dkl = xop.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                                var dkl = xop.AncestorOfType<IOnePageDualKeyLookup>();
                                 if (xop.CanUpgradeOPID(out var opid, dkl))
                                 {
                                     xop.ExecuteUpgradeOPID(opid!, dkl);
@@ -383,8 +383,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public PCIAuthorityDictionary PCIAuthorities { get; } = new();
 
         IOnePagePCIAuthorityDictionary IOnePagePortableContext.PCIAuthorities => PCIAuthorities;
-
-        XBoundAttribute IOnePageMappable.XBA => throw new NotImplementedException();
 
         /// <summary>
         /// Raises a local notification for a property owned by this instance.

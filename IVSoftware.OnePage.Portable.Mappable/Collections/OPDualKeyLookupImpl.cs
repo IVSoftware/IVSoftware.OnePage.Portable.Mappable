@@ -1,6 +1,7 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
@@ -21,14 +22,12 @@ public enum OPDualKeyLookupID {  Create, }
 /// </remarks>
 public class OPDualKeyLookupImpl
     : DualKeyLookup
-    , Staged.IOnePageDualKeyLookup
+    , IOnePageDualKeyLookup
     , IOnePageMappable
 {
     readonly IOnePageMappable @base = new _base_();
 
     public Enum OnePageId { get => @base.OnePageId; set => @base.OnePageId = value; }
-
-    public XBoundAttribute XBA => @base.XBA;
 
     public XElement XOP => @base.XOP;
 
@@ -66,5 +65,17 @@ public class OPDualKeyLookupImpl
         {
             @base.PropertyChanged -= value;
         }
+    }
+
+    public bool Remove(XElement key)
+    {
+        this.ThrowHard<NotSupportedException>();
+        return false;
+    }
+
+    public bool Remove(Enum key)
+    {
+        this.ThrowHard<NotSupportedException>();
+        return false;
     }
 }

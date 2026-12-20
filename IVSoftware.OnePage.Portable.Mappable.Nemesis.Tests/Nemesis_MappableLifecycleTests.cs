@@ -34,9 +34,11 @@ public sealed class Nemesis_MappableLifecycleTests
             Assert.AreSame(portable, platform.PortableContext);
             Assert.AreSame(platform, portable.PlatformContext);
             Assert.AreSame(portable.XOP, platform.XOP);
-            Assert.AreSame(portable.XBA, platform.XBA);
-            Assert.AreSame(portable.XBA, portable.XOP.Attribute(portable.XBA.Name));
-            Assert.AreSame(platform, portable.XBA.Tag, "Provisioning must upgrade the same binding in place.");
+            var binding = portable.ReverseLookupXBA();
+            Assert.IsNotNull(binding);
+            Assert.AreSame(binding, platform.ReverseLookupXBA());
+            Assert.AreSame(binding, portable.XOP.Attribute(binding.Name));
+            Assert.AreSame(platform, binding.Tag, "Provisioning must upgrade the same binding in place.");
         }
     }
 
@@ -54,7 +56,7 @@ public sealed class Nemesis_MappableLifecycleTests
         Assert.AreEqual(0, changes);
         Assert.ThrowsExactly<EUDContractException>(() => context.PlatformContext = replacement);
         Assert.AreSame(original, portable.PlatformContext);
-        Assert.AreSame(original, portable.XBA.Tag);
+        Assert.AreSame(original, portable.ReverseLookupXBA()?.Tag);
         Assert.AreSame(portable, original.PortableContext);
         Assert.AreEqual(before, portable.XOP.ToString(SaveOptions.DisableFormatting));
         Assert.AreEqual(0, changes);
@@ -78,7 +80,8 @@ public sealed class Nemesis_MappableLifecycleTests
         var context = (IOnePagePortableContext)portable;
         var platform = portable.PlatformContext;
         var node = portable.XOP;
-        var binding = portable.XBA;
+        var binding = portable.ReverseLookupXBA();
+        Assert.IsNotNull(binding);
         var tag = binding.Tag;
         var identity = portable.OnePageId;
         var before = node.ToString(SaveOptions.DisableFormatting);
@@ -89,7 +92,7 @@ public sealed class Nemesis_MappableLifecycleTests
 
         Assert.AreSame(platform, portable.PlatformContext);
         Assert.AreSame(node, portable.XOP);
-        Assert.AreSame(binding, portable.XBA);
+        Assert.AreSame(binding, portable.ReverseLookupXBA());
         Assert.AreSame(tag, binding.Tag);
         Assert.AreSame(identity, portable.OnePageId);
         Assert.AreEqual(before, node.ToString(SaveOptions.DisableFormatting));
@@ -110,7 +113,8 @@ public sealed class Nemesis_MappableLifecycleTests
         var portable = new NemesisPreviewSuppliedImpl();
         Assert.IsNull(portable.PlatformContext);
         var node = portable.XOP;
-        var binding = portable.XBA;
+        var binding = portable.ReverseLookupXBA();
+        Assert.IsNotNull(binding);
         Assert.AreSame(portable, binding.Tag);
         var changes = new List<string?>();
         portable.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
@@ -123,7 +127,7 @@ public sealed class Nemesis_MappableLifecycleTests
         Assert.AreSame(platform, portable.PlatformContext);
         Assert.AreSame(portable, platform.PortableContext);
         Assert.AreSame(node, portable.XOP);
-        Assert.AreSame(binding, portable.XBA);
+        Assert.AreSame(binding, portable.ReverseLookupXBA());
         Assert.AreSame(platform, binding.Tag);
         Assert.AreEqual((Enum)HeadlessIdentity.Component, portable.OnePageId);
         CollectionAssert.AreEqual(new[] { nameof(portable.PlatformContext), nameof(portable.OnePageId) }, changes);

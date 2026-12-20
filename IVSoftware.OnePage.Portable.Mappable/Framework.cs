@@ -57,7 +57,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
                         if (xba.Tag is IOnePageMappable && sender is XElement xel)
                         {
-                            var dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                            var dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
                             if (xel.CanUpgradeOPID(out var opid, dkl))
                             {
                                 xel.ExecuteUpgradeOPID(opid!, dkl);
@@ -192,14 +192,14 @@ namespace IVSoftware.OnePage.Portable.Mappable
             {
                 case XObjectChange.Add:
                     // Genesis Index:
-                    Staged.IOnePageDualKeyLookup? dkl;
-                    if ((dkl = xel.To<Staged.IOnePageDualKeyLookup>()) is not null)
+                    IOnePageDualKeyLookup? dkl;
+                    if ((dkl = xel.To<IOnePageDualKeyLookup>()) is not null)
                     {
                         // GABRIEL: This will be an ancestor check for Brisk Dictionary
                     }
                     else
                     {
-                        dkl = xel.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                        dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
                         if (xel.CanUpgradeOPID(out var opid, dkl))
                         {
                             xel.ExecuteUpgradeOPID(opid!, dkl);
@@ -260,7 +260,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 case XObjectChange.Add when xba.Parent is not null:
                     // Genesis Arbitration and DKL:
                     // The node may have an opid, but that won't cause change or be changed
-                    var dkl = xba.Parent.AncestorOfType<Staged.IOnePageDualKeyLookup>();
+                    var dkl = xba.Parent.AncestorOfType<IOnePageDualKeyLookup>();
                     if (xba.Parent.CanUpgradeOPID(out var opidBest, dkl))
                     {
                         xba.Parent.ExecuteUpgradeOPID(opidBest!, dkl);
