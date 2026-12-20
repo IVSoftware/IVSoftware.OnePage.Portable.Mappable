@@ -1,22 +1,23 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using System.Reflection;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
-using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
+using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
-using System.Xml.Linq;
-using System.Runtime.CompilerServices;
-using System.Diagnostics;
-using IVSoftware.Portable.Common.Attributes;
 using System.ComponentModel;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -48,17 +49,32 @@ public static partial class PortableFrameworkExtensions
         return null;
     }
 
-    public static void ProvisionPlatformContext(this IOnePageMappable @this, IOnePagePlatformContext platformContext, string? name = null)
+    public static XBoundAttribute WithPreferredContext(this XBoundAttribute @this, out UpgradeContextResult result)
     {
-        if (@this.ReverseLookupXBA() is XBoundAttribute xba)
+        if (@this.Tag is IOnePageMappable opm)
         {
-            xba.Tag = platformContext;
-            xba.Value = name ?? $"[{platformContext.GetType().Name}]";
+            if(opm is IOnePagePlatformContext)
+            {
+                result = UpgradeContextResult.PlatformContextAlreadyFound;
+            }
+            else
+            {
+                if(opm.PlatformContext is IOnePagePlatformContext platform)
+                {
+                    @this.Tag = platform;
+                    result = UpgradeContextResult.UpgradedToPlatformContext;
+                }
+                else
+                {
+                    result = UpgradeContextResult.PlatformContextNotFound;
+                }
+            }
         }
         else
         {
-            @this.XOP.SetBoundAttributeValue(platformContext);
+            result = UpgradeContextResult.MappableContextNotFound;
         }
+        return @this;
     }
 
     /// <summary>

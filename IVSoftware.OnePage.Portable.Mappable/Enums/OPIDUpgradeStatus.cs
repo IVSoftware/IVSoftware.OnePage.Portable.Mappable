@@ -4,11 +4,12 @@ using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using System;
+using System.Reflection;
 using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Enums
 {
-    [NotFlags]
+    [NotFlags, AgentSkill("Stating this explicitly can catch misuse of HasFlags().")]
     public enum CanUpgradeOPIDResult
     {
         /// <summary>
@@ -52,5 +53,16 @@ namespace IVSoftware.OnePage.Portable.Mappable.Enums
         /// </summary>
         [OnePageBoolean(true)]
         LookupEntryStale,
+    }
+
+    public enum UpgradeContextResult
+    {
+        MappableContextNotFound,
+
+        PlatformContextNotFound,
+
+        UpgradedToPlatformContext,
+
+        PlatformContextAlreadyFound,
     }
 }

@@ -46,27 +46,24 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     if (ModelChangeAuthorityHost.Authority == ModelChangeAuthority.ObjectBound)
                     {
                         // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
-                        if (xba.Tag is DualKeyLookup unk)
+                        if (xba.WithPreferredContext(out var resultContext).Tag is IDualKeyLookup unk && xba.Tag is not IOnePageDualKeyLookup)
                         {
-                            if (unk is not Collections.OPDualKeyLookupImpl)
-                            {
-                                var replacement = new Collections.OPDualKeyLookupImpl();
-                                foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
-                                xba.Tag = replacement;
-                            }
+                            var replacement = new Collections.OPDualKeyLookupImpl();
+                            foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
+                            xba.Tag = replacement;
                         }
 
-                        if (xba.Tag is IOnePageMappable && sender is XElement xel)
+                        if (xba is IOnePageMappable && sender is XElement xel)
                         {
                             var dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
-                            if (xel.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
+                            if (xel.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult resultOPID))
                             {
                                 xel.ExecuteUpgradeOPID(opid!, dkl);
                             }
                             else
                             {
 
-                                switch (result)
+                                switch (resultOPID)
                                 {
                                     case CanUpgradeOPIDResult.MappableNotFound:
                                         xel.ThrowHard<NullReferenceException>(
@@ -82,7 +79,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
                                     default:
                                         xel.ThrowSoft<InvalidOperationException>(
-                                            $"Unexpected OPID upgrade result: {result}.");
+                                            $"Unexpected OPID upgrade result: {resultOPID}.");
                                         break;
                                 }
                             }

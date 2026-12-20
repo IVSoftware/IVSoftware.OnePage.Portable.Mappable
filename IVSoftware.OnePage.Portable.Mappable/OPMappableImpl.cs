@@ -282,7 +282,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
                         PlatformContext?.PlatformComponentCreated -= OnPlatformComponentCreated;
                         _platformContext = value;
-                        this.ProvisionPlatformContext(value);
                         PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
                         PlatformContext?.PlatformComponentCreated += OnPlatformComponentCreated;
                         // Offline dequeue is a consequence of INPC on PlatformContext
