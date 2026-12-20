@@ -7,6 +7,22 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 public static partial class PortableFrameworkExtensions
 {
     /// <summary>
+    /// Evaluates the Boolean result while retaining the strongly typed flags.
+    /// </summary>
+    public static bool ToBoolean<T>(this Enum? @this, out T @enum)
+        where T : struct, Enum
+    {
+        if (@this is T value)
+        {
+            @enum = value;
+            return @this.ToBoolean();
+        }
+
+        @enum = default;
+        return false;
+    }
+
+    /// <summary>
     /// Uses the exact member's Boolean annotation before resolving individual flags.
     /// </summary>
     /// <remarks>

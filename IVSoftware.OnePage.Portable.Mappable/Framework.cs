@@ -1,6 +1,7 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.OnePage.Portable.Mappable.Util;
@@ -58,16 +59,31 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         if (xba.Tag is IOnePageMappable && sender is XElement xel)
                         {
                             var dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
-                            if (xel.CanUpgradeOPID(out var opid, dkl))
+                            if (xel.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
                             {
                                 xel.ExecuteUpgradeOPID(opid!, dkl);
                             }
                             else
                             {
-                                if (opid is null)
+
+                                switch (result)
                                 {
-                                    xel.ThrowHard<NullReferenceException>(
-                                        "Expecting OPID is present on node.");
+                                    case CanUpgradeOPIDResult.MappableNotFound:
+                                        xel.ThrowHard<NullReferenceException>(
+                                            "Expecting OPID is present on node.");
+                                        break;
+
+                                    case CanUpgradeOPIDResult.AlreadyCurrent:
+                                        break;
+
+                                    case CanUpgradeOPIDResult.ConflictingDeclarations:
+                                        // Already reported by CanUpgradeOPID.
+                                        break;
+
+                                    default:
+                                        xel.ThrowSoft<InvalidOperationException>(
+                                            $"Unexpected OPID upgrade result: {result}.");
+                                        break;
                                 }
                             }
                         }
@@ -200,7 +216,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     else
                     {
                         dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
-                        if (xel.CanUpgradeOPID(out var opid, dkl))
+                        if (xel.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
                         {
                             xel.ExecuteUpgradeOPID(opid!, dkl);
                         }
@@ -261,7 +277,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     // Genesis Arbitration and DKL:
                     // The node may have an opid, but that won't cause change or be changed
                     var dkl = xba.Parent.AncestorOfType<IOnePageDualKeyLookup>();
-                    if (xba.Parent.CanUpgradeOPID(out var opidBest, dkl))
+                    if (xba.Parent.CanUpgradeOPID(out var opidBest, dkl).ToBoolean(out CanUpgradeOPIDResult result))
                     {
                         xba.Parent.ExecuteUpgradeOPID(opidBest!, dkl);
                     }

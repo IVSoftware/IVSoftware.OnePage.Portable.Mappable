@@ -1,16 +1,32 @@
-﻿using System;
+﻿using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.Portable.Common.Attributes;
+using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Xml.Linq;
+using System;
+using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Enums
 {
-    [Flags]
-    [OnePageBooleanFlags(OnePageBooleanPolicy.AnyTrueIsTrue)]
-    public enum CanUpgradeOPIDFlag
+    [NotFlags]
+    public enum CanUpgradeOPIDResult
     {
         [OnePageBoolean(false)]
-        MappableNotFound = 1,
+        MappableNotFound,
+
+        [OnePageBoolean(false)]
+        ConflictingDeclarations,
+
+        [OnePageBoolean(false)]
+        AlreadyCurrent,
 
         [OnePageBoolean(true)]
-        UpgradeAvailable = 2,
+        UpgradeAvailable,
+
+        [OnePageBoolean(true)]
+        LookupEntryMissing,
+
+        [OnePageBoolean(true)]
+        LookupEntryStale,
     }
 }

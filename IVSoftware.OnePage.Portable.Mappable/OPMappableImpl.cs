@@ -1,12 +1,13 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.PCI;
-using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
@@ -17,9 +18,9 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
@@ -182,7 +183,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                             if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.Bootstrap)
                             {
                                 var dkl = xop.AncestorOfType<IOnePageDualKeyLookup>();
-                                if (xop.CanUpgradeOPID(out var opid, dkl))
+                                if (xop.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
                                 {
                                     xop.ExecuteUpgradeOPID(opid!, dkl);
                                 }

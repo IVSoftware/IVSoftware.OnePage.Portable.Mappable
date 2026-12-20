@@ -3,6 +3,7 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using IVSoftware.OnePage.Portable.Mappable.Collections;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable;
 using IVSoftware.Portable.Common.Exceptions;
@@ -180,7 +181,7 @@ public static partial class PortableFrameworkExtensions
     }
 
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
-    public static bool CanUpgradeOPID(this XElement xop, out Enum? bestOpid, IOnePageDualKeyLookup? dkl)
+    public static CanUpgradeOPIDResult CanUpgradeOPID(this XElement xop, out Enum? bestOpid, IOnePageDualKeyLookup? dkl)
     {
         var currentOPID = xop.ToOPID();
 
@@ -190,11 +191,18 @@ public static partial class PortableFrameworkExtensions
             .Select(attribute => attribute.Tag)
             .OfType<IOnePageMappable>()
             .Select(opm => opm.OnePageId)
+            .OfType<Enum>()
             .ToList();
 
         if (currentOPID is not null)
         {
             candidates.Insert(0, currentOPID);
+        }
+
+        if (candidates.Count == 0)
+        {
+            bestOpid = null;
+            return CanUpgradeOPIDResult.MappableNotFound;
         }
 
         var declared = candidates
@@ -208,21 +216,35 @@ public static partial class PortableFrameworkExtensions
             xop.ThrowSoft<InvalidOperationException>(
                 "Multiple distinct non-auto OnePage IDs.");
             bestOpid = null;
+            return CanUpgradeOPIDResult.ConflictingDeclarations;
         }
 
         bestOpid = declared.FirstOrDefault()
             ?? currentOPID
-            ?? candidates.FirstOrDefault();
+            ?? candidates.First();
 
-        if (dkl is null)
+        CanUpgradeOPIDResult result = default;
+
+        if (!Equals(currentOPID, bestOpid))
         {
-            return !Equals(currentOPID, bestOpid);
+            result |= CanUpgradeOPIDResult.UpgradeAvailable;
         }
-        else
+
+        if (dkl is not null)
         {
-            bool isCurrent = dkl!.TryGetValue(xop, out var opid) && Equals(currentOPID, bestOpid);
-            return !isCurrent;
+            if (!dkl.TryGetValue(xop, out var opid))
+            {
+                result |= CanUpgradeOPIDResult.LookupEntryMissing;
+            }
+            else if (!Equals(opid, bestOpid))
+            {
+                result |= CanUpgradeOPIDResult.LookupEntryStale;
+            }
         }
+
+        return result == default
+            ? CanUpgradeOPIDResult.AlreadyCurrent
+            : result;
     }
 
 
