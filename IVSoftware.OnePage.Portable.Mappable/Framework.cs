@@ -283,9 +283,35 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     }
                     else
                     {
-                        if (opidBest is null)
+                        switch (result)
                         {
-                            xba.Parent.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
+                            case CanUpgradeOPIDResult.MappableNotFound:
+                                // A bound object is not necessarily a mappable.
+                                if (xba.Tag is IOnePageMappable)
+                                {
+                                    xba.Parent.ThrowHard<NullReferenceException>(
+                                        "Expecting OPID is present on node.");
+                                }
+                                break;
+
+                            case CanUpgradeOPIDResult.ConflictingDeclarations:
+                                // Already reported by CanUpgradeOPID.
+                                break;
+
+                            case CanUpgradeOPIDResult.AlreadyCurrent:
+                                break;
+
+                            case CanUpgradeOPIDResult.UpgradeAvailable:
+                                break;
+
+                            case CanUpgradeOPIDResult.LookupEntryMissing:
+                                break;
+
+                            case CanUpgradeOPIDResult.LookupEntryStale:
+                                break;
+
+                            default:
+                                break;
                         }
                     }
                     break;

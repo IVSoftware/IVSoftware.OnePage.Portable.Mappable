@@ -185,11 +185,14 @@ public static partial class PortableFrameworkExtensions
     {
         var currentOPID = xop.ToOPID();
 
-        var candidates = xop
+        var mappables = xop
             .Attributes()
             .OfType<XBoundAttribute>()
             .Select(attribute => attribute.Tag)
             .OfType<IOnePageMappable>()
+            .ToList();
+
+        var candidates = mappables
             .Select(opm => opm.OnePageId)
             .OfType<Enum>()
             .ToList();
@@ -202,7 +205,9 @@ public static partial class PortableFrameworkExtensions
         if (candidates.Count == 0)
         {
             bestOpid = null;
-            return CanUpgradeOPIDResult.MappableNotFound;
+            return mappables.Count == 0
+                ? CanUpgradeOPIDResult.MappableNotFound
+                : CanUpgradeOPIDResult.MappableMissingOPID;
         }
 
         var declared = candidates
@@ -223,28 +228,25 @@ public static partial class PortableFrameworkExtensions
             ?? currentOPID
             ?? candidates.First();
 
-        CanUpgradeOPIDResult result = default;
-
         if (!Equals(currentOPID, bestOpid))
         {
-            result |= CanUpgradeOPIDResult.UpgradeAvailable;
+            return CanUpgradeOPIDResult.UpgradeAvailable;
         }
 
         if (dkl is not null)
         {
             if (!dkl.TryGetValue(xop, out var opid))
             {
-                result |= CanUpgradeOPIDResult.LookupEntryMissing;
+                return CanUpgradeOPIDResult.LookupEntryMissing;
             }
-            else if (!Equals(opid, bestOpid))
+
+            if (!Equals(opid, bestOpid))
             {
-                result |= CanUpgradeOPIDResult.LookupEntryStale;
+                return CanUpgradeOPIDResult.LookupEntryStale;
             }
         }
 
-        return result == default
-            ? CanUpgradeOPIDResult.AlreadyCurrent
-            : result;
+        return CanUpgradeOPIDResult.AlreadyCurrent;
     }
 
 
