@@ -10,6 +10,7 @@ using IVSoftware.OnePage.Portable.Mappable.PCI;
 using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using Newtonsoft.Json;
@@ -46,9 +47,15 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 PlatformContext = platformContext;
             }
             Framework.FrameworkEventRaised += OnFrameworkEvent;
+            Ready = InitializeAsync();
+        }
 
-            // Abstract! No need to claim
-            // this.Claim(StdOnePageXAttributeName.opm);
+        public Task Ready { get; }
+
+        protected virtual async Task InitializeAsync()
+        {
+            this.WithSelfBind();
+            await Task.CompletedTask;
         }
 
         /// <summary>

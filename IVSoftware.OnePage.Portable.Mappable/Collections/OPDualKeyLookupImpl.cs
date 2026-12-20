@@ -41,6 +41,8 @@ public class OPDualKeyLookupImpl
 
     public IOnePagePlatformContext? PlatformContext => @base.PlatformContext;
 
+    public Task Ready => @base.Ready;
+
     private class _base_ : OPMappableImpl 
     {
         /// <summary>
