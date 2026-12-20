@@ -20,7 +20,7 @@
 
 # IVSoftware.OnePage.Portable.Mappable
 
-Prepared package version: `1.0.0-beta.4`. Depends on Interface `1.0.0-beta.5`.
+Prepared package version: `1.0.0-beta.5`. Depends on Interface `1.0.0-beta.9`.
 
 Enum-first discovery uses `new PreviewTypeEventArgs(opid)` and the existing
 PreviewType arbitration before construction. Typed `[OnePageType<T>]` declarations
@@ -31,7 +31,8 @@ this release; ordered-candidate metadata is compiled out.
 `OPMappableImpl.DKL` has virtual public get/set accessors and retains an
 `IOnePageDualKeyLookup`. Assignments notify on change; an unset value keeps the
 existing lazy ancestor lookup. Scope owners can override or provision a retained
-provider. The opportable and bvp assets are refreshed from the authored bundles.
+provider. `Ready` exposes initialization; the base initialization hook owns
+self-binding. The curated snippets and their installer ship in Interface.
 
 Build the behavior first, and let the native UI be its presentation.
 OnePage gives a component a portable home through `OPMappableImpl`, so identity,
@@ -72,18 +73,16 @@ alone does not serialize or reconstruct those runtime object instances.
 
 ## Canonical snippets
 
-This package includes `snippets/opportable.snippet`. Its matching MAUI template,
-`snippets/opmaui.snippet`, ships in **IVSoftware.OnePage.Maui.Mappable**.
-That package also includes `snippets/opxbvp.snippet` for a two-way bindable-property
-declaration. Portable Mappable also includes `snippets/bvp.snippet`, the canonical
-bindable-variable property with a backing field, equality guard, and
-`OnPropertyChanged()`. That makes four snippets across the two packages.
-Together they supersede the older generic lateral scaffolds, including
-`opplatform`, for new Mappable components.
+**IVSoftware.OnePage.Portable.Interface 1.0.0-beta.9** supplies the curated
+`tools/snippets/one-page.snippet` bundle: `opportable`, `opmaui`, `opxbvp`,
+`opbvp`, `opsvp`, `oplfx`, and `opregionendregion`. `opbvp` is the observable
+property scaffold with a backing field, equality guard, and `OnPropertyChanged()`.
+Mappable beta.5 excludes its older `opportable` and `bvp` copies from the package.
 
-Interface beta.4 provides `tools/Install-IVSSnippets.ps1` to discover locally
+Interface also provides `tools/Install-IVSSnippets.ps1` to discover locally
 restored IVSoftware snippets and install them into Visual Studio. See its README
-for preview, version selection and overwrite options.
+for preview and overwrite options. Conflicting shortcut definitions from older
+restored companion packages are reported for manual resolution.
 
 For manual installation, use **Tools > Code Snippets Manager > Visual C# > Import**.
 Find the files under the restored packages, normally beneath
@@ -99,9 +98,10 @@ The shared component contract derives from `IOnePageMappable`. Portable and
 platform context roles remain distinct; the native control does not implement the
 portable role just to share the component contract.
 
-Either side can start a pair: `new OPStatusViewImpl()` can discover the native
-peer, or `new OPStatusView()` can supply its portable peer. Without a discovered
-platform candidate the portable object remains valid. Set its declared
+`new OPStatusView()` supplies its portable peer. Constructing
+`new OPStatusViewImpl()` without a platform leaves it headless; construction
+alone does not discover or create a native peer. Use the separate preview
+discovery/arbitration API when selecting a platform type. Set the declared
 `OnePageId` before assigning `PXOP` to admit it to the intended model scope.
 
 Add component behavior in your own partial class. Keep identity, canonical-node
@@ -115,8 +115,7 @@ and `.PCI` namespaces. `OPMappableImpl`, `Framework` and preview event arguments
 belong to `IVSoftware.OnePage.Portable.Mappable` and its implementation namespaces.
 
 The canonical `StdOnePageXAttributeName` and `StdOnePageXElementName` enums now
-come from `IVSoftware.OnePage.Portable.Interface.Enums`. Legacy enum families
-remain available in `Interface.Mappable.Enums`.
+come from `IVSoftware.OnePage.Portable.Interface.Mappable.Enums`.
 
 Discovery inspects declarations and implemented component contracts using Common's
 type inventory. A unique candidate can fill each role; ambiguity remains visible
@@ -131,4 +130,6 @@ endpoint when no platform peer is available. The insistent helper rejects an
 unresolved platform peer. No InterfaceOnly marker or custom analyzer is packaged.
 
 See the packaged `AGENT.README.md` for the implementation field guide and
-`RELEASE-NOTES.md` for the prepared beta.4 changes.
+`RELEASE-NOTES.md` for the prepared beta.5 changes and verification limits.
+The additional `README/` pages preserve historical architectural context;
+their older API examples require reconciliation with the current contracts.

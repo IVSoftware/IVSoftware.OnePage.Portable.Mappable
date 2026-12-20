@@ -1,6 +1,6 @@
 # Gabriel's Mappable field guide
 
-Updated December 12, 2026. This is an agent working guide, also included in the
+Updated December 20, 2026. This is an agent working guide, also included in the
 NuGet. It supplements developer instructions; it does not grant permission to
 edit protected declarations, change architecture, publish or change Git state.
 Source paths below are relative to this repository, not a promise that source
@@ -16,17 +16,15 @@ generating code; historical examples do not override those artifacts.
 Locate the NuGet global-packages root with dotnet nuget locals global-packages --list.
 Within that root, inspect:
 - ivsoftware.onepage.portable.mappable/<version>/AGENT.README.md
-- ivsoftware.onepage.portable.mappable/<version>/snippets/opportable.snippet
-- ivsoftware.onepage.portable.mappable/<version>/snippets/bvp.snippet
+- ivsoftware.onepage.portable.interface/1.0.0-beta.9/tools/snippets/one-page.snippet
+- ivsoftware.onepage.portable.interface/1.0.0-beta.9/tools/Install-IVSSnippets.ps1
 - ivsoftware.onepage.maui.mappable/<selected-version>/AGENT.README.md
-- ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opmaui.snippet
-- ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opxbvp.snippet
 
-The portable package contains opportable and bvp, the portable bindable-variable
-property. The MAUI companion contains opmaui and opxbvp, the native bindable-property
-declaration template. All four are canonical;
-opplatform is retired. Do not invent a missing companion
-template or assume its version equals the portable package's version. If only
+Interface owns the curated opportable, opmaui, opxbvp, opbvp, opsvp, oplfx and
+opregionendregion snippets and the manual installer. Mappable beta.5 excludes its
+historical opportable/bvp files from the package. Use the Interface bundle for
+new components; older companion packages can contain conflicting shortcuts.
+opplatform is retired. Do not invent a missing companion template. If only
 this guide was supplied, obtain the actual required template from the developer
 or their selected package/source checkout before expanding its boilerplate.
 NuGet packaging makes this guide available; it does not automatically load it
@@ -84,13 +82,15 @@ objects become addressable; it is not a serialized copy of the UI.
 
 ## Canonical scaffold, not a second implementation
 
-Use `IVSoftware.OnePage.Portable.Mappable/snippets/opportable.snippet` and the
-sibling MAUI Mappable project's `snippets/opmaui.snippet`. Use the same bare
+Use opportable and opmaui from Interface's `tools/snippets/one-page.snippet`.
+Use the same bare
 component name in both. They supersede old generic scaffolds such as opplatform.
 Read specialized components for their behavior; do not copy their unrelated
 glyph, layout, input or navigation policy into a generic component.
 
-The portable template supplies a shared contract and two constructors. It leaves
+The portable template supplies a shared contract, two constructors and the
+InitializeAsync customization hook. The base hook owns self-binding and Ready
+exposes its completion. It leaves
 the application's component behavior in a partial class. Keep portable code free
 of MAUI types and platform dependencies. Put application configuration enums
 together in the app's existing Enums.cs.
@@ -99,9 +99,9 @@ together in the app's existing Enums.cs.
 
 Platform first: the native constructor creates `new OPNameImpl(this)`, then
 retains that exact portable object and completes reciprocal attachment.
-Portable first: the base resolves the component's contracts and declaration
-metadata, raises preview arbitration, and invokes the chosen platform type's
-public constructor accepting `IOnePagePortableContext`.
+Portable-only construction retains a null platform peer. PreviewTypeEventArgs
+provides separate discovery/arbitration; the caller owns invoking a chosen
+platform type's constructor accepting `IOnePagePortableContext`.
 
 Do not construct a second Impl during portable-first attachment. The platform
 must retain the supplied instance. Reaffirming the same peer is benign; replacing
@@ -182,8 +182,9 @@ underlying DualKeyLookup. OnePage supplies its OPID vocabulary and integration.
 Reuse those owners instead of writing another enum walker or object registry.
 
 `Framework.Model` is one stable public XElement root. Configuration can populate
-it without replacing it. `XOP` is a component node; `XBA` is its retained bound
-attribute. Its tag can expose the platform lateral while that lateral forwards
+it without replacing it. `XOP` is a component node; `ReverseLookupXBA()` finds its
+bound attribute. Interface beta.9 removed the XBA property from IOnePageMappable.
+The bound attribute's tag can expose the platform lateral while that lateral forwards
 back to the same portable owner. XML text does not preserve that live tag.
 
 ### Self-binding by composition
@@ -337,6 +338,17 @@ explicitly authorized the headless constructor guard and current snippet/docs
 ticket; that is not standing permission for other protected implementation edits.
 Use direct executable test runners, canonical installed dependencies, unsigned
 Debug verification and visible warnings under the canonical First Principles.
+
+## Clipboard helpers and verification permission
+
+`IVSoftware.WinOS.MSTest.Extensions` supplies `ToClipboard`, `ToClipboardAssert`
+and `ToClipboardExpected` for authoring test limits. The assertions and reviewed
+expected values supply regression coverage; clipboard contents are an authoring
+aid. Calls retained in test code can still write to the clipboard during a run.
+Ask the user for clipboard access before those verifications and explain that
+existing clipboard contents may be overwritten. Preserve execution guards and
+resolve permission explicitly instead of omitting the handwritten tests or
+weakening their assertions. Review generated limits before accepting a baseline.
 
 ## Optional OnePage workspace imports
 

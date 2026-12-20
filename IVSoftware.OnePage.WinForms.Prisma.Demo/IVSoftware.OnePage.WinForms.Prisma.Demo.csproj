@@ -23,6 +23,7 @@
 
 	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
 	<ItemGroup Label="OnePageTransitiveSourceOverrides">
+		<PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.9" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
 		<ProjectReference
 			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
 			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />

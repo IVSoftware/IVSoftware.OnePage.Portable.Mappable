@@ -30,7 +30,7 @@
 		<PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Mappable.git</PackageProjectUrl>
 		<BaseVersion>1.0.0</BaseVersion>
 		<VersionPrefix>$(BaseVersion)</VersionPrefix>
-		<VersionSuffix>beta.4</VersionSuffix>
+		<VersionSuffix>beta.5</VersionSuffix>
 		<GeneratePackageOnBuild Condition="'$(Configuration)' != 'Debug' Or ('$(OPDebugWithInterfaceSource)' != 'true' And '$(OPDebugWithPortableMappableSource)' != 'true' And '$(OPDebugWithMauiMappableSource)' != 'true')">true</GeneratePackageOnBuild>
 		<Authors>Thomas C. Gregor</Authors>
 		<Owners>IVSoftware LLC</Owners>
@@ -40,14 +40,14 @@
 		<PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-		<PackageReleaseNotes>1.0.0-beta.4
+		<PackageReleaseNotes>1.0.0-beta.5
 
-- Depend on IVSoftware.OnePage.Portable.Interface 1.0.0-beta.5 and consume the renamed OnePageType declarations.
-- Make OPMappableImpl.DKL virtual and publicly settable, retaining an IOnePageDualKeyLookup backing field and lazy ancestor discovery.
-- Add PreviewTypeEventArgs(Enum opid), sharing discovery with the existing instance-based constructor and preserving PreviewType arbitration before component creation.
-- Preserve original OnePageAttribute&lt;T&gt; declarations; conflicting declarations use ThrowHard.
-- Refresh opportable from the authored bundle, including its contract literal and OP credential declarations; include the authored bvp snippet alongside it.
-- Retain the InterfaceOnly analyzer removal, canonical XML-name enums and packaged snippet guidance.
+- Depend on published IVSoftware.OnePage.Portable.Interface 1.0.0-beta.9 and XBoundObject 2.1.3-beta.0.
+- Expose initialization through Ready, with shared self-binding and composed dictionary binding through the actual owner.
+- Retain the static Framework model owner and current OPID arbitration/upgrade handling.
+- Consume the glyph catalog through Interface; retire the former direct GlyphProvider dependency and redundant glyph resource.
+- Consolidate shipped snippets and the manual installer in Interface. Historical Mappable snippet files remain in source and are excluded from this package.
+- Correct outdated dependency, namespace, construction and snippet guidance while retaining the beta disclaimer.
 - Beta releases provide no stable API guarantee. Build and test evidence is recorded separately.</PackageReleaseNotes>
 		<DebugType>embedded</DebugType>
 	</PropertyGroup>
@@ -58,7 +58,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.8" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
+		<PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.9" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
 		<ProjectReference Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
 
 		<PackageReference Include="IVSoftware.Portable.Common" Version="1.1.2" />
@@ -83,8 +83,7 @@
 		<None Include="ReadMe.md" Pack="true" PackagePath="/" />
 		<None Include="../AGENT.README.md" Pack="true" PackagePath="/" />
 		<None Include="../RELEASE-NOTES.md" Pack="true" PackagePath="/" />
-		<None Include="snippets/opportable.snippet" Pack="true" PackagePath="snippets/" />
-		<None Include="snippets/bvp.snippet" Pack="true" PackagePath="snippets/" />
+		<!-- Interface owns the curated snippets and manual installer; historical copies stay unshipped. -->
 		<None Include="../README/tenets-anyone.md" Pack="true" PackagePath="README/" />
 		<None Include="../README/documentation-sources.md" Pack="true" PackagePath="README/" />
 		<None Include="../README/portable-setup.md" Pack="true" PackagePath="README/" />

@@ -1,5 +1,31 @@
 # Release notes
 
+## 1.0.0-beta.5 — prepared December 20, 2026
+
+- Depend on published `IVSoftware.OnePage.Portable.Interface` `1.0.0-beta.9`
+  and `IVSoftware.Portable.Xml.Linq.XBoundObject` `2.1.3-beta.0`.
+- Expose the initialization task through `Ready`; the base initialization hook
+  owns self-binding. Composed dictionaries bind the public owner after their
+  inner delegate is available.
+- Retain the static `Framework` model owner and current OPID arbitration and
+  upgrade handling.
+- Use Interface's glyph catalog and retire the former direct GlyphProvider
+  dependency and redundant glyph resource.
+- Consolidate shipped snippets and the manual installer in Interface beta.9.
+  Its curated bundle provides `opportable`, `opmaui`, `opxbvp`, `opbvp`, `opsvp`,
+  `oplfx`, and `opregionendregion`. Mappable's older `opportable` and `bvp` files
+  remain in source and are excluded from this package.
+- Correct conflicting dependency, namespace, construction and snippet clauses
+  in the existing README and field guide. Preserve the beta disclaimer.
+
+Beta releases provide no stable API guarantee. The historical beta.4 and beta.3
+test results below do not validate this increment. Final build, package and
+consumer verification are separate publication gates. The December 20 readiness
+check compiled the library in unsigned Debug, then stopped on the handwritten
+fixture's missing `IOnePageMappable.Ready` implementation. No test suite ran and
+no signed beta.5 archive was generated. The source checkout records the exact
+scope in `verification/MAPPABLE-BETA5-READINESS.md`.
+
 ## 1.0.0-beta.4 — prepared December 14, 2026
 
 - Depend on published `IVSoftware.OnePage.Portable.Interface` `1.0.0-beta.5`.
