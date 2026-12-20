@@ -76,8 +76,6 @@
 		<PackageReference Include="IVSoftware.Portable.WatchdogTimer" Version="2.0.0-rc" />
 
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-
-		<PackageReference Include="IVSoftware.GlyphProvider.Portable" Version="1.2.0-rc" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -97,11 +95,6 @@
 		<None Update="../README/*.md" Visible="false" />
 		<None Remove="img/ivs-nuget-logo.8.png" />
 		<None Include="img/ivs-nuget-logo.8.png" Pack="true" PackagePath="/" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Remove="Resources\Fonts\onepage-icons\config.json" />
-		<EmbeddedResource Include="Resources\Fonts\onepage-icons\config.json" />
 	</ItemGroup>
 
 	<ItemGroup>
