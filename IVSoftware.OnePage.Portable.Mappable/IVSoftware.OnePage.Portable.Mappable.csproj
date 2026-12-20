@@ -1,5 +1,5 @@
 <Project>
-	<Import Project="$(MSBuildThisFileDirectory)..\..\OnePage.Source.prop" Condition="Exists('$(MSBuildThisFileDirectory)..\..\OnePage.Source.prop')" />
+	<Import Project="$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop')" />
 
 	<!-- This standalone package owns its build settings; Quatch's recovery overrides belong to its apps. -->
 
