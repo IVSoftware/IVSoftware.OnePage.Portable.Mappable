@@ -52,7 +52,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 .OnCompleted(() => _tcsReady.TrySetResult(new()));
         }
 
-        public Task Ready => _tcsReady?.Task ?? Task.CompletedTask;
+        public Task Ready => _tcsReady.Task;
         private TaskCompletionSource<object> _tcsReady = new();
 
         protected virtual async Task InitializeAsync()
