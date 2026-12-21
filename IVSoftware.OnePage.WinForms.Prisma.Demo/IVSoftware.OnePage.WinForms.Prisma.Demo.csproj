@@ -1,43 +1,50 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <!-- Discover the local checkpoint during evaluation, before choosing references. -->
-  <PropertyGroup>
-    <_OnePageRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..'))</_OnePageRoot>
-    <_OnePageFolders>$([System.IO.Directory]::GetDirectories('$(_OnePageRoot)', 'Commit.All.Repos.*'))</_OnePageFolders>
-    <_OnePageCandidates>;$(_OnePageFolders);</_OnePageCandidates>
-    <_OnePageCheckpoint>$(_OnePageCandidates.Replace(';$(_OnePageRoot)Commit.All.Repos.Common;', ';').Trim(';'))</_OnePageCheckpoint>
-  </PropertyGroup>
-  <Import
-    Project="$(_OnePageCheckpoint)\OnePage.Source.prop"
-    Condition="'$(_OnePageCheckpoint)' != '' And !$(_OnePageCheckpoint.Contains(';')) And Exists('$(_OnePageCheckpoint)\OnePage.Source.prop')" />
-  <Target Name="CheckOnePageCheckpoint" BeforeTargets="PrepareForBuild" Condition="$(_OnePageCheckpoint.Contains(';'))">
-    <Error Text="Multiple checkpoints under $(_OnePageRoot). Keep one named checkpoint per workspace." />
-  </Target>
+﻿<Project
+	Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<UseWindowsForms>true</UseWindowsForms>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<ApplicationIcon>Resources\appicon.ico</ApplicationIcon>
+	</PropertyGroup>
 
+	<ItemGroup>
+		<EmbeddedResource
+			Include="Resources\onepage.png" />
+	</ItemGroup>
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationIcon>Resources\appicon.ico</ApplicationIcon>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="Resources\onepage.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference
+			Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
+	</ItemGroup>
 
 	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
-	<ItemGroup Label="OnePageTransitiveSourceOverrides">
+	<ItemGroup
+		Label="OnePageTransitiveSourceOverrides">
+		
+		
+	</ItemGroup>
+
+	<PropertyGroup
+		Label="Workspace.DebugNuGet">
+		<Configurations>Debug;Release;DebugNuGet</Configurations>
+	</PropertyGroup>
+
+	<PropertyGroup
+		Condition="'$(Configuration)' == 'DebugNuGet'">
+		<DebugSymbols>true</DebugSymbols>
+		<Optimize>false</Optimize>
+		<DebugType
+			Condition="'$(DebugType)' == ''">portable</DebugType>
+		<DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup
+		Condition="'$(Configuration)' == 'Debug'">
 		<ProjectReference
-			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
+			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" />
 		<ProjectReference
-			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />
+			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj" />
 	</ItemGroup>
 </Project>
