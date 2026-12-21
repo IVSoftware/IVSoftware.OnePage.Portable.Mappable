@@ -1,30 +1,18 @@
 <Project>
-  <!-- Discover the local checkpoint during evaluation, before choosing references. -->
-  <PropertyGroup>
-    <_OnePageRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..'))</_OnePageRoot>
-    <_OnePageFolders>$([System.IO.Directory]::GetDirectories('$(_OnePageRoot)', 'Commit.All.Repos.*'))</_OnePageFolders>
-    <_OnePageCandidates>;$(_OnePageFolders);</_OnePageCandidates>
-    <_OnePageCheckpoint>$(_OnePageCandidates.Replace(';$(_OnePageRoot)Commit.All.Repos.Common;', ';').Trim(';'))</_OnePageCheckpoint>
-  </PropertyGroup>
-  <Import
-    Project="$(_OnePageCheckpoint)\OnePage.Source.prop"
-    Condition="'$(_OnePageCheckpoint)' != '' And !$(_OnePageCheckpoint.Contains(';')) And Exists('$(_OnePageCheckpoint)\OnePage.Source.prop')" />
-  <Target Name="CheckOnePageCheckpoint" BeforeTargets="PrepareForBuild" Condition="$(_OnePageCheckpoint.Contains(';'))">
-    <Error Text="Multiple checkpoints under $(_OnePageRoot). Keep one named checkpoint per workspace." />
-  </Target>
-
 	<!-- This standalone package owns its build settings; Quatch's recovery overrides belong to its apps. -->
-
 	<PropertyGroup>
 		<ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
 		<ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
 	</PropertyGroup>
 
 	<!-- An explicitly selected consuming solution supplies its existing source-build policy. -->
+	<Import
+		Project="$(SolutionDir)verification/source-consumer.props"
+		Condition="'$(SourceConsumerRoot)' == '' and '$(SolutionDir)' != '' and Exists('$(SolutionDir)verification/source-consumer.props')" />
 
-	<Import Project="$(SolutionDir)verification/source-consumer.props" Condition="'$(SourceConsumerRoot)' == '' and '$(SolutionDir)' != '' and Exists('$(SolutionDir)verification/source-consumer.props')" />
-
-	<Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+	<Import
+		Project="Sdk.props"
+		Sdk="Microsoft.NET.Sdk" />
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.0</TargetFramework>
@@ -43,7 +31,8 @@
 		<BaseVersion>1.0.0</BaseVersion>
 		<VersionPrefix>$(BaseVersion)</VersionPrefix>
 		<VersionSuffix>beta.5</VersionSuffix>
-		<GeneratePackageOnBuild Condition="'$(Configuration)' != 'Debug' Or ('$(OPDebugWithInterfaceSource)' != 'true' And '$(OPDebugWithPortableMappableSource)' != 'true' And '$(OPDebugWithMauiMappableSource)' != 'true')">true</GeneratePackageOnBuild>
+		<GeneratePackageOnBuild
+			Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">true</GeneratePackageOnBuild>
 		<Authors>Thomas C. Gregor</Authors>
 		<Owners>IVSoftware LLC</Owners>
 		<Copyright>Copyright © 2026 IVSoftware LLC</Copyright>
@@ -64,54 +53,173 @@
 		<DebugType>embedded</DebugType>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+	<PropertyGroup
+		Condition="'$(Configuration)' == 'Release'">
 		<AssemblyOriginatorKeyFile>D:\PFX\ivsoft-240410.pfx</AssemblyOriginatorKeyFile>
 		<SignAssembly>true</SignAssembly>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.9" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithInterfaceSource)' != 'true'" />
-		<ProjectReference Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
-
-		<PackageReference Include="IVSoftware.Portable.Common" Version="1.1.2" />
-
-		<PackageReference Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider" Version="1.0.3" />
-
-		<PackageReference Include="IVSoftware.Portable.SQLiteMarkdown" Version="1.0.2-rc" />
-
-		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
-
-		<PackageReference Include="IVSoftware.Portable.Xml.Linq.XBoundObject" Version="2.1.3-beta.0" />
-
-		<PackageReference Include="IVSoftware.Portable.Threading" Version="2.0.0" />
-
-		<PackageReference Include="IVSoftware.Portable.WatchdogTimer" Version="2.0.0-rc" />
-
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference
+			Include="sqlite-net-pcl"
+			Version="1.11.285" />
+		<PackageReference
+			Include="Newtonsoft.Json"
+			Version="13.0.4" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Remove="ReadMe.md;snippets/opportable.snippet;snippets/bvp.snippet" />
-		<None Include="ReadMe.md" Pack="true" PackagePath="/" />
-		<None Include="../AGENT.README.md" Pack="true" PackagePath="/" />
-		<None Include="../RELEASE-NOTES.md" Pack="true" PackagePath="/" />
+		<None
+			Remove="ReadMe.md;snippets/opportable.snippet;snippets/bvp.snippet" />
+		<None
+			Include="ReadMe.md"
+			Pack="true"
+			PackagePath="/" />
+		<None
+			Include="../AGENT.README.md"
+			Pack="true"
+			PackagePath="/" />
+		<None
+			Include="../RELEASE-NOTES.md"
+			Pack="true"
+			PackagePath="/" />
+
 		<!-- Interface owns the curated snippets and manual installer; historical copies stay unshipped. -->
-		<None Include="../README/tenets-anyone.md" Pack="true" PackagePath="README/" />
-		<None Include="../README/documentation-sources.md" Pack="true" PackagePath="README/" />
-		<None Include="../README/portable-setup.md" Pack="true" PackagePath="README/" />
-		<None Include="../README/nested-enums-101.md" Pack="true" PackagePath="README/" />
-		<None Include="../README/framework-model.md" Pack="true" PackagePath="README/" />
-		<None Include="../README/identity-and-laterals.md" Pack="true" PackagePath="README/" />
-		<None Include="../README/composition.md" Pack="true" PackagePath="README/" />
-		<None Update="../README/*.md" Visible="false" />
-		<None Remove="img/ivs-nuget-logo.8.png" />
-		<None Include="img/ivs-nuget-logo.8.png" Pack="true" PackagePath="/" />
+		<None
+			Include="../README/tenets-anyone.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Include="../README/documentation-sources.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Include="../README/portable-setup.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Include="../README/nested-enums-101.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Include="../README/framework-model.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Include="../README/identity-and-laterals.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Include="../README/composition.md"
+			Pack="true"
+			PackagePath="README/" />
+		<None
+			Update="../README/*.md"
+			Visible="false" />
+		<None
+			Remove="img/ivs-nuget-logo.8.png" />
+		<None
+			Include="img/ivs-nuget-logo.8.png"
+			Pack="true"
+			PackagePath="/" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="PCI\" />
-		<Folder Include="Util\NewFolder\" />
+		<Folder
+			Include="PCI\" />
+		<Folder
+			Include="Util\NewFolder\" />
 	</ItemGroup>
 
-	<Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+	<Import
+		Project="Sdk.targets"
+		Sdk="Microsoft.NET.Sdk" />
+
+	<PropertyGroup
+		Label="Workspace.DebugNuGet">
+		<Configurations>Debug;Release;DebugNuGet</Configurations>
+	</PropertyGroup>
+
+	<PropertyGroup
+		Condition="'$(Configuration)' == 'DebugNuGet'">
+		<DebugSymbols>true</DebugSymbols>
+		<Optimize>false</Optimize>
+		<DebugType
+			Condition="'$(DebugType)' == ''">portable</DebugType>
+		<DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup
+		Condition="'$(Configuration)' == 'Debug'">
+		<ProjectReference
+			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" />
+		<PackageReference
+			Include="IVSoftware.Portable.Common"
+			Version="1.1.2" />
+		<PackageReference
+			Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider"
+			Version="1.0.3" />
+		<PackageReference
+			Include="IVSoftware.Portable.SQLiteMarkdown"
+			Version="1.0.2-rc" />
+		<PackageReference
+			Include="IVSoftware.Portable.Xml.Linq.XBoundObject"
+			Version="2.1.3-beta.0" />
+		<PackageReference
+			Include="IVSoftware.Portable.Threading"
+			Version="2.0.0" />
+		<PackageReference
+			Include="IVSoftware.Portable.WatchdogTimer"
+			Version="2.0.0-rc" />
+	</ItemGroup>
+
+	<ItemGroup
+		Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">
+		<PackageReference
+			Include="IVSoftware.OnePage.Portable.Interface"
+			Version="1.0.0-beta.9" />
+		<PackageReference
+			Include="IVSoftware.Portable.Common"
+			Version="1.1.2" />
+		<PackageReference
+			Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider"
+			Version="1.0.3" />
+		<PackageReference
+			Include="IVSoftware.Portable.SQLiteMarkdown"
+			Version="1.0.2-rc" />
+		<PackageReference
+			Include="IVSoftware.Portable.Xml.Linq.XBoundObject"
+			Version="2.1.3-beta.0" />
+		<PackageReference
+			Include="IVSoftware.Portable.Threading"
+			Version="2.0.0" />
+		<PackageReference
+			Include="IVSoftware.Portable.WatchdogTimer"
+			Version="2.0.0-rc" />
+	</ItemGroup>
+
+	<ItemGroup
+		Condition="'$(Configuration)' == 'DebugNuGet'">
+		<PackageReference
+			Include="IVSoftware.OnePage.Portable.Interface"
+			Version="1.0.0-beta.9" />
+		<PackageReference
+			Include="IVSoftware.Portable.Common"
+			Version="1.1.2" />
+		<PackageReference
+			Include="IVSoftware.Portable.Disposable.AuthorityEpochProvider"
+			Version="1.0.3" />
+		<PackageReference
+			Include="IVSoftware.Portable.SQLiteMarkdown"
+			Version="1.0.2-rc" />
+		<PackageReference
+			Include="IVSoftware.Portable.Xml.Linq.XBoundObject"
+			Version="2.1.3-beta.0" />
+		<PackageReference
+			Include="IVSoftware.Portable.Threading"
+			Version="2.0.0" />
+		<PackageReference
+			Include="IVSoftware.Portable.WatchdogTimer"
+			Version="2.0.0-rc" />
+	</ItemGroup>
 </Project>
