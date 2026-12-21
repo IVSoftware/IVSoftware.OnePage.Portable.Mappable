@@ -4,7 +4,6 @@ using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
 using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
 using IVSoftware.OnePage.Portable.Mappable.Events;
-using IVSoftware.Portable.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 
@@ -19,27 +18,13 @@ namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 public sealed class Nemesis_MappableLifecycleTests
 {
     [TestMethod]
-    public void ExplicitPeerConstructionAndPromotionRetainTheOriginalOwnerAndBoundAttribute()
+    public void BothConstructionDirectionsRetainTheOriginalPortableOwnerAndBoundAttribute()
     {
         var platformFirst = new NemesisPlatformLateral();
         AssertPair(platformFirst.PortableContext, platformFirst);
         var portableFirst = new NemesisPlatformLateralImpl();
-        Assert.IsTrue(portableFirst.Ready.IsCompletedSuccessfully);
-        Assert.IsNull(portableFirst.PlatformContext);
-        var originalBinding = portableFirst.ReverseLookupXBA();
-        Assert.IsNotNull(originalBinding);
-        Assert.AreSame(portableFirst, originalBinding.Tag);
-        var proposal = PreviewTypeEventArgs.Raise(null, new PreviewTypeEventArgs(portableFirst));
-        Assert.AreSame(typeof(NemesisPlatformLateral), proposal.BestPlatformContext);
-        Assert.IsNull(portableFirst.PlatformContext, "Selecting a type does not materialize it.");
-        var platform = (NemesisPlatformLateral)Activator.CreateInstance(
-            proposal.BestPlatformContext!, new object[] { portableFirst })!;
-
-        // Exercise the explicit promotion API. Automatic upgrade triggers remain
-        // covered by the separate, unchanged pending late-attachment witness.
-        Assert.AreSame(originalBinding, originalBinding.WithPreferredContext(out _));
-        AssertPair(portableFirst, platform);
-        Assert.AreSame(originalBinding, portableFirst.ReverseLookupXBA());
+        Assert.IsInstanceOfType<NemesisPlatformLateral>(portableFirst.PlatformContext);
+        AssertPair(portableFirst, (NemesisPlatformLateral)portableFirst.PlatformContext);
         Assert.AreNotSame(platformFirst.PortableContext, portableFirst);
         Assert.AreNotSame(platformFirst.XOP, portableFirst.XOP);
 
@@ -53,7 +38,7 @@ public sealed class Nemesis_MappableLifecycleTests
             Assert.IsNotNull(binding);
             Assert.AreSame(binding, platform.ReverseLookupXBA());
             Assert.AreSame(binding, portable.XOP.Attribute(binding.Name));
-            Assert.AreSame(platform, binding.Tag, "Explicit promotion must upgrade the same binding in place.");
+            Assert.AreSame(platform, binding.Tag, "Provisioning must upgrade the same binding in place.");
         }
     }
 

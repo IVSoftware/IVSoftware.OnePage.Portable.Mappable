@@ -44,7 +44,6 @@ internal sealed class Nemesis_WinFormsAttachment : IDisposable
         }
 
         PortableContext = portable;
-        PortableContext.PlatformContext = _platform;
         PortableContext.PropertyChanged += OnPeerChanged;
         ProjectText();
     }

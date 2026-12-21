@@ -47,10 +47,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 PlatformContext = platformContext;
             }
             Framework.FrameworkEventRaised += OnFrameworkEvent;
-            Ready = InitializeAsync();
+            InitializeAsync()
+                .GetAwaiter()
+                .OnCompleted(() => _tcsReady.TrySetResult(new()));
         }
 
-        public Task Ready { get; }
+        public Task Ready => _tcsReady?.Task ?? Task.CompletedTask;
+        private TaskCompletionSource<object> _tcsReady = new();
 
         protected virtual async Task InitializeAsync()
         {

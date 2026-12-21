@@ -85,6 +85,7 @@
 		<ProjectReference
 			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
 			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
+		<PackageReference Include="IVSoftware.OnePage.Portable.Mappable" Version="1.0.0-beta.5" Condition="'$(Configuration)' != 'Debug' Or '$(OPDebugWithPortableMappableSource)' != 'true'" />
 		<ProjectReference
 			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
 			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />

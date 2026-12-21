@@ -180,6 +180,8 @@ LocalOPControlImpl PortablePropertyChangedEventArgs Message";
 
             public IOnePageDualKeyLookup? DKL => ((IOnePageMappable)PortableContext).DKL;
 
+            public Task Ready => PortableContext.Ready;
+
             IOnePagePlatformContext? IOnePageMappable.PlatformContext => this;
 
             public ILocalOPControl PortableContext { get; private set; }
