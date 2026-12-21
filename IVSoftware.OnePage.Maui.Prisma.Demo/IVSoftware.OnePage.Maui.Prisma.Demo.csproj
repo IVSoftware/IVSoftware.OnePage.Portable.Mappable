@@ -1,7 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-	<Import
-		Project="$(MSBuildThisFileDirectory)..\..\Commit.All.Repos.Atlas\OnePage.Source.prop"
-		Condition="Exists('$(MSBuildThisFileDirectory)..\..\Commit.All.Repos.Atlas\OnePage.Source.prop')" />
+  <!-- Discover the local checkpoint during evaluation, before choosing references. -->
+  <PropertyGroup>
+    <_OnePageRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..'))</_OnePageRoot>
+    <_OnePageFolders>$([System.IO.Directory]::GetDirectories('$(_OnePageRoot)', 'Commit.All.Repos.*'))</_OnePageFolders>
+    <_OnePageCandidates>;$(_OnePageFolders);</_OnePageCandidates>
+    <_OnePageCheckpoint>$(_OnePageCandidates.Replace(';$(_OnePageRoot)Commit.All.Repos.Common;', ';').Trim(';'))</_OnePageCheckpoint>
+  </PropertyGroup>
+  <Import
+    Project="$(_OnePageCheckpoint)\OnePage.Source.prop"
+    Condition="'$(_OnePageCheckpoint)' != '' And !$(_OnePageCheckpoint.Contains(';')) And Exists('$(_OnePageCheckpoint)\OnePage.Source.prop')" />
+  <Target Name="CheckOnePageCheckpoint" BeforeTargets="PrepareForBuild" Condition="$(_OnePageCheckpoint.Contains(';'))">
+    <Error Text="Multiple checkpoints under $(_OnePageRoot). Keep one named checkpoint per workspace." />
+  </Target>
 
 
 	<PropertyGroup>
