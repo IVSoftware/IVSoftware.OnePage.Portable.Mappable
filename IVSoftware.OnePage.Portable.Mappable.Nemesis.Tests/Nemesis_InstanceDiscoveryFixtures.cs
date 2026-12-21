@@ -41,12 +41,11 @@ public static class Nemesis_InstanceDiscoveryFixtures
     /// </remarks>
     public abstract class Nemesis_Metadata : IOnePageMappable
     {
-        protected Nemesis_Metadata() { Constructions++; XBA = new("probe", this); }
+        protected Nemesis_Metadata() { Constructions++; }
         public static int Constructions { get; private set; }
         public Enum OnePageId { get; set; } = Identity.Ordinary;
         public XElement XOP { get; } = new("probe");
         public XElement PXOP { get; set; } = new("parent");
-        public XBoundAttribute XBA { get; }
         public Type? DerivedOnePageInterface => GetType().GetDerivedIMappable();
         public IOnePageDualKeyLookup? DKL => null;
         public IOnePagePortableContext PortableContext => this as IOnePagePortableContext

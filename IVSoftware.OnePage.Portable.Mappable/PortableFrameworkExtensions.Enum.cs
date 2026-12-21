@@ -1,10 +1,78 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
+using System.Reflection;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class PortableFrameworkExtensions
 {
+    /// <summary>
+    /// Evaluates the Boolean result while retaining the strongly typed flags.
+    /// </summary>
+    public static bool ToBoolean<T>(this Enum? @this, out T @enum)
+        where T : struct, Enum
+    {
+        if (@this is T value)
+        {
+            @enum = value;
+            return @this.ToBoolean();
+        }
+
+        @enum = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Uses the exact member's Boolean annotation before resolving individual flags.
+    /// </summary>
+    /// <remarks>
+    /// Without an exact annotation, zero and enums without a policy return false.
+    /// Each unannotated or unknown bit contributes false.
+    /// </remarks>
+    public static bool ToBoolean(this Enum? @this)
+    {
+        if (@this is null)
+            return false;
+
+        var type = @this.GetType();
+        bool? DeclaredValue(object value) =>
+            Enum.GetName(type, value) is string name
+                ? type.GetField(name)?.GetCustomAttribute<OnePageBooleanAttribute>()?.Value
+                : null;
+
+        if (DeclaredValue(@this) is bool declared)
+            return declared;
+
+        var policy = type.GetCustomAttribute<OnePageBooleanFlagsAttribute>()?.Policy;
+        if (policy != OnePageBooleanPolicy.AnyTrueIsTrue &&
+            policy != OnePageBooleanPolicy.AnyFalseIsFalse)
+            return false;
+
+        // Keep signed high bits within the enum's underlying width.
+        ulong bits = @this.GetTypeCode() switch
+        {
+            TypeCode.SByte => unchecked((byte)Convert.ToSByte(@this)),
+            TypeCode.Int16 => unchecked((ushort)Convert.ToInt16(@this)),
+            TypeCode.Int32 => unchecked((uint)Convert.ToInt32(@this)),
+            TypeCode.Int64 => unchecked((ulong)Convert.ToInt64(@this)),
+            _ => Convert.ToUInt64(@this),
+        };
+        if (bits == 0)
+            return false;
+
+        bool anyTrue = policy == OnePageBooleanPolicy.AnyTrueIsTrue;
+        while (bits != 0)
+        {
+            ulong remaining = bits & (bits - 1);
+            ulong bit = bits ^ remaining;
+            bool value = DeclaredValue(Enum.ToObject(type, bit)) == true;
+            if (value == anyTrue)
+                return value;
+            bits = remaining;
+        }
+        return !anyTrue;
+    }
+
     /// <summary>
     /// Advances to the next defined enum value, wrapping to the first.
     /// </summary>

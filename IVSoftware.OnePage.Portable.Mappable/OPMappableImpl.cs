@@ -1,14 +1,16 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.PCI;
-using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
+using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using Newtonsoft.Json;
@@ -17,7 +19,9 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
+using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
@@ -37,116 +41,43 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            XOP.Add(XBA);
-            if (platformContext is null)
-            {                
-                if (Framework.RaiseEvent(this.AsFrameworkEventSender((Enum)FrameworkEvent.PreviewType), new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
-                {
-                    if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
-                    {
-                        platformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
-                    }
-                    else
-                    {
-                        this.ThrowHard<MissingMethodException>(
-                            $"{platformType.FullName} requires a public constructor accepting IOnePagePortableContext.");
-                    }
-                }
-            }
-
             // A headless Impl is valid when discovery finds no platform type.
             if (platformContext is not null)
             {
                 PlatformContext = platformContext;
             }
+            Framework.FrameworkEventRaised += OnFrameworkEvent;
+            Ready = InitializeAsync();
+        }
 
-            _frameworkEventRegistrationReady = true;
-            UpdateFrameworkEventSubscription();
+        public Task Ready { get; }
 
-            // Abstract! No need to claim
-            // this.Claim(StdOnePageXAttributeName.opm);
+        protected virtual async Task InitializeAsync()
+        {
+            this.WithSelfBind();
+            await Task.CompletedTask;
         }
 
         /// <summary>
         /// Dispatches only events declared by this instance's class or OnePage identity.
         /// </summary>
-        protected virtual void OnFrameworkEvent(FrameworkEventSender sender, EventArgs e)
+        protected virtual void OnFrameworkEvent(object sender, EventArgs e)
         {
-            switch (sender.EventId)
+            if (sender is FrameworkEventSender fes)
             {
-                case FrameworkEvent.BackNavigate:
-                    OnBackNavigate(sender, e);
-                    break;
+                switch (fes.EventId)
+                {
+                    case FrameworkEvent.BackNavigate:
+                        OnBackNavigate(fes.Sender, e);
+                        break;
+                }
             }
         }
 
         /// <summary>
         /// Handles Back navigation for instances that explicitly declare that event.
         /// </summary>
-        protected virtual void OnBackNavigate(object sender, EventArgs e) { }
-
-        private static readonly ConcurrentDictionary<MemberInfo, Enum[]> _frameworkEventDeclarations = new();
-        private HashSet<Enum>? _frameworkEventIds;
-        private EventHandler? _frameworkEventHandler;
-        private bool _frameworkEventRegistrationReady;
-
-        /// <summary>
-        /// Retains one subscription only while the class or assigned identity declares framework events.
-        /// </summary>
-        /// <remarks>
-        /// Declarations are cached by type or member; instance registration is refreshed after identity assignment.
-        /// The subscription lasts with the opted-in instance and is removed if its declarations become empty.
-        /// </remarks>
-        private void UpdateFrameworkEventSubscription()
-        {
-            if (!_frameworkEventRegistrationReady) return;
-
-            HashSet<Enum>? declarations = null;
-            localInclude(GetType(), ref declarations);
-            if (_onePageId is { } opid)
-            {
-                localInclude(opid.GetType(), ref declarations);
-                if (opid.GetType().GetField(opid.ToString()) is { } member)
-                    localInclude(member, ref declarations);
-            }
-            _frameworkEventIds = declarations;
-
-            if (declarations is not null)
-            {
-                if (_frameworkEventHandler is null)
-                {
-                    _frameworkEventHandler = localDispatch;
-                    Framework.FrameworkEventRaised += _frameworkEventHandler;
-                }
-            }
-            else if (_frameworkEventHandler is { } handler)
-            {
-                Framework.FrameworkEventRaised -= handler;
-                _frameworkEventHandler = null;
-            }
-
-            #region L o c a l F x
-            static void localInclude(MemberInfo declaration, ref HashSet<Enum>? eventIds)
-            {
-                var declared = _frameworkEventDeclarations.GetOrAdd(declaration, static member => member
-                    .GetCustomAttributes<OnePageFrameworkEventAttribute>(inherit: false)
-                    .Select(attribute => attribute.EventId)
-                    .Distinct()
-                    .ToArray());
-                if (declared.Length != 0)
-                    (eventIds ??= new HashSet<Enum>()).UnionWith(declared);
-            }
-
-            void localDispatch(object? sender, EventArgs e)
-            {
-                if (sender is FrameworkEventSender envelope &&
-                    _frameworkEventIds?.Contains(envelope.EventId) == true)
-                {
-                    OnFrameworkEvent(envelope, e);
-                }
-            }
-            #endregion L o c a l F x
-        }
+        protected virtual void OnBackNavigate(object? sender, EventArgs e) { }
 
         /// <summary>
         /// Resolves and retains the portable instance's most-derived OnePage interface, regardless of visibility.
@@ -160,7 +91,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public Enum OnePageId
         {
             // A read is observation only. Do not restore lazy identity initialization here.
-            get => _onePageId ?? DefaultOnePageId;
+            get => 
+                _onePageId 
+                ?? DefaultOnePageId;
 
             set
             {
@@ -170,23 +103,14 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
                 else if (_onePageId is null || _onePageId.IsAuto())
                 {
-                    if (value.IsAuto())
+                    XOP
+                        .WithBoundOPID(value)
+                        .SortAttributes<StdOnePageXAttributeName>();
+
+                    if (Equals(XOP.ToOPID(), value))
                     {
-                        // Auto-generated IDs are not elegible as permanent OPIDs
-                        this.ThrowPolicyException(EUDContractPolicy.IdError);
-                        return;
-                    }
-                    else
-                    {
-                        XOP
-                            .WithBoundOPID(value)
-                            .SortAttributes<StdOnePageXAttributeName>();
-                        if (Equals(XOP.ToOPID(), value))
-                        {
-                            _onePageId = value;
-                            UpdateFrameworkEventSubscription();
-                            OnPropertyChanged();
-                        }
+                        _onePageId = value;
+                        OnPropertyChanged();
                     }
                 }
                 else
@@ -199,22 +123,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
         // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = null!;
 
-        public virtual XBoundAttribute XBA
-        {
-            get
-            {
-                if (_xba is null)
-                {
-                    _xba = new XBoundAttribute(
-                        name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
-                        tag: this);
-                }
-                return _xba;
-            }
-        }
-        XBoundAttribute? _xba = null;
-
-
+        /// <summary>
+        /// Getter fallback if null.
+        /// </summary>
+        [Careful("Don't change. The idea is to have NO INCREMENT here is overridden. Straight { get; } would subvert.")]
         public virtual Enum DefaultOnePageId
         {
             get
@@ -228,9 +140,18 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         Enum? _defaultOnePageId = null;
 
+
         public XElement XOP
         {
-            get => _xop;
+            get
+            {
+                if(_xop is null)
+                {
+                    _xop = new XElement(nameof(StdOnePageXElementName.xop));
+                    _xop.Changed += bootstrapGenesis;
+                }
+                return _xop;
+            }
             // Called by PXOP setter.
             private set
             {
@@ -255,7 +176,34 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
             }
         }
-        XElement _xop = new XElement(nameof(StdOnePageXElementName.xop));
+
+        private void bootstrapGenesis(object sender, XObjectChangeEventArgs e)
+        {
+            switch (e.ObjectChange)
+            {
+                case XObjectChange.Add:
+                    XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
+                    if (xop is not null)
+                    {
+                        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
+                        {
+                            if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.Bootstrap)
+                            {
+                                var dkl = xop.AncestorOfType<IOnePageDualKeyLookup>();
+                                if (xop.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
+                                {
+                                    xop.ExecuteUpgradeOPID(opid!, dkl);
+                                }
+                            }
+                        }
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        XElement _xop = null!;
         private bool IsImmutable =>
             XOP.Parent is not null && // i.e. the ACTUAL parent in the model as opposed to PXOP
             !OnePageId.IsAuto();
@@ -288,6 +236,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     if (OnParentChanged(value, EventArgs.Empty))
                     {
+                        _xop.Changed -= bootstrapGenesis;
                         OnPropertyChanged();
                     }
                 }
@@ -340,7 +289,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
                         PlatformContext?.PropertyChanged -= OnPlatformPropertyChanged;
                         PlatformContext?.PlatformComponentCreated -= OnPlatformComponentCreated;
                         _platformContext = value;
-                        this.ProvisionPlatformContext(value);
                         PlatformContext?.PropertyChanged += OnPlatformPropertyChanged;
                         PlatformContext?.PlatformComponentCreated += OnPlatformComponentCreated;
                         // Offline dequeue is a consequence of INPC on PlatformContext
@@ -411,7 +359,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Overrides may establish a local lookup scope. Clearing the stored value
         /// permits ancestor discovery on a subsequent read.
         /// </remarks>
-        public virtual IOnePageDualKeyLookup? DKL
+        public virtual Interface.Mappable.IOnePageDualKeyLookup? DKL
         {
             get
             {
@@ -434,7 +382,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
             }
         }
-        IOnePageDualKeyLookup? _dkl = null;
+        Interface.Mappable.IOnePageDualKeyLookup? _dkl = null;
 
         /// <summary>
         /// Retains the single authority dictionary shared with the platform peer.

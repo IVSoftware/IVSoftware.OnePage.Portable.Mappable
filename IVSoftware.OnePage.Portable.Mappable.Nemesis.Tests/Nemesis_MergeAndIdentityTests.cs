@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using System.Globalization;
@@ -266,13 +267,13 @@ public sealed class Nemesis_MergeAndIdentityTests
         var child = new XElement("child").WithBoundOPID(MergeId.Child);
         source.Add(child);
         var lookup = new OfflineDualKeyLookup { [MergeId.Root] = source, [MergeId.Child] = child };
-        source.SetBoundAttributeValue(lookup, "dualkeylookup", "offline");
-        var originalBinding = source.Attribute("dualkeylookup");
+        source.SetBoundAttributeValue(lookup, nameof(StdOnePageXAttributeName.opdkl), "offline");
+        var originalBinding = source.Attribute(nameof(StdOnePageXAttributeName.opdkl));
         var destination = new XElement("tbd").WithBoundOPID(MergeId.Root);
 
         Assert.AreSame(destination, source.MergeTo(destination));
-        Assert.AreEqual("<component opid=\"[MergeId.Root]\" dualkeylookup=\"offline\"><child opid=\"[MergeId.Child]\" /></component>", Snapshot(destination));
-        Assert.AreSame(originalBinding, destination.Attribute("dualkeylookup"));
+        Assert.AreEqual("<component opid=\"[MergeId.Root]\" opdkl=\"offline\"><child opid=\"[MergeId.Child]\" /></component>", Snapshot(destination));
+        Assert.AreSame(originalBinding, destination.Attribute(nameof(StdOnePageXAttributeName.opdkl)));
         Assert.AreSame(lookup, ((XBoundAttribute)originalBinding!).Tag);
         Assert.AreSame(destination, lookup[MergeId.Root]);
         Assert.AreEqual((Enum)MergeId.Root, lookup[destination]);
@@ -283,7 +284,7 @@ public sealed class Nemesis_MergeAndIdentityTests
 
         var rejected = new XElement("component").WithBoundOPID(MergeId.Root);
         var privateBridge = new OfflineDualKeyLookup { [MergeId.Root] = rejected };
-        rejected.SetBoundAttributeValue(privateBridge, "dualkeylookup", "offline");
+        rejected.SetBoundAttributeValue(privateBridge, nameof(StdOnePageXAttributeName.opdkl), "offline");
         var candidate = new XElement("tbd").WithBoundOPID(MergeId.Root);
         string before = Snapshot(rejected) + "\n" + Snapshot(candidate);
         int vetoes = 0;
@@ -309,7 +310,7 @@ public sealed class Nemesis_MergeAndIdentityTests
         var receiving = new OPDualKeyLookupImpl { [MergeId.Root] = selected };
         var destination = new XElement("tbd").WithBoundOPID(MergeId.Root);
         var host = new XElement("host", selected, destination);
-        host.SetBoundAttributeValue(receiving, "dualkeylookup", "owner");
+        host.SetBoundAttributeValue(receiving, nameof(StdOnePageXAttributeName.opdkl), "owner");
         var originalTag = new object();
         var source = new XElement("component").WithBoundOPID(MergeId.Root);
         source.SetBoundAttributeValue(originalTag, "peer", "original-peer");
@@ -317,7 +318,7 @@ public sealed class Nemesis_MergeAndIdentityTests
         var child = new XElement("child").WithBoundOPID(MergeId.Child);
         source.Add(child);
         var offline = new OfflineDualKeyLookup { [MergeId.Root] = source, [MergeId.Child] = child };
-        source.SetBoundAttributeValue(offline, "dualkeylookup", "offline");
+        source.SetBoundAttributeValue(offline, nameof(StdOnePageXAttributeName.opdkl), "offline");
         int decisions = 0;
         receiving.BeforeModifyMapping += (_, args) =>
         {
@@ -339,12 +340,12 @@ public sealed class Nemesis_MergeAndIdentityTests
         Assert.AreEqual((Enum)MergeId.Root, receiving[selected]);
         Assert.AreSame(child, receiving[MergeId.Child], "A veto must not discard later nonconflicting mappings.");
         Assert.AreEqual((Enum)MergeId.Child, receiving[child]);
-        Assert.IsNull(destination.Attribute("dualkeylookup"), "The shared ancestor owner replaces the offline binding.");
-        Assert.IsNull(source.Attribute("dualkeylookup"));
+        Assert.IsNull(destination.Attribute(nameof(StdOnePageXAttributeName.opdkl)), "The shared ancestor owner replaces the offline binding.");
+        Assert.IsNull(source.Attribute(nameof(StdOnePageXAttributeName.opdkl)));
         Assert.AreSame(receiving, destination.AncestorOfType<DualKeyLookup>());
         Assert.AreSame(originalPeerAttribute, destination.Attribute("peer"));
         Assert.AreSame(child, destination.Element("child"));
-        Assert.AreEqual("<host dualkeylookup=\"owner\"><selected /><component opid=\"[MergeId.Root]\" peer=\"original-peer\"><child opid=\"[MergeId.Child]\" /></component></host>", Snapshot(host));
+        Assert.AreEqual("<host opdkl=\"owner\"><selected /><component opid=\"[MergeId.Root]\" peer=\"original-peer\"><child opid=\"[MergeId.Child]\" /></component></host>", Snapshot(host));
     }
 
     [TestMethod]

@@ -47,7 +47,6 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext, INemesisPl
         set => _portable.OnePageId = value;
     }
     public XElement XOP => _portable.XOP;
-    public IVSoftware.Portable.Xml.Linq.XBoundAttribute XBA => _portable.XBA;
     public Type? DerivedOnePageInterface => _portable.DerivedOnePageInterface;
     public event EventHandler? PlatformComponentCreated { add { } remove { } }
     public XElement PXOP

@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+	<Import
+		Project="$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop"
+		Condition="Exists('$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop')" />
+
 
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
@@ -73,6 +77,19 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\..\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views.csproj" />
+	</ItemGroup>
+
+	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
+	<ItemGroup Label="OnePageTransitiveSourceOverrides">
+		<ProjectReference
+			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
+			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
+		<ProjectReference
+			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
+			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />
+		<ProjectReference
+			Include="..\..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj"
+			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithMauiMappableSource)' == 'true'" />
 	</ItemGroup>
 </Project>
 

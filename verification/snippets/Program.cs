@@ -36,12 +36,12 @@ internal static class Nemesis_SnippetChecks
         var headless = new OPHeadlessProbeImpl();
         Require(headless.PlatformContext is null, "Headless contract unexpectedly acquired a platform peer.");
         var node = headless.XOP;
-        var binding = headless.XBA;
+        var binding = headless.ReverseLookupXBA();
         var parent = new XElement("scope");
         headless.OnePageId = Identity.Headless;
         headless.PXOP = parent;
         Require(ReferenceEquals(node, headless.XOP) && ReferenceEquals(node.Parent, parent), "Admission did not retain the original node.");
-        Require(ReferenceEquals(binding, headless.XBA) && ReferenceEquals(binding.Tag, headless), "Headless binding identity was lost.");
+        Require(binding is not null && ReferenceEquals(binding, headless.ReverseLookupXBA()) && ReferenceEquals(binding.Tag, headless), "Headless binding identity was lost.");
         Require(ReferenceEquals(headless.PortableContext, headless), "Headless portable ownership changed.");
         Console.WriteLine("PASS headless: declared identity and original node/binding survive admission.");
     }
@@ -51,8 +51,9 @@ internal static class Nemesis_SnippetChecks
         Require(ReferenceEquals(portable, native.PortableContext), "Native peer did not retain the supplied portable instance.");
         Require(ReferenceEquals(native, portable.PlatformContext), "Reciprocal attachment did not retain the native endpoint.");
         Require(ReferenceEquals(portable.XOP, native.XOP), "Peers do not share the canonical XOP.");
-        Require(ReferenceEquals(portable.XBA, native.XBA), "Peers do not expose the same XBA.");
-        Require(ReferenceEquals(native, portable.XBA.Tag), "Provisioning did not expose the platform peer through the retained XBA.");
+        var binding = portable.ReverseLookupXBA();
+        Require(binding is not null && ReferenceEquals(binding, native.ReverseLookupXBA()), "Peers do not expose the same XBA.");
+        Require(ReferenceEquals(native, binding?.Tag), "Provisioning did not expose the platform peer through the retained XBA.");
     }
 
     private static void Require(bool condition, string message)

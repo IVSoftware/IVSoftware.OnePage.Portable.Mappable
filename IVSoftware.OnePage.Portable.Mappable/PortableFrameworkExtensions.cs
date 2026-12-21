@@ -1,21 +1,23 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using System.Reflection;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
-using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
+using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
-using System.Xml.Linq;
-using System.Runtime.CompilerServices;
-using System.Diagnostics;
-using IVSoftware.Portable.Common.Attributes;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -29,17 +31,17 @@ public static partial class PortableFrameworkExtensions
     /// </summary>
     public static XBoundAttribute? ReverseLookupXBA(this IOnePageMappable @this)
     {
-        foreach(var xba in @this.XOP.Attributes().OfType<XBoundAttribute>())
+        foreach (var xba in @this.XOP.Attributes().OfType<XBoundAttribute>())
         {
-            if(ReferenceEquals(@this, xba.Tag))
+            if (ReferenceEquals(@this, xba.Tag))
             {
                 return xba;
             }
-            if(@this is IOnePagePlatformContext platformContext && ReferenceEquals(platformContext.PortableContext, xba.Tag))
+            if (@this is IOnePagePlatformContext platformContext && ReferenceEquals(platformContext.PortableContext, xba.Tag))
             {
                 return xba;
             }
-            if(@this is IOnePagePortableContext portableContext && ReferenceEquals(portableContext.PlatformContext, xba.Tag))
+            if (@this is IOnePagePortableContext portableContext && ReferenceEquals(portableContext.PlatformContext, xba.Tag))
             {
                 return xba;
             }
@@ -47,17 +49,32 @@ public static partial class PortableFrameworkExtensions
         return null;
     }
 
-    public static void ProvisionPlatformContext(this IOnePageMappable @this, IOnePagePlatformContext platformContext, string? name = null)
+    public static XBoundAttribute WithPreferredContext(this XBoundAttribute @this, out UpgradeContextResult result)
     {
-        if (@this.ReverseLookupXBA() is XBoundAttribute xba)
+        if (@this.Tag is IOnePageMappable opm)
         {
-            xba.Tag = platformContext;
-            xba.Value = name ?? $"[{platformContext.GetType().Name}]";
+            if(opm is IOnePagePlatformContext)
+            {
+                result = UpgradeContextResult.PlatformContextAlreadyFound;
+            }
+            else
+            {
+                if(opm.PlatformContext is IOnePagePlatformContext platform)
+                {
+                    @this.Tag = platform;
+                    result = UpgradeContextResult.UpgradedToPlatformContext;
+                }
+                else
+                {
+                    result = UpgradeContextResult.PlatformContextNotFound;
+                }
+            }
         }
         else
         {
-            @this.XOP.SetBoundAttributeValue(platformContext);
+            result = UpgradeContextResult.MappableContextNotFound;
         }
+        return @this;
     }
 
     /// <summary>
@@ -328,14 +345,39 @@ public static partial class PortableFrameworkExtensions
         return (T)auto;
     }
 
-    public static bool IsAuto(this object @this)
+    /// <summary>
+    /// Reports recognition of the named-zero auto-ID convention.
+    /// </summary>
+    public static event EventHandler<AutoIdDetectionEventArgs>? AutoIdDetection;
+
+    /// <summary>
+    /// Recognizes numeric auto IDs and conventional Create-zero identities.
+    /// </summary>
+    public static bool IsAuto(this object value)
     {
-        if (@this is Enum value)
+        if (value is not Enum opid)
         {
-            // True if we CAN'T parse it.
-            return uint.TryParse(value.ToString(), out var _);
+            return false;
         }
-        return false;
+
+        var enumType = opid.GetType();
+        var memberName = opid.ToString();
+
+        if (Equals(opid, Enum.ToObject(enumType, 0)) &&
+            memberName == "Create" &&
+            Enum.GetNames(enumType).Length == 1)
+        {
+            var typeName = enumType.Name;
+            var e = new AutoIdDetectionEventArgs(
+                opid,
+                typeName.EndsWith("Id", StringComparison.Ordinal) ||
+                typeName.EndsWith("ID", StringComparison.Ordinal));
+
+            AutoIdDetection?.Invoke(opid, e);
+            return e.IsAuto;
+        }
+
+        return uint.TryParse(memberName, out _);
     }
 
 
@@ -452,4 +494,123 @@ public static partial class PortableFrameworkExtensions
 
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
         => sender.AsFrameworkEventSender((Enum)eventId);
+
+    public static void RenameAttribute(
+    this XElement @this,
+    string nameBefore,
+    string nameAfter) => @this.WithRenameAttribute(nameBefore, nameAfter);
+
+    public static XElement WithRenameAttribute(
+    this XElement @this,
+    string nameBefore,
+    string nameAfter)
+    {
+        if (@this.Attribute(nameBefore) is not { } attribute)
+        {
+            return @this;
+        }
+
+        XName newName = nameAfter;
+        if (attribute.Name == newName)
+        {
+            return @this;
+        }
+
+        // The current XBoundAttribute constructor discards namespaces.
+        if (attribute is XBoundAttribute && newName.Namespace != XNamespace.None)
+        {
+            throw new NotSupportedException("Namespaced XBoundAttribute names are not supported.");
+        }
+
+        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.RenameAttribute))
+        {
+            if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.RenameAttribute)
+            {
+                XAttribute renamed = attribute is XBoundAttribute bound
+                    ? new XBoundAttribute(
+                        name: newName,
+                        tag: bound.Tag,
+                        text: attribute.Value,
+                        options: SetOption.None)
+                    {
+                        // Preserve empty or whitespace values despite constructor fallback.
+                        Value = attribute.Value,
+                    }
+                    : new XAttribute(newName, attribute.Value);
+
+                // A duplicate-name failure leaves the original attribute attached.
+                @this.Add(renamed);
+                attribute.Remove();
+            }
+
+            return @this;
+        }
+    }
+    public static TCustomId WithRenameAttribute<TCustomId>(
+        this TCustomId @this,
+        string nameBefore,
+        string nameAfter)
+        where TCustomId: IOnePageMappable
+    {
+        @this.XOP.RenameAttribute(nameBefore, nameAfter);
+        return @this;
+    }
+
+    public static XElement WithCustomAutoId<T>(
+        this XElement @this,
+        uint id)
+        where T: Enum
+    {
+        if(@this.Attribute(StdOnePageXAttributeName.opid) is XBoundAttribute xba)
+        {
+            var @enum = (T)Enum.ToObject(typeof(T), id);
+            xba.Tag = @enum;
+            // Cannot use ToFullKey() because of Create.
+            xba.Value = $"[{typeof(T).Name}.{id}]";
+        }
+        else
+        {
+            @this.ThrowSoft<NotSupportedException>("Expecting an 'opid' attribute.");
+        }
+        return @this;
+    }
+
+    public static TSelf WithSelfBind<TSelf>(
+        this TSelf @this,
+        string? name = null,
+        string? text = null)
+        where TSelf : IOnePageMappable
+    { 
+        if(@this.ReverseLookupXBA() is { } xbaExists)
+        {
+#if DEBUG
+            @this.ThrowHard<NotImplementedException>("Arbitration with existing XBA has not been implemented.");
+#endif
+        }
+        else
+        {
+            name ??= @this.GetType().ToLowerCaseNameFromUpperCaseCharacters();
+            @this.XOP.SetBoundAttributeValue(@this, name: name, text: text);
+        }
+        return @this;
+    }
+
+    public static TSelf WithSelfBind<TSelf>(
+        this TSelf @this,
+        Enum stdName,
+        string? text = null)
+        where TSelf : IOnePageMappable
+    {
+        if (@this.ReverseLookupXBA() is { } xbaExists)
+        {
+#if DEBUG
+            @this.ThrowHard<NotImplementedException>("Arbitration with existing XBA has not been implemented.");
+#endif
+        }
+        else
+        {
+            @this.XOP.SetBoundAttributeValue(@this, name: stdName.ToString(), text: text);
+        }
+        return @this;
+    }
 }

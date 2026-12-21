@@ -1,4 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+	<Import
+		Project="$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop"
+		Condition="Exists('$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop')" />
+
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -16,4 +20,14 @@
   <ItemGroup>
     <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
   </ItemGroup>
+
+	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
+	<ItemGroup Label="OnePageTransitiveSourceOverrides">
+		<ProjectReference
+			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
+			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
+		<ProjectReference
+			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
+			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />
+	</ItemGroup>
 </Project>

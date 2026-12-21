@@ -1,14 +1,19 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Enums.StdOnePageXElementName;
+using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
-using IVSoftware.OnePage.Portable.Mappable.Collections;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Collections;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
+using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -59,7 +64,7 @@ public static partial class PortableFrameworkExtensions
         // A declared ID wins over an auto ID. When both are auto, the destination wins.
         var adoptSourceId = sourceId is not null &&
             (destinationId is null || (destinationId.IsAuto() && !sourceId.IsAuto()));
-        var offlineAttribute = srce.Attribute(nameof(StdOnePageXAttributeName.dualkeylookup));
+        var offlineAttribute = srce.Attribute(nameof(StdOnePageXAttributeName.opdkl));
         var offlineLookup = (offlineAttribute as XBoundAttribute)?.Tag as OfflineDualKeyLookup;
         var receivingLookup = offlineLookup is null
             ? null
@@ -69,7 +74,7 @@ public static partial class PortableFrameworkExtensions
         foreach (var attribute in attributes)
         {
             if (attribute.Name.LocalName == nameof(StdOnePageXAttributeName.opid) ||
-                attribute.Name.LocalName == nameof(StdOnePageXAttributeName.dualkeylookup))
+                attribute.Name.LocalName == nameof(StdOnePageXAttributeName.opdkl))
             {
                 continue;
             }
@@ -117,7 +122,7 @@ public static partial class PortableFrameworkExtensions
             {
                 case nameof(StdOnePageXAttributeName.opid):
                     continue;
-                case nameof(StdOnePageXAttributeName.dualkeylookup):
+                case nameof(StdOnePageXAttributeName.opdkl):
                     if (offlineLookup is not null && receivingLookup is null)
                     {
                         attribute.Remove();
@@ -175,6 +180,139 @@ public static partial class PortableFrameworkExtensions
         }
     }
 
+    [Agent(AgentGuidance.ExplicitlyNotApproved)]
+    public static CanUpgradeOPIDResult CanUpgradeOPID(this XElement xop, out Enum? bestOpid, IOnePageDualKeyLookup? dkl)
+    {
+        var currentOPID = xop.ToOPID();
+
+        var mappables = xop
+            .Attributes()
+            .OfType<XBoundAttribute>()
+            .Select(attribute => attribute.Tag)
+            .OfType<IOnePageMappable>()
+            .ToList();
+
+        var candidates = mappables
+            .Select(opm => opm.OnePageId)
+            .OfType<Enum>()
+            .ToList();
+
+        if (currentOPID is not null)
+        {
+            candidates.Insert(0, currentOPID);
+        }
+
+        if (candidates.Count == 0)
+        {
+            bestOpid = null;
+            return mappables.Count == 0
+                ? CanUpgradeOPIDResult.MappableNotFound
+                : CanUpgradeOPIDResult.MappableMissingOPID;
+        }
+
+        var declared = candidates
+            .Where(opid => !opid.IsAuto())
+            .Distinct()
+            .Take(2)
+            .ToArray();
+
+        if (declared.Length > 1)
+        {
+            xop.ThrowSoft<InvalidOperationException>(
+                "Multiple distinct non-auto OnePage IDs.");
+            bestOpid = null;
+            return CanUpgradeOPIDResult.ConflictingDeclarations;
+        }
+
+        bestOpid = declared.FirstOrDefault()
+            ?? currentOPID
+            ?? candidates.First();
+
+        if (!Equals(currentOPID, bestOpid))
+        {
+            return CanUpgradeOPIDResult.UpgradeAvailable;
+        }
+
+        if (dkl is not null)
+        {
+            if (!dkl.TryGetValue(xop, out var opid))
+            {
+                return CanUpgradeOPIDResult.LookupEntryMissing;
+            }
+
+            if (!Equals(opid, bestOpid))
+            {
+                return CanUpgradeOPIDResult.LookupEntryStale;
+            }
+        }
+
+        return CanUpgradeOPIDResult.AlreadyCurrent;
+    }
+
+
+    [Agent(AgentGuidance.ExplicitlyNotApproved)]
+    public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, IOnePageDualKeyLookup? dkl)
+    {
+        if(xop.ToOPID() is { } opidCurrent)
+        {
+            if (opidBest?.IsAuto() == false)
+            {
+                // Upgrade to any opid that is !IsAuto();
+                xop
+                    .WithBoundOPID(opidBest)
+                    .SortAttributes<StdOnePageXAttributeName>();
+            }
+        }
+        else
+        {
+            // Initialize to any opid regardless of IsAuto();
+            xop
+                .WithBoundOPID(opidBest)
+                .SortAttributes<StdOnePageXAttributeName>();
+        }
+
+        if(dkl is not null)
+        {
+            if(opidBest is null)
+            {
+#if DEBUG
+                dkl.ThrowHard<NotSupportedException>("DKL does not allow removing keys.");
+#endif
+            }
+            else
+            {
+                dkl[opidBest] = xop;
+            }
+        }
+    }
+
+    public static void SortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum
+    {
+        if (suspendChanges)
+        {
+            using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.SortAttributes))
+            {
+                if ((Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.SortAttributes))
+                {
+                    XBoundExtensions.SortAttributes<T>(@this);
+                }
+                else
+                {   /* G T K */
+                }
+            }
+        }
+        else
+        {
+            XBoundExtensions.SortAttributes<T>(@this);
+        }
+    }
+
+    public static XElement WithSortAttributes<T>(this XElement @this, bool suspendChanges = true) where T : Enum
+    {
+        @this.SortAttributes<T>();
+        return @this;
+    }
+
     public static void StartOrRestartDLKAuditWDT(this DualKeyLookup? _)
     {
         if (_ is DualKeyLookup)
@@ -182,6 +320,7 @@ public static partial class PortableFrameworkExtensions
             WDTDKLAudit.StartOrRestart();
         }
     }
+
 
     private static WatchdogTimer WDTDKLAudit
     {
@@ -196,7 +335,7 @@ public static partial class PortableFrameworkExtensions
                 {
                     foreach (var xdeck in Framework.Model.Descendants(nameof(StdOnePageXElementName.deck)))
                     {
-
+                        typeof(Framework).ThrowSoft<NotImplementedException>("Audit is pending.");
                     }
                     // FOR EACH DECK IN MODEL
                     //   FOR EACH XOP.Has<ENUM>() or otherwise detects OPID ADD to LIST of KVP

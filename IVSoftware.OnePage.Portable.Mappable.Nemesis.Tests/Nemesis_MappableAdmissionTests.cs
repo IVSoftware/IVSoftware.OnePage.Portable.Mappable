@@ -57,7 +57,9 @@ public sealed class Nemesis_MappableAdmissionTests
         Assert.AreSame(payload, ((XBoundAttribute)collaborator!).Tag);
         Assert.AreSame(child, canonical.Element("child"));
         Assert.AreSame(canonical, child.Parent);
-        Assert.AreSame(existing.XBA, canonical.Attribute(existing.XBA.Name));
+        var binding = existing.ReverseLookupXBA();
+        Assert.IsNotNull(binding);
+        Assert.AreSame(binding, canonical.Attribute(binding.Name));
         CollectionAssert.AreEqual(new[] { nameof(existing.PXOP) }, notifications.ToArray());
 
         var fresh = NewComponent(NemesisAdmissionIdentity.New);

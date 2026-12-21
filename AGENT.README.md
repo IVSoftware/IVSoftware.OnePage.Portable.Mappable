@@ -186,6 +186,16 @@ it without replacing it. `XOP` is a component node; `XBA` is its retained bound
 attribute. Its tag can expose the platform lateral while that lateral forwards
 back to the same portable owner. XML text does not preserve that live tag.
 
+### Self-binding by composition
+
+When a private mappable supplies the XOP for a public owner, let the owner
+bind itself. In [OPDualKeyLookupImpl](Collections/OPDualKeyLookupImpl.cs),
+the private implementation skips self-binding. Once the field is assigned,
+the dictionary awaits the inner readiness task and calls `WithSelfBind` on
+itself. Its own `Ready` includes that binding. This order lets XOP forwarding
+work even when the await completes synchronously. Verify that the `opdkl`
+attribute's `Tag` is the dictionary by reference, before and after admission.
+
 Assign the declared OnePageId through the public owner before setting PXOP.
 Admission can adopt an existing canonical XOP for that identity. Verify reference
 identity as well as XML shape; adding an already-parented XAttribute by cloning
@@ -327,3 +337,20 @@ explicitly authorized the headless constructor guard and current snippet/docs
 ticket; that is not standing permission for other protected implementation edits.
 Use direct executable test runners, canonical installed dependencies, unsigned
 Debug verification and visible warnings under the canonical First Principles.
+
+## Optional OnePage workspace imports
+
+Agreed December 20, 2026. Whenever encountering a OnePage `.csproj`, guard
+optional workspace imports such as `OnePage.Source.prop` with an `Exists(...)`
+condition using the exact existing `Project` path. Check forwarding `.props`
+files as well, and retain any existing condition by adding `And Exists(...)`.
+
+Standalone repositories must evaluate without sibling umbrella files. Preserve
+the current NuGet/source reference conditions, dependency versions, and explicit
+source selections. Keep required SDK/package imports required; a present but
+malformed optional file must still fail normally.
+
+See the [canonical invariant](D:/Codex/IVSoftware/Quatch/Gabriel.Reference/FIRST-PRINCIPLES.md#invariant--optional-onepage-workspace-imports)
+and [core field guide](D:/Codex/IVSoftware/Quatch/Gabriel.Reference/AGENT.README.md)
+for the XML pattern and verification boundaries. This guidance does not authorize
+Git changes, publication, or unrelated project changes.

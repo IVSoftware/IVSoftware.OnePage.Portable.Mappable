@@ -25,6 +25,6 @@
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <ItemGroup>
-    <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.5" />
+    <PackageReference Include="IVSoftware.OnePage.Portable.Interface" Version="1.0.0-beta.8" />
   </ItemGroup>
 </Project>
