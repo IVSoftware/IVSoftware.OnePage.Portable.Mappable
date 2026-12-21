@@ -35,10 +35,10 @@ public sealed class Nemesis_WinFormsLateralTests
         try
         {
             var portableButton = new Nemesis_LateralButtonImpl();
-            using var buttonFromPortable = (Nemesis_LateralButton)portableButton.PlatformContext!;
+            using var buttonFromPortable = (Nemesis_LateralButton)ConstructPlatformFromPreview(portableButton);
             using var buttonFromNative = new Nemesis_LateralButton();
             var portableEntry = new Nemesis_LateralTextBoxImpl();
-            using var entryFromPortable = (Nemesis_LateralTextBox)portableEntry.PlatformContext!;
+            using var entryFromPortable = (Nemesis_LateralTextBox)ConstructPlatformFromPreview(portableEntry);
             using var entryFromNative = new Nemesis_LateralTextBox();
             AssertPair(portableButton, buttonFromPortable);
             AssertPair((Nemesis_TextControlImpl)buttonFromNative.PortableContext!, buttonFromNative);
@@ -59,7 +59,7 @@ public sealed class Nemesis_WinFormsLateralTests
                 INemesis_LateralTextBox | Nemesis_LateralTextBox | Nemesis_LateralTextBoxImpl
                 """;
             Assert.AreEqual(expected.ReplaceLineEndings("\n"), actual,
-                "Only the portable-first constructors should invoke discovery.");
+                "Only the explicit portable-first requests should invoke discovery.");
         }
         finally
         {
@@ -126,7 +126,7 @@ public sealed class Nemesis_WinFormsLateralTests
     public void NativeAndPortableTextChangesCrossOnceAndKeepTheirOrigin(bool button)
     {
         Nemesis_TextControlImpl portable = button ? new Nemesis_LateralButtonImpl() : new Nemesis_LateralTextBoxImpl();
-        using var native = (Control)portable.PlatformContext!;
+        using var native = ConstructPlatformFromPreview(portable);
         AssertTextChangesCrossOnceAndKeepTheirOrigin(portable, native);
     }
 
@@ -200,7 +200,7 @@ public sealed class Nemesis_WinFormsLateralTests
     public void DisposedNativeControlStopsProjectionAndLeavesPortableStateUsable()
     {
         var portable = new Nemesis_LateralTextBoxImpl();
-        using var native = (Nemesis_LateralTextBox)portable.PlatformContext!;
+        using var native = (Nemesis_LateralTextBox)ConstructPlatformFromPreview(portable);
         AssertPair(portable, native);
         var nativeEvents = 0;
         native.PropertyChanged += (_, _) => nativeEvents++;
@@ -287,6 +287,18 @@ public sealed class Nemesis_WinFormsLateralTests
         Assert.AreEqual(1, clickCount);
         Assert.AreEqual(1, portable.ActivationCount);
         Assert.HasCount(1, changes);
+    }
+
+    private static Control ConstructPlatformFromPreview(Nemesis_TextControlImpl portable)
+    {
+        Assert.IsTrue(portable.Ready.IsCompletedSuccessfully);
+        Assert.IsNull(portable.PlatformContext, "Portable construction remains headless.");
+        var proposal = PreviewTypeEventArgs.Raise(null, new PreviewTypeEventArgs(portable));
+        Assert.IsNotNull(proposal.BestPlatformContext);
+        Assert.IsNull(portable.PlatformContext, "Preview arbitration does not construct the native control.");
+        var native = Activator.CreateInstance(proposal.BestPlatformContext, new object[] { portable }) as Control;
+        Assert.IsNotNull(native);
+        return native;
     }
 
     private static void AssertPair(Nemesis_TextControlImpl portable, IOnePagePlatformContext platform)

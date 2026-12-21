@@ -90,6 +90,9 @@ public sealed class Nemesis_MappableAdmissionTests
         var parent = new XElement("parent");
         var provisional = component.XOP;
         var identity = component.OnePageId;
+        Assert.IsNotNull(provisional.ToOPID(), "Ordinary initialization supplies the initial identity binding.");
+        provisional.Attribute("opid")!.Remove();
+        Assert.IsNull(provisional.ToOPID(), "This rejection scenario requires an actually unbound identity.");
         string provisionalBefore = provisional.ToString(SaveOptions.DisableFormatting);
         string before = parent.ToString(SaveOptions.DisableFormatting);
         int policies = 0, notifications = 0;
@@ -196,12 +199,12 @@ public sealed class Nemesis_MappableAdmissionTests
 #endif
 
     /// <summary>
-    /// Verifies optional, discovered, and PreviewType-supplied peers through real construction.
+    /// Verifies optional, discovered, and PreviewType-supplied peers through explicit requests.
     /// </summary>
     /// <remarks>
-    /// Missing discovery proposals previously asserted before PreviewType could run.
-    /// Each isolated scenario scopes its subscription with DisposableHost and verifies
-    /// preview delivery, platform construction count, and retained peer and XOP identity.
+    /// Each isolated scenario constructs a headless portable owner, explicitly raises
+    /// preview arbitration, and materializes the selected platform type. Construction
+    /// counts and peer/node identity distinguish these separate operations.
     /// </remarks>
     [TestMethod]
     [TestCategory("Regression")]
@@ -287,12 +290,25 @@ public sealed class Nemesis_MappableAdmissionTests
                 "PreviewSupplied" => new NemesisPreviewSuppliedImpl(),
                 _ => throw new AssertFailedException($"Unknown construction scenario: {scenario}"),
             };
+            Assert.IsTrue(portable.Ready.IsCompletedSuccessfully);
+            Assert.AreEqual(0, previews, "Portable construction does not initiate discovery.");
+            Assert.IsNull(portable.PlatformContext);
+            Assert.AreEqual(platformCount, NemesisPlatformLateral.ConstructionCount);
+            var originalNode = portable.XOP;
+            var originalBinding = portable.ReverseLookupXBA();
+            Assert.IsNotNull(originalBinding);
+            var proposal = new PreviewTypeEventArgs(portable);
+            Assert.AreEqual(0, previews, "Candidate inspection is separate from preview arbitration.");
+            Assert.AreSame(proposal, PreviewTypeEventArgs.Raise(null, proposal));
             Assert.AreEqual(1, previews, "Every proposal must reach the static preview arbitration point.");
             Assert.AreSame(portable, portable.PortableContext);
+            Assert.IsNull(portable.PlatformContext, "Preview arbitration does not construct or attach a peer.");
+            Assert.AreEqual(platformCount, NemesisPlatformLateral.ConstructionCount);
 
             if (scenario == "PortableOnly")
             {
                 Assert.IsNull(initialProposal);
+                Assert.IsNull(proposal.BestPlatformContext);
                 Assert.IsNull(portable.PlatformContext);
                 Assert.AreEqual(platformCount, NemesisPlatformLateral.ConstructionCount);
             }
@@ -300,16 +316,21 @@ public sealed class Nemesis_MappableAdmissionTests
             {
                 if (scenario == "Discovered") Assert.AreSame(typeof(NemesisPlatformLateral), initialProposal);
                 else Assert.IsNull(initialProposal, "The injected scenario must start without a discovered platform proposal.");
-                var platform = portable.PlatformContext as NemesisPlatformLateral;
+                Assert.AreSame(typeof(NemesisPlatformLateral), proposal.BestPlatformContext);
+                var platform = Activator.CreateInstance(proposal.BestPlatformContext!, new object[] { portable })
+                    as NemesisPlatformLateral;
                 Assert.IsNotNull(platform);
                 Assert.AreEqual(platformCount + 1, NemesisPlatformLateral.ConstructionCount);
                 Assert.AreSame(portable, platform.PortableContext);
                 Assert.AreSame(portable.XOP, platform.XOP);
                 Assert.AreSame(portable.PXOP, platform.PXOP);
                 Assert.AreSame(portable.OnePageId, platform.OnePageId);
+                Assert.AreSame(platform, portable.PlatformContext);
                 Assert.AreEqual(scenario == "Discovered" ? 1 : 0, NemesisPlatformLateralImpl.ConstructionCount);
                 Assert.AreEqual(scenario == "PreviewSupplied" ? 1 : 0, NemesisPreviewSuppliedImpl.ConstructionCount);
             }
+            Assert.AreSame(originalNode, portable.XOP);
+            Assert.AreSame(originalBinding, portable.ReverseLookupXBA());
             witness.WriteLine($"{scenario}: completed; previews={previews}; platforms={NemesisPlatformLateral.ConstructionCount - platformCount}");
         }
 
