@@ -362,12 +362,24 @@ existing clipboard contents may be overwritten. Preserve execution guards and
 resolve permission explicitly instead of omitting the handwritten tests or
 weakening their assertions. Review generated limits before accepting a baseline.
 
-## Optional OnePage workspace imports
+## Workspace dependency selection and optional imports
 
-Agreed December 20, 2026. Whenever encountering a OnePage `.csproj`, guard
-optional workspace imports such as `OnePage.Source.prop` with an `Exists(...)`
-condition using the exact existing `Project` path. Check forwarding `.props`
-files as well, and retain any existing condition by adding `And Exists(...)`.
+CloneMaster/V2 supersedes the legacy `OnePage.Source.prop(s)` dependency-selection
+scheme. Its migration removes those imports. Reference choices now live directly
+in the projects' Debug, Release and DebugNuGet item groups: Debug prefers available
+source, Release retains package pins, and DebugNuGet preserves the developer's
+selected mixture. Do not recreate the old umbrella import to select dependencies.
+
+Mappable's optional `$(SolutionDir)verification/source-consumer.props` import is
+a separate consumer-build hook. It lets a consuming solution isolate generated
+outputs and supply its build policy. DebugNuGet dependency selection does not
+replace that purpose; retain its existing condition and `Exists` guard.
+
+Agreed December 20, 2026: any remaining optional workspace import must have an
+`Exists(...)` condition using the exact existing `Project` path. Check forwarding
+`.props` files as well, and retain any existing condition by adding `And Exists(...)`.
+This is a safety rule for remaining imports, not a reason to restore the retired
+source-selection scheme.
 
 Standalone repositories must evaluate without sibling umbrella files. Preserve
 the current NuGet/source reference conditions, dependency versions, and explicit
