@@ -1,17 +1,19 @@
-using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
+
 namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class Framework
 {
     /// <summary>
-    /// Allocates the next value from OnePage's shared temporary identity sequence.
+    /// Allocates the next value from the shared temporary identity sequence.
     /// </summary>
     /// <remarks>
-    /// We *could* increment per-type, but deliberately choose not to.
+    /// The sequence is shared across enum types.
     /// </remarks>
     public static uint GetAutoIncrementUINT()
     {
         return _autoIncrementIdValue++;
     }
-    static uint _autoIncrementIdValue = 0x10000000;
+
+    private static uint _autoIncrementIdValue = 0x10000000;
 }

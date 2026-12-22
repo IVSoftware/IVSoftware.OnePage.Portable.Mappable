@@ -1,7 +1,9 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.OnePage.Portable.Mappable.Util;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
@@ -11,352 +13,408 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
-namespace IVSoftware.OnePage.Portable.Mappable;
-
-/// <summary>
-/// Maintains the Model for a OnePage application.
-/// </summary>
-[Agent(AgentGuidance.ExplicitlyNotApproved)]
-public static partial class Framework
+namespace IVSoftware.OnePage.Portable.Mappable
 {
     /// <summary>
-    /// Normalizes newly bound lookups before identity arbitration is connected.
+    /// Owns the canonical OnePage model, event routing, and process-lifetime state.
     /// </summary>
-    private static void OnObjectBound(object? sender, ObjectBoundEventArgs e)
+    [Agent(AgentGuidance.ExplicitlyNotApproved)]
+    public static partial class Framework
     {
-        if (IsSuspendObjectChanges)
+        /// <summary>
+        /// Connects the canonical model and process-lifetime binding hooks once.
+        /// </summary>
+        static Framework()
         {
-            return;
+            _model.Changing += OnXObjectChanging;
+            _model.Changed += OnXObjectChanged;
+            RegisterEventHandler((typeof(PreviewTypeEventArgs), OnPreviewType));
+            XBoundAttribute.ObjectBound += OnObjectBound;
+            XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
         }
 
-        // Ensure specific OP concrete Collections.OPDualKeyLookupImpl() type.
-        if (e.BoundObject is XBoundAttribute xba)
+        /// <summary>
+        /// Normalizes newly bound lookups and arbitrates the binding XOP's identity.
+        /// </summary>
+        private static void OnObjectBound(object? sender, ObjectBoundEventArgs e)
         {
-            // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
-            if (xba.Tag is DualKeyLookup unk)
+            // Ensure specific OP concrete Collections.OPDualKeyLookupImpl() type.
+            if (e.BoundObject is XBoundAttribute xba)
             {
-                if (unk is not Collections.OPDualKeyLookupImpl)
+                using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.ObjectBound))
                 {
-                    var replacement = new Collections.OPDualKeyLookupImpl();
-                    foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
-                    xba.Tag = replacement;
-                }
-            }
+                    if (ModelChangeAuthorityHost.Authority == ModelChangeAuthority.ObjectBound)
+                    {
+                        // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
+                        if (xba.WithPreferredContext(out var resultContext).Tag is IDualKeyLookup unk && xba.Tag is not IOnePageDualKeyLookup)
+                        {
+                            var replacement = new Collections.OPDualKeyLookupImpl();
+                            foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
+                            xba.Tag = replacement;
+                        }
 
-            // Arbitration wiring awaits the canonical-XOP participant decision.
-        }
-    }
+                        if (xba is IOnePageMappable && sender is XElement xel)
+                        {
+                            var dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
+                            if (xel.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult resultOPID))
+                            {
+                                xel.ExecuteUpgradeOPID(opid!, dkl);
+                            }
+                            else
+                            {
 
-    /// <summary>
-    /// Receives Tag changes without entering an active identity reconciliation.
-    /// </summary>
-    private static void OnBoundObjectChanged(object? sender, ObjectBoundEventArgs e)
-    {
-        if (IsSuspendObjectChanges)
-        {
-            return;
-        }
+                                switch (resultOPID)
+                                {
+                                    case CanUpgradeOPIDResult.MappableNotFound:
+                                        xel.ThrowHard<NullReferenceException>(
+                                            "Expecting OPID is present on node.");
+                                        break;
 
-        // Arbitration wiring awaits the canonical-XOP participant decision.
-    }
+                                    case CanUpgradeOPIDResult.AlreadyCurrent:
+                                        break;
 
-    public static XElement Model
-    {
-        get
-        {
-            if (_model is null)
-            {
-                _model = new XElement("model");
-                _model.Changing += OnXObjectChanging;
-                _model.Changed += OnXObjectChanged;
-            }
-            return _model;
-        }
-    }
-    static XElement? _model = null;
+                                    case CanUpgradeOPIDResult.ConflictingDeclarations:
+                                        // Already reported by CanUpgradeOPID.
+                                        break;
 
-    #region G E N E S I S
-
-    internal static DisposableHost DHostSuspendObjectChanges { get; } = new();
-    public static bool IsSuspendObjectChanges
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return !DHostSuspendObjectChanges.IsZero();
-            }
-        }
-    }
-    static object _lock = new();
-
-    /// <summary>
-    /// Establishes one OPID across an XOP and its bound mappable participants.
-    /// </summary>
-    /// <remarks>
-    /// Canonical-node owners call again after completing adoption of a merged XOP.
-    /// A false result does not establish admission readiness.
-    /// </remarks>
-    internal static bool TryArbitrateOPIDs(XElement xop)
-    {
-        if (IsSuspendObjectChanges)
-        {
-            return false;
-        }
-
-        var participants = xop
-            .Attributes()
-            .OfType<XBoundAttribute>()
-            .Select(attribute => attribute.Tag)
-            .OfType<IOnePageMappable>()
-            .ToArray();
-
-        var winner = xop.ToBestOnePageIdFromTags();
-        if (winner is null)
-        {
-            return false;
-        }
-
-        using (xop.SuspendXObjectChanges())
-        {
-            xop.WithBoundOPID(winner);
-
-            if (!Equals(xop.ToOPID(), winner))
-            {
-                return false;
-            }
-
-            foreach (var participant in participants)
-            {
-                if (!Equals(participant.OnePageId, winner))
-                {
-                    participant.OnePageId = winner;
+                                    default:
+                                        xel.ThrowSoft<InvalidOperationException>(
+                                            $"Unexpected OPID upgrade result: {resultOPID}.");
+                                        break;
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        return participants.All(
-            participant => Equals(participant.OnePageId, winner));
-    }
+        /// <summary>
+        /// Receives Tag changes without entering an active identity reconciliation.
+        /// </summary>
+        private static void OnBoundObjectChanged(object? sender, ObjectBoundEventArgs e)
+        {
+            if (e.BoundObject is IOnePageMappable opm)
+            {
+                using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.BoundObjectChanged))
+                {
+                    if (ModelChangeAuthorityHost.Authority == ModelChangeAuthority.BoundObjectChanged)
+                    {
+                        if (opm.XOP.ToOPID() is null)
+                        {
+                            opm.XOP.SetBoundOPID(opm.OnePageId);
+                        }
+                        else
+                        {
+                            // Arbitration wiring awaits the canonical-XOP participant decision.
+                        }
+                    }
+                }
+            }
+        }
 
-    /// <summary>
-    /// Holds former parents by XML object until the change is handled or the watchdog expires.
-    /// </summary>
-    readonly static XObjectRemovedEventDictionary _dictRemovedEvents = new();
+        /// <summary>
+        /// Retains the canonical root for the application process lifetime.
+        /// </summary>
+        public static XElement Model => _model;
 
-    /// <summary>
-    /// Captures an XML object's parent before removal detaches it from the model.
-    /// </summary>
-    private static void OnXObjectChanging(object? sender, XObjectChangeEventArgs e)
-    {
-        if (DHostSuspendObjectChanges.IsZero())
+        private static readonly XElement _model = new(nameof(StdOnePageXElementName.model));
+
+        #region G E N E S I S
+
+        /// <summary>
+        /// Retains suspension tokens shared by framework helpers and model callbacks.
+        /// </summary>
+        internal static AuthorityEpochProvider<ModelChangeAuthority> ModelChangeAuthorityHost { get; } = new();
+
+        /// <summary>
+        /// Holds former parents by XML object until the change is handled or the watchdog expires.
+        /// </summary>
+        private static readonly XObjectRemovedEventDictionary _dictRemovedEvents = new();
+
+        /// <summary>
+        /// Captures an XML object's parent before removal detaches it from the model.
+        /// </summary>
+        private static void OnXObjectChanging(object? sender, XObjectChangeEventArgs e)
+        {
+            if (ModelChangeAuthorityHost.IsZero())
+            {
+                switch (e.ObjectChange)
+                {
+                    case XObjectChange.Remove:
+                        switch (sender)
+                        {
+                            case XElement xel when xel.Parent is { } parent:
+                                _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(parent);
+                                break;
+                            case XBoundAttribute xba:
+                                _dictRemovedEvents[xba] = new XObjectRemovedEventArgs(xba.Parent);
+                                break;
+                            case XAttribute xattr:
+                                _dictRemovedEvents[xattr] = new XObjectRemovedEventArgs(xattr.Parent);
+                                break;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Dispatches canonical model changes to the existing OnePage lifecycle hooks.
+        /// </summary>
+        /// <remarks>
+        /// Framework.Model exposes the canonical standard XElement.
+        /// Its Changed and Changing events carry framework membership and binding notifications.
+        /// </remarks>
+        private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
+        {
+            if (ModelChangeAuthorityHost.IsZero())
+            {
+                switch (sender)
+                {
+                    case XElement xel:
+                        OnXElementChanged(xel, e);
+                        break;
+                    case XBoundAttribute xba:
+                        OnXBoundAttributeChanged(xba, e);
+                        _dictRemovedEvents.Remove(xba);
+                        break;
+                    case XAttribute xattr:
+                        OnXAttributeChanged(xattr, e);
+                        _dictRemovedEvents.Remove(xattr);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Broadcasts model membership changes for mapped XOPs in the affected subtree.
+        /// </summary>
+        /// <remarks>
+        /// Each affected XOP is the sender of its own notification.
+        /// Removal notifications share the former parent captured for the subtree root.
+        /// A handled framework exception allows removal to be reported without that parent.
+        /// </remarks>
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
+        private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
+        {
+            XObjectChangeEventArgs eventArgs = e;
+            switch (e.ObjectChange)
+            {
+                case XObjectChange.Add:
+                    // Genesis Index:
+                    IOnePageDualKeyLookup? dkl;
+                    if ((dkl = xel.To<IOnePageDualKeyLookup>()) is not null)
+                    {
+                        // GABRIEL: This will be an ancestor check for Brisk Dictionary
+                    }
+                    else
+                    {
+                        dkl = xel.AncestorOfType<IOnePageDualKeyLookup>();
+                        if (xel.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
+                        {
+                            xel.ExecuteUpgradeOPID(opid!, dkl);
+                        }
+                        else
+                        {
+                            if (opid is null)
+                            {
+                                xel.ThrowHard<NullReferenceException>("Expecting OPID is present on node.");
+                            }
+                        }
+                    }
+                    
+                    break;
+                case XObjectChange.Remove:
+                    if (_dictRemovedEvents.TryTake(xel, out var removed) && removed is not null)
+                    {
+                        eventArgs = removed;
+                    }
+                    else
+                    {
+                        var ex = xel.ThrowHard<NullReferenceException>(
+                            "The former parent captured in Changing is unavailable in Changed. The removal watchdog may have expired.");
+                        if (!ex.Handled)
+                        {
+                            return;
+                        }
+                    }
+                    break;
+                default:
+                    return;
+            }
+
+            // Snapshot the affected XOPs before subscribers can change the subtree.
+            var affectedXops = xel.DescendantsAndSelf()
+                .Where(node => node.Attributes().OfType<XBoundAttribute>()
+                    .Any(attribute => attribute.Tag is IOnePageMappable))
+                .ToArray();
+
+            foreach (var xop in affectedXops)
+            {
+                RaiseEvent(xop.AsFrameworkEventSender((Enum)FrameworkEvent.XElementChanged), eventArgs);
+            }
+        }
+
+        /// <summary>
+        /// Receives XML changes scoped to a bound attribute.
+        /// </summary>
+        /// <remarks>
+        /// Reserved for framework behavior on bound-attribute changes.
+        /// Callers can observe object binding through XBoundAttribute.ObjectBound.
+        /// </remarks>
+        [Agent(AgentGuidance.ExplicitlyNotApproved)]
+        private static void OnXBoundAttributeChanged(XBoundAttribute xba, XObjectChangeEventArgs e)
         {
             switch (e.ObjectChange)
             {
-                case XObjectChange.Remove:
-                    switch (sender)
+                case XObjectChange.Add when xba.Parent is not null:
+                    // Genesis Arbitration and DKL:
+                    // The node may have an opid, but that won't cause change or be changed
+                    var dkl = xba.Parent.AncestorOfType<IOnePageDualKeyLookup>();
+                    if (xba.Parent.CanUpgradeOPID(out var opidBest, dkl).ToBoolean(out CanUpgradeOPIDResult result))
                     {
-                        case XElement xel when xel.Parent is { } parent:
-                            _dictRemovedEvents[xel] = new XObjectRemovedEventArgs(parent);
-                            break;
-                        case XBoundAttribute xba:
-                            _dictRemovedEvents[xba] = new XObjectRemovedEventArgs(xba.Parent);
-                            break;
-                        case XAttribute xattr:
-                            _dictRemovedEvents[xattr] = new XObjectRemovedEventArgs(xattr.Parent);
-                            break;
+                        xba.Parent.ExecuteUpgradeOPID(opidBest!, dkl);
+                    }
+                    else
+                    {
+                        switch (result)
+                        {
+                            case CanUpgradeOPIDResult.MappableNotFound:
+                                // A bound object is not necessarily a mappable.
+                                if (xba.Tag is IOnePageMappable)
+                                {
+                                    xba.Parent.ThrowHard<NullReferenceException>(
+                                        "Expecting OPID is present on node.");
+                                }
+                                break;
+
+                            case CanUpgradeOPIDResult.ConflictingDeclarations:
+                                // Already reported by CanUpgradeOPID.
+                                break;
+
+                            case CanUpgradeOPIDResult.AlreadyCurrent:
+                                break;
+
+                            case CanUpgradeOPIDResult.UpgradeAvailable:
+                                break;
+
+                            case CanUpgradeOPIDResult.LookupEntryMissing:
+                                break;
+
+                            case CanUpgradeOPIDResult.LookupEntryStale:
+                                break;
+
+                            default:
+                                break;
+                        }
                     }
                     break;
                 default:
                     break;
             }
         }
-    }
 
-    /// <summary>
-    /// OnePage GENESIS Hooks triggered e.g. when portable implementations come
-    /// online in the XML framework model. Philosophically: The XObject.Changed signalling is the
-    /// deck's heartbeat; anything that is dynamically added, removed, or modified can be intercepted
-    /// in one of the two Changed methods. 
-    /// - One aspect is the automatic promotion to full UI visibility, typically informed by
-    ///   runtime types declared via attributes on OnePageId members.
-    /// - It can also be an ideal detection point for setting visual themes (which are non-declarative
-    ///   in nature) in response to components that are essentially sending push notifications.
-    /// </summary>
-    /// <remarks>
-    /// As a gentle reminder, Framework.Model is a static, standard issue XElement and
-    /// the Changed and Changing events are all part of the System.Xml.Linq namespace. In
-    /// other words, the handlers themselves are ordinary citizens where OnePage gains leverage.
-    /// </remarks>
-    private static void OnXObjectChanged(object? sender, XObjectChangeEventArgs e)
-    {
-        if (DHostSuspendObjectChanges.IsZero())
+        /// <summary>
+        /// Receives XML changes scoped to an ordinary attribute.
+        /// </summary>
+        /// <remarks>
+        /// Reserved for framework behavior on ordinary attribute changes.
+        /// The dispatcher routes bound attributes through OnXBoundAttributeChanged.
+        /// </remarks>
+        private static void OnXAttributeChanged(XAttribute xattr, XObjectChangeEventArgs e)
         {
-            switch (sender)
-            {
-                case XElement xel:
-                    OnXElementChanged(xel, e);
-                    break;
-                case XBoundAttribute xba:
-                    OnXBoundAttributeChanged(xba, e);
-                    _dictRemovedEvents.Remove(xba);
-                    break;
-                case XAttribute xattr:
-                    OnXAttributeChanged(xattr, e);
-                    _dictRemovedEvents.Remove(xattr);
-                    break;
-            }
         }
-    }
+        #endregion G E N E S I S
 
-    /// <summary>
-    /// Broadcasts model membership changes for mapped XOPs in the affected subtree.
-    /// </summary>
-    /// <remarks>
-    /// Each affected XOP is the sender of its own notification.
-    /// Removal notifications share the former parent captured for the subtree root.
-    /// A handled framework exception allows removal to be reported without that parent.
-    /// </remarks>
-    private static void OnXElementChanged(XElement xel, XObjectChangeEventArgs e)
-    {
-        XObjectChangeEventArgs eventArgs = e;
-        switch (e.ObjectChange)
+
+        /// <summary>
+        /// Adds an enum declaration hierarchy to the canonical model.
+        /// </summary>
+        public static XElement AddDeck<TDeck>() where TDeck : struct
         {
-            case XObjectChange.Add:
-                break;
-            case XObjectChange.Remove:
-                if (_dictRemovedEvents.TryTake(xel, out var removed) && removed is not null)
+            // Build the declaration hierarchy and normalize its enum identity attributes to OPIDs.
+            XElement
+                deck =
+                    typeof(TDeck).BuildNestedEnum()
+                        .RenameIdAttributes();
+            Model.Add(deck);
+            return deck;
+        }
+
+        private static readonly object _eventHandlerGate = new();
+        private static readonly Dictionary<Type, EventHandler> _dedicatedEventHandlers = new();
+
+        /// <summary>
+        /// Registers one process-lifetime handler for an exact event-argument type.
+        /// </summary>
+        /// <remarks>
+        /// - The first registration for a type owns its dedicated handler; later registrations leave it unchanged.
+        /// - The handler runs before FrameworkEventRaised, outside the registry lock.
+        /// - Feature owners register here without adding dedicated events to the Framework public contract.
+        /// </remarks>
+        public static void RegisterEventHandler((Type ArgumentType, EventHandler Handler) registration)
+        {
+            var (argumentType, handler) = registration;
+            if (argumentType is null || !typeof(EventArgs).IsAssignableFrom(argumentType) || handler is null)
+            {
+                throw new ArgumentException("A registration requires an EventArgs type and a handler.", nameof(registration));
+            }
+
+            lock (_eventHandlerGate)
+            {
+                if (!_dedicatedEventHandlers.ContainsKey(argumentType))
                 {
-                    eventArgs = removed;
+                    _dedicatedEventHandlers.Add(argumentType, handler);
                 }
-                else
+            }
+        }
+
+        /// <summary>
+        /// Receives application-wide broadcasts raised through the framework.
+        /// </summary>
+        public static event EventHandler? FrameworkEventRaised;
+
+        /// <summary>
+        /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
+        /// </summary>
+        /// <remarks>
+        /// The dedicated handler can update the arguments before general subscribers receive them.
+        /// </remarks>
+        public static T RaiseEvent<T>(FrameworkEventSender? sender, T args, [CallerMemberName] string? caller = null) where T : EventArgs
+        {
+            EventHandler? handler;
+            lock (_eventHandlerGate)
+            {
+                _dedicatedEventHandlers.TryGetValue(args.GetType(), out handler);
+            }
+
+            handler?.Invoke(sender, args);
+            FrameworkEventRaised?.Invoke(sender, args);
+            return args;
+        }
+
+        /// <summary>
+        /// Retains readiness state and announces changes through the framework event stream.
+        /// </summary>
+        public static FrameworkState FrameworkState
+        {
+            get => _frameworkState;
+            set
+            {
+                if (!Equals(_frameworkState, value))
                 {
-                    var ex = xel.ThrowHard<NullReferenceException>(
-                        "The former parent captured in Changing is unavailable in Changed. The removal watchdog may have expired.");
-                    if (!ex.Handled)
-                    {
-                        return;
-                    }
+                    _frameworkState = value;
+                    RaiseEvent(
+                        new FrameworkEventSender(
+                            nameof(Framework), 
+                            FrameworkEvent.PropertyChanged), 
+                        new PropertyChangedEventArgs(nameof(FrameworkState)));
                 }
-                break;
-            default:
-                return;
-        }
-
-        // Snapshot the affected XOPs before subscribers can change the subtree.
-        var affectedXops = xel.DescendantsAndSelf()
-            .Where(node => node.Attributes().OfType<XBoundAttribute>()
-                .Any(attribute => attribute.Tag is IOnePageMappable))
-            .ToArray();
-
-        foreach (var xop in affectedXops)
-        {
-            RaiseEvent(xop.AsFrameworkEventSender((Enum)FrameworkEvent.XElementChanged), eventArgs);
-        }
-    }
-
-    /// <summary>
-    /// Receives XML changes scoped to a bound attribute.
-    /// </summary>
-    /// <remarks>
-    /// Reserved for framework behavior on bound-attribute changes.
-    /// Callers can observe object binding through XBoundAttribute.ObjectBound.
-    /// </remarks>
-    private static void OnXBoundAttributeChanged(XBoundAttribute xba, XObjectChangeEventArgs e)
-    {
-    }
-
-    /// <summary>
-    /// Receives XML changes scoped to an ordinary attribute.
-    /// </summary>
-    /// <remarks>
-    /// Reserved for framework behavior on ordinary attribute changes.
-    /// The dispatcher routes bound attributes through OnXBoundAttributeChanged.
-    /// </remarks>
-    private static void OnXAttributeChanged(XAttribute xattr, XObjectChangeEventArgs e)
-    {
-    }
-    #endregion G E N E S I S
-
-
-    public static XElement AddDeck<TDeck>() where TDeck : struct
-    {
-        // Build the declaration hierarchy and normalize its enum identity attributes to OPIDs.
-        XElement
-            deck =
-                typeof(TDeck).BuildNestedEnum()
-                    .RenameIdAttributes();
-        Model.Add(deck);
-        return deck;
-    }
-
-    private static readonly object _eventHandlerGate = new();
-    private static readonly Dictionary<Type, EventHandler> _dedicatedEventHandlers = new();
-
-    /// <summary>
-    /// Registers one process-lifetime handler for an exact event-argument type.
-    /// </summary>
-    /// <remarks>
-    /// - The first registration for a type owns its dedicated handler; later registrations leave it unchanged.
-    /// - The handler runs before FrameworkEventRaised, outside the registry lock.
-    /// - Feature owners register here without adding dedicated events to the Framework public contract.
-    /// </remarks>
-    public static void RegisterEventHandler((Type ArgumentType, EventHandler Handler) registration)
-    {
-        var (argumentType, handler) = registration;
-        if (argumentType is null || !typeof(EventArgs).IsAssignableFrom(argumentType) || handler is null)
-        {
-            throw new ArgumentException("A registration requires an EventArgs type and a handler.", nameof(registration));
-        }
-
-        lock (_eventHandlerGate)
-        {
-            if (!_dedicatedEventHandlers.ContainsKey(argumentType))
-            {
-                _dedicatedEventHandlers.Add(argumentType, handler);
             }
         }
+        private static FrameworkState _frameworkState = default;
     }
-
-    /// <summary>
-    /// Receives application-wide broadcasts raised through the framework.
-    /// </summary>
-    public static event EventHandler? FrameworkEventRaised;
-
-    /// <summary>
-    /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
-    /// </summary>
-    /// <remarks>
-    /// The dedicated handler can update the arguments before general subscribers receive them.
-    /// </remarks>
-    public static T RaiseEvent<T>(FrameworkEventSender? sender, T args, [CallerMemberName] string? caller = null) where T : EventArgs
-    {
-        EventHandler? handler;
-        lock (_eventHandlerGate)
-        {
-            _dedicatedEventHandlers.TryGetValue(args.GetType(), out handler);
-        }
-
-        handler?.Invoke(sender, args);
-        FrameworkEventRaised?.Invoke(sender, args);
-        return args;
-    }
-
-    public static FrameworkState FrameworkState
-    {
-        get => _frameworkState;
-        set
-        {
-            if (!Equals(_frameworkState, value))
-            {
-                _frameworkState = value;
-                RaiseEvent(
-                    new(
-                        nameof(Framework), 
-                        FrameworkEvent.PropertyChanged), 
-                    new PropertyChangedEventArgs(nameof(FrameworkState)));
-            }
-        }
-    }
-    static FrameworkState _frameworkState = default;
 }

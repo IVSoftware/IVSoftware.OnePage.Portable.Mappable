@@ -1,21 +1,23 @@
-using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
-using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using IVSoftware.OnePage.Portable.Interface.Clickables;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using System.Reflection;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
-using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
+using IVSoftware.OnePage.Portable.Mappable.Events;
+using IVSoftware.OnePage.Portable.Mappable.Staged;
+using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;
 using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using IVSoftware.Portable.Xml.Linq.XBoundObject.Placement;
-using System.Xml.Linq;
-using System.Runtime.CompilerServices;
-using System.Diagnostics;
-using IVSoftware.Portable.Common.Attributes;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
+using StdOnePageXAttributeName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXAttributeName;
+using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -47,17 +49,32 @@ public static partial class PortableFrameworkExtensions
         return null;
     }
 
-    public static void ProvisionPlatformContext(this IOnePageMappable @this, IOnePagePlatformContext platformContext, string? name = null)
+    public static XBoundAttribute WithPreferredContext(this XBoundAttribute @this, out UpgradeContextResult result)
     {
-        if (@this.ReverseLookupXBA() is XBoundAttribute xba)
+        if (@this.Tag is IOnePageMappable opm)
         {
-            xba.Tag = platformContext;
-            xba.Value = name ?? $"[{platformContext.GetType().Name}]";
+            if(opm is IOnePagePlatformContext)
+            {
+                result = UpgradeContextResult.PlatformContextAlreadyFound;
+            }
+            else
+            {
+                if(opm.PlatformContext is IOnePagePlatformContext platform)
+                {
+                    @this.Tag = platform;
+                    result = UpgradeContextResult.UpgradedToPlatformContext;
+                }
+                else
+                {
+                    result = UpgradeContextResult.PlatformContextNotFound;
+                }
+            }
         }
         else
         {
-            @this.XOP.SetBoundAttributeValue(platformContext);
+            result = UpgradeContextResult.MappableContextNotFound;
         }
+        return @this;
     }
 
     /// <summary>
@@ -167,13 +184,10 @@ public static partial class PortableFrameworkExtensions
             {
                 @this.SetAttributeValue(nameof(StdAttributeNameXBoundViewObject.text), opid.ToString());
             }
-            using (@this.SuspendXObjectChanges())
-            {
-                @this.SetBoundAttributeValue(
-                    opid,
-                    nameof(StdOnePageXAttributeName.opid),
-                    $"[{opid.ToFullKey()}]");
-            }
+            @this.SetBoundAttributeValue(
+                opid,
+                nameof(StdOnePageXAttributeName.opid),
+                $"[{opid.ToFullKey()}]");
         }
         return @this;
     }
@@ -481,15 +495,6 @@ public static partial class PortableFrameworkExtensions
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
         => sender.AsFrameworkEventSender((Enum)eventId);
 
-    /// <summary>
-    /// This *must* stay object. Do not insist on XElement.
-    /// </summary>
-    public static IDisposable SuspendXObjectChanges(this object? sender, Dictionary<string, object>? properties = null)
-    => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, properties: properties);
-
-    public static IDisposable SuspendXObjectChanges(this object? sender, string key, object value)
-    => Framework.DHostSuspendObjectChanges.GetToken(sender: sender, key: key, value: value);
-
     public static void RenameAttribute(
     this XElement @this,
     string nameBefore,
@@ -517,33 +522,35 @@ public static partial class PortableFrameworkExtensions
             throw new NotSupportedException("Namespaced XBoundAttribute names are not supported.");
         }
 
-        using (@this.SuspendXObjectChanges())
+        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.RenameAttribute))
         {
+            if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.RenameAttribute)
+            {
+                XAttribute renamed = attribute is XBoundAttribute bound
+                    ? new XBoundAttribute(
+                        name: newName,
+                        tag: bound.Tag,
+                        text: attribute.Value,
+                        options: SetOption.None)
+                    {
+                        // Preserve empty or whitespace values despite constructor fallback.
+                        Value = attribute.Value,
+                    }
+                    : new XAttribute(newName, attribute.Value);
 
-            XAttribute renamed = attribute is XBoundAttribute bound
-                ? new XBoundAttribute(
-                    name: newName,
-                    tag: bound.Tag,
-                    text: attribute.Value,
-                    options: SetOption.None)
-                {
-                    // Preserve empty or whitespace values despite constructor fallback.
-                    Value = attribute.Value,
-                }
-                : new XAttribute(newName, attribute.Value);
+                // A duplicate-name failure leaves the original attribute attached.
+                @this.Add(renamed);
+                attribute.Remove();
+            }
 
-            // A duplicate-name failure leaves the original attribute attached.
-            @this.Add(renamed);
-            attribute.Remove();
+            return @this;
         }
-
-        return @this;
     }
-    public static T WithRenameAttribute<T>(
-        this T @this,
+    public static TCustomId WithRenameAttribute<TCustomId>(
+        this TCustomId @this,
         string nameBefore,
         string nameAfter)
-        where T: IOnePageMappable
+        where TCustomId: IOnePageMappable
     {
         @this.XOP.RenameAttribute(nameBefore, nameAfter);
         return @this;
@@ -564,6 +571,45 @@ public static partial class PortableFrameworkExtensions
         else
         {
             @this.ThrowSoft<NotSupportedException>("Expecting an 'opid' attribute.");
+        }
+        return @this;
+    }
+
+    public static TSelf WithSelfBind<TSelf>(
+        this TSelf @this,
+        string? name = null,
+        string? text = null)
+        where TSelf : IOnePageMappable
+    { 
+        if(@this.ReverseLookupXBA() is { } xbaExists)
+        {
+#if DEBUG
+            @this.ThrowHard<NotImplementedException>("Arbitration with existing XBA has not been implemented.");
+#endif
+        }
+        else
+        {
+            name ??= @this.GetType().ToLowerCaseNameFromUpperCaseCharacters();
+            @this.XOP.SetBoundAttributeValue(@this, name: name, text: text);
+        }
+        return @this;
+    }
+
+    public static TSelf WithSelfBind<TSelf>(
+        this TSelf @this,
+        Enum stdName,
+        string? text = null)
+        where TSelf : IOnePageMappable
+    {
+        if (@this.ReverseLookupXBA() is { } xbaExists)
+        {
+#if DEBUG
+            @this.ThrowHard<NotImplementedException>("Arbitration with existing XBA has not been implemented.");
+#endif
+        }
+        else
+        {
+            @this.XOP.SetBoundAttributeValue(@this, name: stdName.ToString(), text: text);
         }
         return @this;
     }
