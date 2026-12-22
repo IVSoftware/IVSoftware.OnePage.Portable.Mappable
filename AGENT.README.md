@@ -309,6 +309,69 @@ These source paths are optional inspection anchors, not files bundled into this
 package. Use the model above when the developer supplies this guide alone;
 check the selected companion's contracts before calling its APIs.
 
+## OnePageSkill.GlyphResolution
+
+When a control shows a fallback initial or a missing glyph, start with
+the declaration that supplies the item.
+
+0. **Is a glyph expected?** Check for an explicit `Glyph`. Otherwise, trace
+   the effective configuration to the item's actual enum type and member.
+   A stack's `OnePageId` identifies the stack. Its configuration supplies
+   the button members. If the wrong enum is active, follow
+   [`OnePageSkill.BindableConfiguration`](#onepageskillbindableconfiguration).
+   Inspect the member for the attribute the control reads. For example,
+   `OPButton` looks for `OnePageGlyphAttribute`. If no glyph is supplied
+   and the fallback is expected, stop here.
+
+1. **Is GlyphProvider referenced?** Check the restored dependency graph for
+   `IVSoftware.GlyphProvider.Portable`. A transitive reference can supply it.
+2. **Is the TTF a MauiFont?** Check the app's evaluated `MauiFont` items and
+   the built output. A wildcard such as `Resources\Fonts\*.ttf` skips nested
+   folders. Include the file once.
+3. **Is the font registered at startup?** Follow the actual builder extension
+   selected by `UseOnePage()` and the app's `ConfigureFonts` callback. Check
+   the filename and alias against the glyph enum's CSS font name. For example,
+   `fonts.AddFont("onepage-icons.ttf", "onepage-icons");` registers the alias
+   for `StdOnePageIcons`. One registration on the active path is enough.
+
+If those checks pass, inspect the assembly that declares the glyph enum.
+It must embed the matching `config.json`. Compare the resolved code point
+with the catalog, then verify the icon on the native control. If the button
+itself is missing, first check subcomponent discovery and stack membership.
+
+## OnePageSkill.BindableConfiguration
+
+Keep `IOnePageConfigurable` focused on `Configure(Type)`, `Configure<T>()`,
+`Configure(Enum)` and `ConfigurationChanged`. Opt in separately to
+`IOnePageBindableConfiguration` when the platform needs writable state.
+Its properties report current values. A later read cannot reconstruct the
+state at the time of an earlier notification.
+
+1. **Identify the owner.** ClickableStack configures its buttons. DeckHost
+   configures the available views. Deck selects a hot view through
+   `SetOnePageHot(Enum)`. Selection alone needs no configuration binding.
+2. **Match the XAML value.** Use `Configuration` (`Type?`) with `x:Type` for
+   the enum type and `Preset` (`Enum?`) with `x:Static` for an enum member.
+   Keep intentional internal setters such as `StackConfig` intact.
+3. **Trace both peers.** Check the actual assemblies used by the app.
+   The MAUI control declares `ConfigurationProperty` and `PresetProperty`.
+   Its wrappers forward through the existing `PortableContext` to the
+   portable owner. Both peers opt in. Keep a single owner for state and
+   configuration changes.
+4. **Exercise each path separately.** Follow each setter to the operation
+   it applies. Check initial XAML assignment, a binding update, a repeat
+   assignment and direct `Configure` calls. Verify the resulting presentation,
+   readback and notifications. A declared property alone proves no behavior.
+
+For a ClickableStack with bindable configuration, supply the enum type
+directly in XAML.
+
+```xml
+<op:OPClickableStack
+    x:Name="DemoStack"
+    Configuration="{x:Type bc:DemoStackConfig}" />
+```
+
 ## Keep PCI with its owner
 
 The portable peer retains one authority provider per property. Preserve the
