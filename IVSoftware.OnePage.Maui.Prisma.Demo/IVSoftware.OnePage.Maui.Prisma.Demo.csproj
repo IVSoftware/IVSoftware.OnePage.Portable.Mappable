@@ -1,8 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-	<Import
-		Project="$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop" />
-
-
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
 		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
@@ -14,7 +10,6 @@
 		The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
 		either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
 		<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
-
 		<OutputType>Exe</OutputType>
 		<RootNamespace>IVSoftware.OnePage.Maui.Prisma.Demo</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -42,7 +37,6 @@
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
-
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
@@ -61,7 +55,7 @@
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
 		<MauiImage Update="Resources\Images\onepage.png" Resize="True" BaseSize="220,220" />
-		
+
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
 
@@ -75,20 +69,30 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\..\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views.csproj" />
+		<ProjectReference Include="..\..\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views\IVSoftware.OnePage.Maui.Views.csproj" />
 	</ItemGroup>
 
 	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
 	<ItemGroup Label="OnePageTransitiveSourceOverrides">
-		<ProjectReference
-			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
-		<ProjectReference
-			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />
-		<ProjectReference
-			Include="..\..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithMauiMappableSource)' == 'true'" />
+		
+		
+		
+	</ItemGroup>
+
+	<PropertyGroup Label="Workspace.DebugNuGet">
+		<Configurations>Debug;Release;DebugNuGet</Configurations>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'DebugNuGet'">
+		<DebugSymbols>true</DebugSymbols>
+		<Optimize>false</Optimize>
+		<DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
+		<DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
+		<ProjectReference Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" />
+		<ProjectReference Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj" />
+		<ProjectReference Include="..\..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj" />
 	</ItemGroup>
 </Project>
-

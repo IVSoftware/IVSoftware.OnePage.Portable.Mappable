@@ -1,22 +1,26 @@
+using IVSoftware.Portable.Xml.Linq;
+using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Mappable.Events;
-using System;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class Framework
 {
-    /// <summary>
-    /// Forwards preview arbitration through the shared framework owner.
-    /// </summary>
-    internal static void OnPreviewType(object? sender, EventArgs args)
-        => _instance.OnPreviewType(sender, args);
+    static Framework()
+    {
+        RegisterEventHandler((typeof(PreviewTypeEventArgs), OnPreviewType));
+        XBoundAttribute.ObjectBound += OnObjectBound;
+        XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
+    }
 
     /// <summary>
-    /// Preserves the typed preview hook on the instance's event stream.
+    /// Forwards registered preview argument types through the same static arbitration hook.
     /// </summary>
-    public static event EventHandler<PreviewTypeEventArgs>? PreviewType
-    {
-        add => _instance.PreviewType += value;
-        remove => _instance.PreviewType -= value;
-    }
+    internal static void OnPreviewType(object? sender, EventArgs args)
+        => PreviewType?.Invoke(sender, (PreviewTypeEventArgs)args);
+
+    /// <summary>
+    /// Gives the application the final word on the proposed OnePage lateral types.
+    /// </summary>
+    public static event EventHandler<PreviewTypeEventArgs>? PreviewType;
 }

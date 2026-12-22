@@ -1,32 +1,40 @@
 <Project Sdk="Microsoft.NET.Sdk">
-	<Import
-		Project="$(MSBuildThisFileDirectory)..\..\Commit.All.Repos\OnePage.Source.prop" />
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<UseWindowsForms>true</UseWindowsForms>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<ApplicationIcon>Resources\appicon.ico</ApplicationIcon>
+	</PropertyGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\onepage.png" />
+	</ItemGroup>
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationIcon>Resources\appicon.ico</ApplicationIcon>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="Resources\onepage.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
+	</ItemGroup>
 
 	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
 	<ItemGroup Label="OnePageTransitiveSourceOverrides">
-		<ProjectReference
-			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithInterfaceSource)' == 'true'" />
-		<ProjectReference
-			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj"
-			Condition="'$(Configuration)' == 'Debug' And '$(OPDebugWithPortableMappableSource)' == 'true'" />
+		
+		
+	</ItemGroup>
+
+	<PropertyGroup Label="Workspace.DebugNuGet">
+		<Configurations>Debug;Release;DebugNuGet</Configurations>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'DebugNuGet'">
+		<DebugSymbols>true</DebugSymbols>
+		<Optimize>false</Optimize>
+		<DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
+		<DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
+		<ProjectReference Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" />
+		<ProjectReference Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj" />
 	</ItemGroup>
 </Project>

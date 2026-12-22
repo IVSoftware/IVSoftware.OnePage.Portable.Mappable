@@ -19,13 +19,11 @@ using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using StdOnePageXElementName = IVSoftware.OnePage.Portable.Interface.Mappable.Enums.StdOnePageXElementName;
 using XBoundExtensions = IVSoftware.Portable.Xml.Linq.XBoundObject.Extensions;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
-using System.Diagnostics;
 
 namespace IVSoftware.OnePage.Portable.Mappable
 {
 
-    [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitlyNotApproved), DebuggerDisplay("{DebuggerDisplay}")]
+    [JsonObject(MemberSerialization.OptIn), Agent(AgentGuidance.ExplicitlyNotApproved)]
     public abstract partial class OPMappableImpl
     : IOnePageMappable
     , IOnePagePortableContext
@@ -40,21 +38,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            var e = new InitializingXBAEventArgs(
-                    name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
-                    tag: this);
-            Framework.RaiseEvent(new FrameworkEventSender(this, FrameworkEvent.InitializingXBA), e);
-
-            // Rule #1: Suspending here is critical.
-            // Rule #2: Never forget Rule #1
-            if(string.IsNullOrEmpty(e.Text))
-            {
-                XOP.Add(new XBoundAttribute(e.Name, e.Tag));
-            }
-            else
-            {
-                XOP.Add(new XBoundAttribute(e.Name, e.Tag, e.Text!));
-            }
+            XOP.Add(XBA);
             if (platformContext is null)
             {                
                 if (Framework.RaiseEvent(this.AsFrameworkEventSender((Enum)FrameworkEvent.PreviewType), new PreviewTypeEventArgs(this)).BestPlatformContext is { } platformType)
@@ -210,8 +194,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         // Allocate the provisional identity once per construction, never on a property read.
         Enum _onePageId = null!;
 
-        protected virtual string DebuggerDisplay => OnePageId.ToFullKey();
-
         /// <summary>
         /// Getter fallback if null.
         /// </summary>
@@ -228,6 +210,20 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         Enum? _defaultOnePageId = null;
 
+        public virtual XBoundAttribute XBA
+        {
+            get
+            {
+                if (_xba is null)
+                {
+                    _xba = new XBoundAttribute(
+                        name: GetType().ToLowerCaseNameFromUpperCaseCharacters(),
+                        tag: this);
+                }
+                return _xba;
+            }
+        }
+        XBoundAttribute? _xba = null;
 
         public XElement XOP
         {
@@ -502,8 +498,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public PCIAuthorityDictionary PCIAuthorities { get; } = new();
 
         IOnePagePCIAuthorityDictionary IOnePagePortableContext.PCIAuthorities => PCIAuthorities;
-
-        XBoundAttribute IOnePageMappable.XBA => throw new NotImplementedException();
 
         /// <summary>
         /// Raises a local notification for a property owned by this instance.

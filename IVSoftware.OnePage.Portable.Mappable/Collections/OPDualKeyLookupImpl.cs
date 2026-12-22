@@ -1,13 +1,6 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
-using IVSoftware.OnePage.Portable.Mappable.Events;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
-using IVSoftware.Portable.Common.Exceptions;
-using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Collections;
@@ -25,72 +18,25 @@ public class OPDualKeyLookupImpl
     , IOnePageDualKeyLookup
     , IOnePageMappable
 {
-    public IOnePageMappable @base
-    {
-        get
-        {
-            if (_impl is null)
-            {
-                using (this.WithOnDispose(
-                    onInit: (sender, e) =>
-                    {
-                        Framework.FrameworkEventRaised += localOnFrameworkEvent;
-                    },
-                    onDispose: (sender, e) =>
-                    {
-                        Framework.FrameworkEventRaised -= localOnFrameworkEvent;
-                    }))
-                {
-                    _impl = new _OPDKLImpl_();
-                }
-                void localOnFrameworkEvent(object sender, EventArgs eUnk)
-                {
-                    if (
-                        sender is FrameworkEventSender fes
-                        && fes.Sender is _OPDKLImpl_
-                        && eUnk is InitializingXBAEventArgs e)
-                    {
-                        switch (fes.EventId)
-                        {
-                            case FrameworkEvent.InitializingXBA:
-                                e.Name = nameof(StdOnePageXAttributeName.opdkl);
-                                e.Tag = this;
-                                e.Text = $"[{typeof(OPDualKeyLookupImpl).Name}]";
-                                break;
-                        }
-                    }
-                }
-            }
-            return _impl;
-        }
-    }
-    IOnePageMappable? _impl = null;
+    private readonly IOnePageMappable _impl = new OPDKLImpl();
 
-    public Enum OnePageId 
-    { 
-        get => @base.OnePageId;
-        set => @base.OnePageId = value;
-    }
+    public Enum OnePageId { get => _impl.OnePageId; set => _impl.OnePageId = value; }
 
-    public XElement XOP => @base.XOP;
+    public XBoundAttribute XBA => _impl.XBA;
 
-    public XElement PXOP
-    {
-        get => @base.PXOP;
-        set => @base.PXOP = value;
-    }
+    public XElement XOP => _impl.XOP;
 
-    public IOnePageDualKeyLookup? DKL => @base.DKL;
+    public XElement PXOP { get => _impl.PXOP; set => _impl.PXOP = value; }
 
-    public Type? DerivedOnePageInterface => @base.DerivedOnePageInterface;
+    public IOnePageDualKeyLookup? DKL => _impl.DKL;
 
-    public IOnePagePortableContext PortableContext => @base.PortableContext;
+    public Type? DerivedOnePageInterface => _impl.DerivedOnePageInterface;
 
-    public IOnePagePlatformContext? PlatformContext => @base.PlatformContext;
+    public IOnePagePortableContext PortableContext => _impl.PortableContext;
 
-    XBoundAttribute IOnePageMappable.XBA => throw new NotImplementedException();
+    public IOnePagePlatformContext? PlatformContext => _impl.PlatformContext;
 
-    private class _OPDKLImpl_ : OPMappableImpl
+    private class OPDKLImpl : OPMappableImpl 
     {
         public override Enum DefaultOnePageId => OPDualKeyLookupID.Create.Auto();
     }
@@ -99,12 +45,12 @@ public class OPDualKeyLookupImpl
     {
         add
         {
-            @base.PropertyChanged += value;
+            _impl.PropertyChanged += value;
         }
 
         remove
         {
-            @base.PropertyChanged -= value;
+            _impl.PropertyChanged -= value;
         }
     }
 }
