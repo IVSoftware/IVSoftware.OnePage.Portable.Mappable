@@ -41,11 +41,33 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            // A headless Impl is valid when discovery finds no platform type.
+            if (platformContext is null)
+            {
+                var preview = PreviewTypeEventArgs.Raise(
+                    new FrameworkEventSender(this, FrameworkEvent.PreviewType),
+                    new PreviewTypeEventArgs(this));
+
+                if (preview.BestPlatformContext is { } platformType)
+                {
+                    if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
+                    {
+                        platformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
+                    }
+                    else
+                    {
+                        this.ThrowHard<MissingMethodException>(
+                            $"{platformType.FullName} requires a public constructor accepting IOnePagePortableContext.");
+                    }
+                }
+            }
+
+            // Both supplied and discovered peers reach this assignment.
+            // A headless implementation may have neither.
             if (platformContext is not null)
             {
                 PlatformContext = platformContext;
             }
+
             Framework.FrameworkEventRaised += OnFrameworkEvent;
             InitializeAsync()
                 .GetAwaiter()
