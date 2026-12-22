@@ -1,5 +1,41 @@
 # Gabriel's Mappable field guide
 
+## Current sandbox package lifecycle — December 22, 2026
+
+The repaired NavSearchBar sandbox uses **DebugNuGet**, with published
+Portable Interface **1.0.0-beta.10**, Portable Mappable **1.0.0-beta.6**, and
+MAUI Mappable **1.0.0-beta.0**. Debug and Release retain their explicit reference
+selections. The NavSearchBar app consumes the actual packages; separately
+maintained Mappable source is not substituted into its package graph.
+
+Use the selected Interface package's `tools/snippets/one-page.snippet` and
+the selected package contracts. The old constructor pattern that calls
+`XOP.SetBoundAttributeValue(this, ...)` is obsolete. Put portable setup in
+`InitializeAsync`, awaiting `base.InitializeAsync()` before dependent setup.
+Callers await `Ready` before model admission or dependent use. Platform
+laterals routinely forward `public Task Ready => PortableContext.Ready;`.
+Keep default identities stable for the lifetime of each instance.
+
+`AsTolerantPlatformContext` follows an existing attachment; it does not create
+one. Before composing a portable-first child into MAUI, resolve its selected
+platform peer through published `PreviewType` arbitration and retain the same
+portable owner. Native appearance code then follows that attached peer.
+Keep the existing controls, composition, styles and operation ownership.
+
+The maintained source lookup's `Remove(Enum)` and `Remove(XElement)` are explicit
+placeholders: `NotImplementedException` is inside `#if DEBUG`; other builds
+return `false` without claiming removal. These source-only placeholders do not
+modify the immutable published beta.6 package.
+
+Guard optional OnePage workspace imports with `Condition="Exists('the same
+Project path')"`, including imports inside forwarding props files. Preserve
+other import conditions, explicit source selections and required SDK imports.
+
+For this sandbox, current verification is in
+`verification/package-cutover-20261222/README.md` in the NavSearchBar repository.
+Earlier notes below retain historical API spellings and evidence; this section
+governs the current repaired sandbox's package selection and lifecycle.
+
 Updated December 12, 2026. This is an agent working guide, also included in the
 NuGet. It supplements developer instructions; it does not grant permission to
 edit protected declarations, change architecture, publish or change Git state.
