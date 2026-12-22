@@ -1,5 +1,31 @@
 # Release notes
 
+## 1.0.0-beta.6
+
+- **Await portable initialization.** `OPMappableImpl.Ready` gives startup code an
+  explicit point to await before using an initialized component. For a component
+  generated from `opportable`:
+
+  ```csharp
+  var component = new OPStatusViewImpl();
+  await component.Ready;
+  ```
+
+- Correct startup timing: the readiness task is available throughout construction
+  and is signaled after the component's `InitializeAsync` work finishes.
+- Improve Genesis synchronization as model nodes and bound objects join the
+  framework. Identity arbitration and scoped dual-key lookup updates keep the
+  selected OPID and its XOP lookup coordinated.
+- Preserve composed dictionary self-binding through the public
+  `OPDualKeyLookupImpl` owner after its inner initialization is ready.
+- Retain Interface `1.0.0-beta.9` and XBoundObject `2.1.3-beta.0`. Interface
+  continues to own the canonical snippets and manual installer.
+
+Verification for this preparation covers version metadata, project XML and
+documentation. Build, test and signed-package verification remain separate;
+historical results below apply to their recorded increments. Beta releases
+provide no stable API guarantee; publication remains a separate step.
+
 ## 1.0.0-beta.5 — prepared December 20, 2026
 
 - Depend on published `IVSoftware.OnePage.Portable.Interface` `1.0.0-beta.9`

@@ -1,6 +1,6 @@
 # IVSoftware.OnePage.Portable.Mappable
 
-Prepared package version: `1.0.0-beta.5`.
+Prepared package version: `1.0.0-beta.6`.
 
 OnePage starts with portable behavior. Declarative enums identify components and
 describe their relationships; XBoundObject binds the live object instances to an
@@ -11,6 +11,12 @@ The portable peer retains identity, model participation and shared behavior.
 An optional platform lateral retains its native inheritance, and the application
 keeps its own BindingContext. Portable-only operation remains useful before a UI
 exists.
+
+**New in beta.6:** await a component's portable initialization with
+`await component.Ready` before continuing startup work that depends on it.
+Genesis also improves synchronization between component identities and scoped
+lookups. See [awaiting initialization](IVSoftware.OnePage.Portable.Mappable/ReadMe.md#await-component-initialization)
+for a short example.
 
 ## For coding agents
 
@@ -38,7 +44,7 @@ A consuming repository does not need its own AGENTS.md to find this guidance.
 
 Interface beta.9 carries these in `tools/snippets/one-page.snippet`, alongside
 `opsvp`, `oplfx`, and `opregionendregion`, and supplies the manual
-`tools/Install-IVSSnippets.ps1` installer. Mappable beta.5 excludes its historical
+`tools/Install-IVSSnippets.ps1` installer. Mappable excludes its historical
 snippet copies from the package.
 
 Use the same component name in the paired opportable/opmaui expansions, without the `OP`, `IOnePage`
@@ -73,7 +79,7 @@ the Codex sandbox, so this run does not establish a full-suite pass. See
 [the cutover validation](verification/MAPPABLE-INTERFACE-BETA5-VALIDATION.md).
 Signed Release/package generation and platform app runtime remain separate.
 
-[Release notes](RELEASE-NOTES.md) describe the prepared beta.5 changes. Local source
+[Release notes](RELEASE-NOTES.md) describe the prepared beta.6 changes. Local source
 and verification do not establish NuGet publication.
 
 The older [OnePage tenets](README/tenets-anyone.md) and

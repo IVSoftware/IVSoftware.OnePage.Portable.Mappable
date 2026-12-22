@@ -21,7 +21,7 @@ Within that root, inspect:
 - ivsoftware.onepage.maui.mappable/<selected-version>/AGENT.README.md
 
 Interface owns the curated opportable, opmaui, opxbvp, opbvp, opsvp, oplfx and
-opregionendregion snippets and the manual installer. Mappable beta.5 excludes its
+opregionendregion snippets and the manual installer. Mappable excludes its
 historical opportable/bvp files from the package. Use the Interface bundle for
 new components; older companion packages can contain conflicting shortcuts.
 opplatform is retired. Do not invent a missing companion template. If only
@@ -94,6 +94,18 @@ exposes its completion. It leaves
 the application's component behavior in a partial class. Keep portable code free
 of MAUI types and platform dependencies. Put application configuration enums
 together in the app's existing Enums.cs.
+
+## Await portable initialization
+
+For beta.6, use `await component.Ready` before startup work that requires the
+component's portable initialization and self-binding. The readiness task is
+available throughout `OPMappableImpl` construction; returning from the constructor
+alone does not establish completion of an asynchronous `InitializeAsync` override.
+
+Keep readiness with the actual owner. `OPDualKeyLookupImpl.Ready` includes
+waiting for its inner mappable and binding the outer dictionary. Await that
+public task when the dictionary's binding is required. Native handler, layout
+and rendering readiness remain with the platform lifecycle.
 
 ## Follow the two construction paths
 

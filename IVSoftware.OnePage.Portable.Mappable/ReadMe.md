@@ -20,24 +20,17 @@
 
 # IVSoftware.OnePage.Portable.Mappable
 
-Prepared package version: `1.0.0-beta.5`. Depends on Interface `1.0.0-beta.9`.
-
-Enum-first discovery uses `new PreviewTypeEventArgs(opid)` and the existing
-PreviewType arbitration before construction. Typed `[OnePageType<T>]` declarations
-come from `Interface.Mappable.Attributes`; original `[OnePage<T>]` declarations
-remain supported. Unilateral names and plural requirements stay unresolved in
-this release; ordered-candidate metadata is compiled out.
-
-`OPMappableImpl.DKL` has virtual public get/set accessors and retains an
-`IOnePageDualKeyLookup`. Assignments notify on change; an unset value keeps the
-existing lazy ancestor lookup. Scope owners can override or provision a retained
-provider. `Ready` exposes initialization; the base initialization hook owns
-self-binding. The curated snippets and their installer ship in Interface.
+Prepared package version: `1.0.0-beta.6`. Depends on Interface `1.0.0-beta.9`.
 
 Build the behavior first, and let the native UI be its presentation.
 OnePage gives a component a portable home through `OPMappableImpl`, so identity,
 model participation and shared behavior can be developed and tested without a
 platform control.
+
+**New in beta.6:** portable component initialization can be awaited through
+`Ready`, so startup code can wait for the component before continuing.
+Genesis also improves synchronization between component identities and scoped
+lookups as objects join the model.
 
 ## For coding agents
 
@@ -71,13 +64,27 @@ A consuming repository does not need its own AGENTS.md to find this guidance.
 model node. The XML is an inspectable graph with live bindings: saving XML text
 alone does not serialize or reconstruct those runtime object instances.
 
+## Await component initialization
+
+Every component derived from `OPMappableImpl` exposes a `Ready` task. Await it
+before work that depends on the component's portable initialization:
+
+```csharp
+var component = new OPStatusViewImpl();
+await component.Ready;
+```
+
+`OPStatusViewImpl` is the example component generated from `opportable` below.
+`Ready` is available during construction and signals the completion of the
+component's `InitializeAsync` work, including the base self-binding step.
+
 ## Canonical snippets
 
 **IVSoftware.OnePage.Portable.Interface 1.0.0-beta.9** supplies the curated
 `tools/snippets/one-page.snippet` bundle: `opportable`, `opmaui`, `opxbvp`,
 `opbvp`, `opsvp`, `oplfx`, and `opregionendregion`. `opbvp` is the observable
 property scaffold with a backing field, equality guard, and `OnPropertyChanged()`.
-Mappable beta.5 excludes its older `opportable` and `bvp` copies from the package.
+Mappable excludes its older `opportable` and `bvp` copies from the package.
 
 Interface also provides `tools/Install-IVSSnippets.ps1` to discover locally
 restored IVSoftware snippets and install them into Visual Studio. See its README
@@ -117,6 +124,12 @@ belong to `IVSoftware.OnePage.Portable.Mappable` and its implementation namespac
 The canonical `StdOnePageXAttributeName` and `StdOnePageXElementName` enums now
 come from `IVSoftware.OnePage.Portable.Interface.Mappable.Enums`.
 
+Enum-first discovery uses `new PreviewTypeEventArgs(opid)` and the existing
+PreviewType arbitration before construction. Typed `[OnePageType<T>]` declarations
+come from `Interface.Mappable.Attributes`; original `[OnePage<T>]` declarations
+remain supported. Unilateral names and plural requirements stay unresolved in
+this release; ordered-candidate metadata is compiled out.
+
 Discovery inspects declarations and implemented component contracts using Common's
 type inventory. A unique candidate can fill each role; ambiguity remains visible
 for the application's `Framework.PreviewType` arbitration. A platform assembly
@@ -129,7 +142,12 @@ type can represent either lateral. The tolerant helper returns the supplied
 endpoint when no platform peer is available. The insistent helper rejects an
 unresolved platform peer. No InterfaceOnly marker or custom analyzer is packaged.
 
+`OPMappableImpl.DKL` has virtual public get/set accessors and retains an
+`IOnePageDualKeyLookup`. Assignments notify on change; an unset value keeps the
+existing lazy ancestor lookup. Scope owners can override or provision a retained
+provider.
+
 See the packaged `AGENT.README.md` for the implementation field guide and
-`RELEASE-NOTES.md` for the prepared beta.5 changes and verification limits.
+`RELEASE-NOTES.md` for the prepared beta.6 changes and verification limits.
 The additional `README/` pages preserve historical architectural context;
 their older API examples require reconciliation with the current contracts.
