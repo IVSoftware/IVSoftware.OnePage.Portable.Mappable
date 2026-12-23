@@ -59,7 +59,7 @@ records construction order, ownership, model admission and source anchors.
 ## Source and verification
 
 Keep Portable Mappable and MAUI Mappable as sibling checkouts. Consume the
-published IVSoftware.OnePage.Portable.Interface 1.0.0-rc.0 package. Its contracts
+published IVSoftware.OnePage.Portable.Interface 1.0.0-rc.1 package. Its contracts
 live in `IVSoftware.OnePage.Portable.Interface.Mappable`; the implementation lives
 in `IVSoftware.OnePage.Portable.Mappable`. The portable library has no MAUI dependency.
 

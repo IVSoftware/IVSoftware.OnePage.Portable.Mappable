@@ -18,5 +18,16 @@ public enum AgentSkill
         "Subscribe to Framework.PreviewType before construction to resolve an ambiguous or missing choice in the application.",
         "The selected type needs a public constructor accepting IOnePagePortableContext. Retain that same portable instance.",
         "Headless operation is valid when no platform peer is selected.")]
-    PlatformPeerDiscovery
+    PlatformPeerDiscovery,
+
+    /// <summary>
+    /// Distinguishes attaching a platform peer from promoting an existing XML binding.
+    /// </summary>
+    [AgentSkillAttribute<AgentSkill>(AgentSkill.BindingPromotion,
+        "A supplied platform peer can become the binding Tag during self-binding.",
+        "Portable-first construction self-binds before discovery. Attaching a peer later preserves the portable Tag.",
+        "Use PlatformContext to reach the peer without changing the binding. Portable consumers may still look up the implementation by Tag.",
+        "When a platform Tag is required, call WithPreferredContext on the existing binding after attachment. It promotes that binding in place.",
+        "Inspect Tag for the live object. The XML value can still name the original implementation.")]
+    BindingPromotion
 }

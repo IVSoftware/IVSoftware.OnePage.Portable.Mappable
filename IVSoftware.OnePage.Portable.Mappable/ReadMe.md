@@ -20,7 +20,7 @@
 
 # IVSoftware.OnePage.Portable.Mappable
 
-Prepared package version: `1.0.0-beta.6`. Depends on Interface `1.0.0-rc.0`.
+Prepared package version: `1.0.0-beta.6`. Depends on Interface `1.0.0-rc.1`.
 
 Build the behavior first, and let the native UI be its presentation.
 OnePage gives a component a portable home through `OPMappableImpl`, so identity,

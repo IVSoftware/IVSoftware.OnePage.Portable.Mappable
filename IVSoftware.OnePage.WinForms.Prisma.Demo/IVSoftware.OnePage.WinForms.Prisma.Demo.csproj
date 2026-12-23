@@ -54,7 +54,7 @@
 		Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
-			Version="1.0.0-rc.0" />
+			Version="1.0.0-rc.1" />
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Mappable"
 			Version="1.0.0-beta.6" />
@@ -64,7 +64,7 @@
 		Condition="'$(Configuration)' == 'DebugNuGet'">
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
-			Version="1.0.0-rc.0" />
+			Version="1.0.0-rc.1" />
 		<ProjectReference
 			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj" />
 	</ItemGroup>

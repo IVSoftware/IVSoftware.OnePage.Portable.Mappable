@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
 using IVSoftware.OnePage.Portable.Interface.Mappable.PCI;
+using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
@@ -21,14 +22,14 @@ public sealed class Nemesis_MappableLifecycleTests
     public void BothConstructionDirectionsRetainTheOriginalPortableOwnerAndBoundAttribute()
     {
         var platformFirst = new NemesisPlatformLateral();
-        AssertPair(platformFirst.PortableContext, platformFirst);
+        AssertPair(platformFirst.PortableContext, platformFirst, platformSupplied: true);
         var portableFirst = new NemesisPlatformLateralImpl();
         Assert.IsInstanceOfType<NemesisPlatformLateral>(portableFirst.PlatformContext);
-        AssertPair(portableFirst, (NemesisPlatformLateral)portableFirst.PlatformContext);
+        AssertPair(portableFirst, (NemesisPlatformLateral)portableFirst.PlatformContext, platformSupplied: false);
         Assert.AreNotSame(platformFirst.PortableContext, portableFirst);
         Assert.AreNotSame(platformFirst.XOP, portableFirst.XOP);
 
-        static void AssertPair(OPMappableImpl portable, NemesisPlatformLateral platform)
+        static void AssertPair(OPMappableImpl portable, NemesisPlatformLateral platform, bool platformSupplied)
         {
             Assert.AreSame(portable, portable.PortableContext);
             Assert.AreSame(portable, platform.PortableContext);
@@ -38,7 +39,21 @@ public sealed class Nemesis_MappableLifecycleTests
             Assert.IsNotNull(binding);
             Assert.AreSame(binding, platform.ReverseLookupXBA());
             Assert.AreSame(binding, portable.XOP.Attribute(binding.Name));
-            Assert.AreSame(platform, binding.Tag, "Provisioning must upgrade the same binding in place.");
+            if (platformSupplied)
+            {
+                Assert.AreSame(platform, binding.Tag);
+            }
+            else
+            {
+                Assert.AreSame(portable, binding.Tag);
+            }
+
+            Assert.AreSame(binding, binding.WithPreferredContext(out var result));
+            Assert.AreEqual(platformSupplied
+                ? UpgradeContextResult.PlatformContextAlreadyFound
+                : UpgradeContextResult.UpgradedToPlatformContext, result);
+            Assert.AreSame(platform, binding.Tag);
+            Assert.AreSame(binding, portable.ReverseLookupXBA());
         }
     }
 
@@ -128,12 +143,19 @@ public sealed class Nemesis_MappableLifecycleTests
         Assert.AreSame(portable, platform.PortableContext);
         Assert.AreSame(node, portable.XOP);
         Assert.AreSame(binding, portable.ReverseLookupXBA());
-        Assert.AreSame(platform, binding.Tag);
+        Assert.AreSame(portable, binding.Tag);
+        Assert.AreSame(binding, platform.ReverseLookupXBA());
         Assert.AreEqual((Enum)HeadlessIdentity.Component, portable.OnePageId);
         CollectionAssert.AreEqual(new[] { nameof(portable.PlatformContext), nameof(portable.OnePageId) }, changes);
         changes.Clear();
         ((IOnePagePortableContext)portable).PlatformContext = platform;
         Assert.IsEmpty(changes, "Reaffirmation must not replay the drained queue.");
+        Assert.AreSame(portable, binding.Tag);
+
+        Assert.AreSame(binding, binding.WithPreferredContext(out var result));
+        Assert.AreEqual(UpgradeContextResult.UpgradedToPlatformContext, result);
+        Assert.AreSame(platform, binding.Tag);
+        Assert.AreSame(binding, portable.ReverseLookupXBA());
     }
 
     private enum HeadlessIdentity { Component }

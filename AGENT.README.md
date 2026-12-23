@@ -114,7 +114,9 @@ and rendering readiness remain with the platform lifecycle.
 ## Follow the two construction paths
 
 Start with `IVSoftware.OnePage.Portable.Mappable.AgentSkill.PlatformPeerDiscovery`.
-Read its enum field through `AgentSkillAttribute` to get the guidance from the DLL.
+For the difference between attaching a peer and changing the Tag of an XML binding,
+see `AgentSkill.BindingPromotion`. Read both enum fields through `AgentSkillAttribute`
+to get the guidance from the DLL.
 
 **Platform first.** The native constructor creates `new OPNameImpl(this)`.
 The portable component retains the supplied peer and skips discovery.
