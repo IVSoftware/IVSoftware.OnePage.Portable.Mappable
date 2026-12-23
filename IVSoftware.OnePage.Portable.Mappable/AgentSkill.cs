@@ -49,5 +49,14 @@ public enum AgentSkill
         "With only automatic IDs, prefer the current bound ID, then the first available candidate.",
         "Exercise both join orders. Attach a prebound XOP to Framework.Model or add a bound attribute to an attached XOP.",
         "Verify XOP.ToOPID() and the OnePageId of each participant separately. A changed XML snapshot alone cannot establish distribution.")]
-    GenesisIdentityArbitration
+    GenesisIdentityArbitration,
+
+    /// <summary>
+    /// Distinguishes identity distribution on a detached component from indexing at admission.
+    /// </summary>
+    [AgentSkillAttribute<AgentSkill>(AgentSkill.GenesisBeforeAdmission,
+        "Use the self-bound XOP of a component to exercise Genesis before admission. A plain XElement lacks the component bootstrap subscription.",
+        "When a declared peer joins that detached XOP, check the winning OPID on the node and both participants while the receiving lookup is still empty.",
+        "Add the same XOP to the attached deck. Verify the winning ID resolves to that exact node and the superseded automatic ID has no entry.")]
+    GenesisBeforeAdmission
 }

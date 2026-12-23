@@ -224,7 +224,9 @@ back to the same portable owner. XML text does not preserve that live tag.
 Use `AgentSkill.AutomaticAttributeNaming` when binding a component to an XOP.
 Use `AgentSkill.GenesisIdentityArbitration` to trace which OPID wins and check
 whether each bound component reports it. Inspect the live participants as well
-as the XML in both join orders.
+as the XML in both join orders. See `AgentSkill.GenesisBeforeAdmission` for
+how a self-bound XOP can distribute identity while detached, before the receiving
+deck indexes it.
 
 For deterministic Genesis scenarios, mark the test `[DoNotParallelize]` and use
 `using var te = this.OnePageTestableEpoch();`. Keep the typed handle. Its
