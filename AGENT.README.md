@@ -111,6 +111,33 @@ waiting for its inner mappable and binding the outer dictionary. Await that
 public task when the dictionary's binding is required. Native handler, layout
 and rendering readiness remain with the platform lifecycle.
 
+## Staging code-style skills
+
+`IVSoftware.OnePage.Portable.Mappable.Agent.Staged.IVSCodeStyleAgentSkill`
+demonstrates its own `StagePendingInterfaceSkills` convention. While the released
+Interface lacks a skill, keep the typed lesson in the consuming package under
+the intended namespace plus `.Staged`.
+
+Use `ResolveStagedAmbiguity` when a failed build reports an ambiguous reference
+such as CS0104 involving `.Staged`. Check whether the upstream declaration has
+shipped and compare both contracts, behavior, enum values and guidance. Avoid
+masking the conflict with an alias. Once all supported consumers can use the
+canonical declaration, migrate references, retire the redundant definition and
+unused imports, and verify both source and NuGet builds. Otherwise preserve the
+staged declaration and report the compatibility gap.
+
+`NamedAssertionArguments` is demonstrated by `TestClass_Genesis` in the Maui.Mappable
+repository. Group checks by the action they verify. Give each argument its own
+indented line and align the closing delimiter with the assertion.
+
+```csharp
+Assert.AreEqual(
+    expected: 0,
+    actual: modifications,
+    message: "An identical mapping must not request replacement."
+);
+```
+
 ## Follow the two construction paths
 
 Start with `IVSoftware.OnePage.Portable.Mappable.AgentSkill.PlatformPeerDiscovery`.
