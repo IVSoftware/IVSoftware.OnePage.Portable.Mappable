@@ -154,7 +154,5 @@
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Mappable"
 			Version="1.0.0-rc.0" />
-		<ProjectReference
-			Include="..\..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj" />
 	</ItemGroup>
 </Project>
