@@ -41,7 +41,14 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            if (platformContext is null)
+            if (platformContext is not null)
+            {
+                PlatformContext = platformContext;
+            }
+            Framework.FrameworkEventRaised += OnFrameworkEvent;
+            var initialization = InitializeAsync();
+
+            if (PlatformContext is null)
             {
                 var preview = PreviewTypeEventArgs.Raise(
                     new FrameworkEventSender(this, FrameworkEvent.PreviewType),
@@ -51,7 +58,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
                     {
-                        platformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
+                        PlatformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
                     }
                     else
                     {
@@ -61,15 +68,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
             }
 
-            // Both supplied and discovered peers reach this assignment.
-            // A headless implementation may have neither.
-            if (platformContext is not null)
-            {
-                PlatformContext = platformContext;
-            }
-
-            Framework.FrameworkEventRaised += OnFrameworkEvent;
-            InitializeAsync()
+            initialization
                 .GetAwaiter()
                 .OnCompleted(() => _tcsReady.TrySetResult(new()));
         }
