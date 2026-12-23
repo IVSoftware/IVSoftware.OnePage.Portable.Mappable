@@ -29,5 +29,25 @@ public enum AgentSkill
         "Use PlatformContext to reach the peer without changing the binding. Portable consumers may still look up the implementation by Tag.",
         "When a platform Tag is required, call WithPreferredContext on the existing binding after attachment. It promotes that binding in place.",
         "Inspect Tag for the live object. The XML value can still name the original implementation.")]
-    BindingPromotion
+    BindingPromotion,
+
+    /// <summary>
+    /// Derives a bound attribute name from the component type.
+    /// </summary>
+    [AgentSkillAttribute<AgentSkill>(AgentSkill.AutomaticAttributeNaming,
+        "WithSelfBind derives the name by default. For SetBoundAttributeValue use name: component.GetType().ToLowerCaseNameFromUpperCaseCharacters().",
+        "The default strips a terminal Impl and lowercases the uppercase letters. OPButtonImpl yields opb and OPTViewImpl yields optv.",
+        "Honor explicit contract names. Check for collisions when multiple types share initials.")]
+    AutomaticAttributeNaming,
+
+    /// <summary>
+    /// Explains how Genesis selects an OPID and how to verify its distribution.
+    /// </summary>
+    [AgentSkillAttribute<AgentSkill>(AgentSkill.GenesisIdentityArbitration,
+        "Allocate a default Auto() identity once per instance. The counter is shared across enum types. Use IsAuto() to recognize automatic IDs.",
+        "Check the bound XOP identity and the OnePageId of each bound mappable. A single distinct declared ID wins over automatic IDs. Distinct declarations conflict.",
+        "With only automatic IDs, prefer the current bound ID, then the first available candidate.",
+        "Exercise both join orders. Attach a prebound XOP to Framework.Model or add a bound attribute to an attached XOP.",
+        "Verify XOP.ToOPID() and the OnePageId of each participant separately. A changed XML snapshot alone cannot establish distribution.")]
+    GenesisIdentityArbitration
 }

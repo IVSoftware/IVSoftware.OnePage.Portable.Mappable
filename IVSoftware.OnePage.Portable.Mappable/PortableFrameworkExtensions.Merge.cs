@@ -253,36 +253,45 @@ public static partial class PortableFrameworkExtensions
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
     public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, IOnePageDualKeyLookup? dkl)
     {
-        if(xop.ToOPID() is { } opidCurrent)
+        if (opidBest is null)
         {
-            if (opidBest?.IsAuto() == false)
-            {
-                // Upgrade to any opid that is !IsAuto();
-                xop
-                    .WithBoundOPID(opidBest)
-                    .SortAttributes<StdOnePageXAttributeName>();
-            }
+#if DEBUG
+            dkl?.ThrowHard<NotSupportedException>("DKL does not allow removing keys.");
+#endif
+            return;
         }
-        else
+
+        bool declared = !opidBest.IsAuto();
+        if (xop.ToOPID() is null || declared)
         {
-            // Initialize to any opid regardless of IsAuto();
+            // An automatic ID can initialize a node. Only a declaration can replace it.
             xop
                 .WithBoundOPID(opidBest)
                 .SortAttributes<StdOnePageXAttributeName>();
         }
 
-        if(dkl is not null)
+        if (declared && Equals(xop.ToOPID(), opidBest))
         {
-            if(opidBest is null)
+            // A setter can reorder attributes and raise notifications. Snapshot the
+            // participants, then check each live identity before assigning it.
+            var participants = xop.Attributes()
+                .OfType<XBoundAttribute>()
+                .Select(attribute => attribute.Tag)
+                .OfType<IOnePageMappable>()
+                .ToArray();
+
+            foreach (var participant in participants)
             {
-#if DEBUG
-                dkl.ThrowHard<NotSupportedException>("DKL does not allow removing keys.");
-#endif
+                if (participant.OnePageId.IsAuto())
+                {
+                    participant.OnePageId = opidBest;
+                }
             }
-            else
-            {
-                dkl[opidBest] = xop;
-            }
+        }
+
+        if (dkl is not null)
+        {
+            dkl[opidBest] = xop;
         }
     }
 

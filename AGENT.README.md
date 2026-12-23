@@ -219,6 +219,24 @@ bound attribute. Interface beta.9 removed the XBA property from IOnePageMappable
 The bound attribute's tag can expose the platform lateral while that lateral forwards
 back to the same portable owner. XML text does not preserve that live tag.
 
+### Naming and identity during Genesis
+
+Use `AgentSkill.AutomaticAttributeNaming` when binding a component to an XOP.
+Use `AgentSkill.GenesisIdentityArbitration` to trace which OPID wins and check
+whether each bound component reports it. Inspect the live participants as well
+as the XML in both join orders.
+
+For deterministic Genesis scenarios, mark the test `[DoNotParallelize]` and use
+`using var te = this.OnePageTestableEpoch();`. Keep the typed handle. Its
+`te.ResetEpoch();` restarts GUIDs, timestamps and the shared OnePage ID sequence
+at their initial values. The first automatic ID is `0x10000000`. A plain
+`TestableEpoch()` controls only GUIDs and timestamps.
+
+Reset leaves the model intact. Before reusing IDs, retire the previous fixture
+and its lookups. If the test owns the entire model, clear its contents with
+`Framework.Model.RemoveAll();` and rebuild the fixture after reset. Disposal
+resumes ordinary ID allocation where it left off.
+
 ### Self-binding by composition
 
 When a private mappable supplies the XOP for a public owner, let the owner
