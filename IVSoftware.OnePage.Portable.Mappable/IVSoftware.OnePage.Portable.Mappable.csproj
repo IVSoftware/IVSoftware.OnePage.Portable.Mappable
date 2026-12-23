@@ -176,7 +176,7 @@
 		Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
-			Version="1.0.0-beta.10" />
+			Version="1.0.0-rc.0" />
 		<PackageReference
 			Include="IVSoftware.Portable.Common"
 			Version="1.1.2" />
@@ -201,7 +201,7 @@
 		Condition="'$(Configuration)' == 'DebugNuGet'">
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
-			Version="1.0.0-beta.10" />
+			Version="1.0.0-rc.0" />
 		<PackageReference
 			Include="IVSoftware.Portable.Common"
 			Version="1.1.2" />
