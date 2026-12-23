@@ -37,15 +37,15 @@ A consuming repository does not need its own AGENTS.md to find this guidance.
 
 | Shortcut | Package | Produces |
 | --- | --- | --- |
-| `opportable` | IVSoftware.OnePage.Portable.Interface | `IOnePageName` and `OPNameImpl` |
-| `opbvp` | IVSoftware.OnePage.Portable.Interface | A portable property, backing field, equality guard, and `OnPropertyChanged()` |
-| `opmaui` | IVSoftware.OnePage.Portable.Interface | The matching native `OPName` lateral |
-| `opxbvp` | IVSoftware.OnePage.Portable.Interface | A two-way `BindableProperty` declaration |
+| `opportable` | IVSoftware.OnePage.Portable.Mappable | `IOnePageName` and `OPNameImpl` |
+| `opbvp` | IVSoftware.OnePage.Portable.Mappable | A portable property, backing field, equality guard, and `OnPropertyChanged()` |
+| `opmaui` | IVSoftware.OnePage.Maui.Mappable | The matching native `OPName` lateral |
+| `opxbvp` | IVSoftware.OnePage.Maui.Mappable | A two-way `BindableProperty` declaration |
 
-Interface beta.9 carries these in `tools/snippets/one-page.snippet`, alongside
-`opsvp`, `oplfx`, and `opregionendregion`, and supplies the manual
-`tools/Install-IVSSnippets.ps1` installer. Mappable excludes its historical
-snippet copies from the package.
+Portable.Mappable supplies `snippets/opportable.snippet` and the helper bundle
+`snippets/one-page.snippet` with `opbvp`, `opsvp`, `oplfx` and `opregionendregion`.
+Maui.Mappable supplies `snippets/opmaui.snippet` and `snippets/opxbvp.snippet`.
+Interface supplies `tools/Install-IVSSnippets.ps1` for manual installation.
 
 Use the same component name in the paired opportable/opmaui expansions, without the `OP`, `IOnePage`
 or `Impl` parts. These are the canonical starting templates for new portable/MAUI
@@ -59,7 +59,7 @@ records construction order, ownership, model admission and source anchors.
 ## Source and verification
 
 Keep Portable Mappable and MAUI Mappable as sibling checkouts. Consume the
-published IVSoftware.OnePage.Portable.Interface 1.0.0-beta.9 package. Its contracts
+published IVSoftware.OnePage.Portable.Interface 1.0.0-rc.0 package. Its contracts
 live in `IVSoftware.OnePage.Portable.Interface.Mappable`; the implementation lives
 in `IVSoftware.OnePage.Portable.Mappable`. The portable library has no MAUI dependency.
 

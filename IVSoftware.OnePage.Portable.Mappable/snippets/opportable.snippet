@@ -1,65 +1,69 @@
-<?xml version="1.0" encoding="utf-8"?><CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet"><CodeSnippet Format="1.0.0">
-		<Header>
-			<Title>OnePagePortableContext</Title>
-			<Author>IVSoftware,LLC</Author>
-			<Shortcut>opportable</Shortcut>
-		</Header>
-		<Snippet>
-			<Imports>
-				<Import>
-					<Namespace>System</Namespace>
-				</Import>
-				<Import>
-					<Namespace>System.ComponentModel</Namespace>
-				</Import>
-				<Import>
-					<Namespace>IVSoftware.OnePage.Portable.Interface.Mappable.Attributes</Namespace>
-				</Import>
-				<Import>
-					<Namespace>IVSoftware.OnePage.Portable.Mappable</Namespace>
-				</Import>
-				<Import>
-					<Namespace>IVSoftware.OnePage.Portable.Interface.Mappable</Namespace>
-				</Import>
-				<Import>
-					<Namespace>IVSoftware.OnePage.Portable.Interface.Mappable.PCI</Namespace>
-				</Import>
-				<Import>
-					<Namespace>IVSoftware.Portable.Xml.Linq</Namespace>
-				</Import>
-				<Import>
-					<Namespace>IVSoftware.Portable.Xml.Linq.XBoundObject</Namespace>
-				</Import>
-			<Import><Namespace>IVSoftware.Portable.Common.Attributes</Namespace></Import></Imports>
-			<Declarations>
-				<Literal>
-					<ID>name</ID>
-					<ToolTip>Component name without OP, IOnePage, or Impl; use the same name in opmaui.</ToolTip>
-					<Default>Name</Default>
-				</Literal>
-				<Literal>
-					<ID>contract</ID>
-					<ToolTip>Shared component contract derived from IOnePageMappable.</ToolTip>
-					<Default>IOnePageMappable</Default>
-				</Literal>
-			</Declarations>
-			<Code Language="CSharp">
-				<![CDATA[public enum OP$name$Id { Create, }
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>OnePagePortableContext</Title>
+      <Author>IVSoftware,LLC</Author>
+      <Shortcut>opportable</Shortcut>
+    </Header>
+    <Snippet>
+      <Imports>
+        <Import>
+          <Namespace>System</Namespace>
+        </Import>
+        <Import>
+          <Namespace>System.ComponentModel</Namespace>
+        </Import>
+        <Import>
+          <Namespace>System.Threading.Tasks</Namespace>
+        </Import>
+        <Import>
+          <Namespace>IVSoftware.OnePage.Portable.Interface.Mappable.Attributes</Namespace>
+        </Import>
+        <Import>
+          <Namespace>IVSoftware.OnePage.Portable.Mappable</Namespace>
+        </Import>
+        <Import>
+          <Namespace>IVSoftware.OnePage.Portable.Interface.Mappable</Namespace>
+        </Import>
+        <Import>
+          <Namespace>IVSoftware.OnePage.Portable.Interface.Mappable.PCI</Namespace>
+        </Import>
+        <Import>
+          <Namespace>IVSoftware.Portable.Xml.Linq</Namespace>
+        </Import>
+        <Import>
+          <Namespace>IVSoftware.Portable.Xml.Linq.XBoundObject</Namespace>
+        </Import>
+      </Imports>
+      <Declarations>
+        <Literal>
+          <ID>name</ID>
+          <ToolTip>Component name without OP, IOnePage, or Impl; use the same name in opmaui.</ToolTip>
+          <Default>Name</Default>
+        </Literal>
+        <Literal>
+          <ID>contract</ID>
+          <ToolTip>Shared component contract derived from IOnePageMappable.</ToolTip>
+          <Default>IOnePageMappable</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="CSharp"><![CDATA[public enum OP$name$Id { Create, }
 
     public interface IOnePage$name$
     : $contract$
     { }
-	
+
 	[OnePageSnippetGuidance("Recommended: Copy to a separate file to implement the specialized interface.")]
     partial class OP$name$Impl
-	: IOnePage$name$ 
-    { }    
+	: IOnePage$name$
+    { }
 
     /// <summary>
     /// Owns this component's portable behavior through the shared mappable base.
     /// </summary>
 	[Agent(AgentGuidance.ExplicitlyNotApproved)]
-    public partial class OP$name$Impl 
+    public partial class OP$name$Impl
 	: OPMappableImpl
 	, IOnePagePortableContext
     {
@@ -70,21 +74,31 @@
 
         /// <summary>
         /// Retains the supplied platform peer without discovering another.
-        /// </summary>		
+        /// </summary>
         [Agent(AgentGuidance.ExplicitlyNotApproved)]
         public OP$name$Impl(IOnePagePlatformContext? platformContext)
             : base(platformContext)
-        {
-            if (
-                this.GetDerivedIMappable() 
-                is { IsInterface: true } type
-                && type == typeof(IOnePage$name$))
-            {
-                XOP.SetBoundAttributeValue(this, "$name$".ToLower());
-            }
-        }
-		
+        { }
+
         /// <summary>
+        /// Customization hook - defer, cancel, or customize self-binding of XBoundAttribute.
+        /// </summary>
+        /// <remarks>
+        /// - Provides "substantial compliance" with the intent of getting clear
+        ///   of the constructor.
+        /// - When an OPMappableImpl subclass implements IOnePageMappable by
+        ///   composition, it is especially important to be clear of the constructor
+        ///   before accessing XOP. Reciprocal peer attachment may still be underway.
+        /// - The base implementation owns self-binding and XOP provisioning.
+        /// - Technically, initialization can begin while construction is still underway.
+        /// - Remove this override when no additional initialization is required.
+        /// </remarks>
+        protected override async Task InitializeAsync()
+        {
+            await base.InitializeAsync();
+        }
+
+		/// <summary>
         /// Provides a stable default identity allocated once per instance.
         /// </summary>
         /// <remarks>
@@ -94,9 +108,11 @@
         /// </remarks>
         public override Enum DefaultOnePageId { get; } = OP$name$Id.Create.Auto();
 
+        private string DebuggerDisplay => OnePageId.ToFullKey();
+
         /// <summary>
         /// Exposes the platform peer through the shared component contract.
-        /// </summary>		
+        /// </summary>
         [Agent(AgentGuidance.ExplicitlyNotApproved)]
         public new IOnePage$name$? PlatformContext
         {
@@ -105,7 +121,7 @@
 
         /// <summary>
         /// Keeps component-specific reactions within the shared property authority epoch.
-        /// </summary>		
+        /// </summary>
         [Agent(AgentGuidance.ExplicitlyNotApproved)]
         protected override void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -115,7 +131,7 @@
                 base.OnPropertyChanged(sender, e);$end$
             }
         }
-    }]]>
-			</Code>
-		</Snippet>
-	</CodeSnippet></CodeSnippets>
+    }]]></Code>
+    </Snippet>
+  </CodeSnippet>
+</CodeSnippets>

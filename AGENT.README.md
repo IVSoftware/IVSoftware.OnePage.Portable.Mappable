@@ -16,14 +16,18 @@ generating code; historical examples do not override those artifacts.
 Locate the NuGet global-packages root with dotnet nuget locals global-packages --list.
 Within that root, inspect:
 - ivsoftware.onepage.portable.mappable/<version>/AGENT.README.md
-- ivsoftware.onepage.portable.interface/1.0.0-beta.9/tools/snippets/one-page.snippet
-- ivsoftware.onepage.portable.interface/1.0.0-beta.9/tools/Install-IVSSnippets.ps1
+- ivsoftware.onepage.portable.mappable/<version>/snippets/opportable.snippet
+- ivsoftware.onepage.portable.mappable/<version>/snippets/one-page.snippet
+- ivsoftware.onepage.portable.interface/<selected-version>/tools/Install-IVSSnippets.ps1
 - ivsoftware.onepage.maui.mappable/<selected-version>/AGENT.README.md
+- ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opmaui.snippet
+- ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opxbvp.snippet
 
-Interface owns the curated opportable, opmaui, opxbvp, opbvp, opsvp, oplfx and
-opregionendregion snippets and the manual installer. Mappable excludes its
-historical opportable/bvp files from the package. Use the Interface bundle for
-new components; older companion packages can contain conflicting shortcuts.
+Portable.Mappable owns opportable, opbvp, opsvp, oplfx and opregionendregion.
+Maui.Mappable owns opmaui and opxbvp. Interface retains the manual installer.
+The earlier Interface RC0 bundle contains a stale opmaui that forwards XBA.
+Verify the selected templates before expanding them.
+
 opplatform is retired. Do not invent a missing companion template. If only
 this guide was supplied, obtain the actual required template from the developer
 or their selected package/source checkout before expanding its boilerplate.
@@ -82,7 +86,7 @@ objects become addressable; it is not a serialized copy of the UI.
 
 ## Canonical scaffold, not a second implementation
 
-Use opportable and opmaui from Interface's `tools/snippets/one-page.snippet`.
+Use opportable from Portable.Mappable and opmaui from Maui.Mappable.
 Use the same bare
 component name in both. They supersede old generic scaffolds such as opplatform.
 Read specialized components for their behavior; do not copy their unrelated
@@ -109,11 +113,25 @@ and rendering readiness remain with the platform lifecycle.
 
 ## Follow the two construction paths
 
-Platform first: the native constructor creates `new OPNameImpl(this)`, then
-retains that exact portable object and completes reciprocal attachment.
-Portable-only construction retains a null platform peer. PreviewTypeEventArgs
-provides separate discovery/arbitration; the caller owns invoking a chosen
-platform type's constructor accepting `IOnePagePortableContext`.
+Start with `IVSoftware.OnePage.Portable.Mappable.AgentSkill.PlatformPeerDiscovery`.
+Read its enum field through `AgentSkillAttribute` to get the guidance from the DLL.
+
+**Platform first.** The native constructor creates `new OPNameImpl(this)`.
+The portable component retains the supplied peer and skips discovery.
+
+**Portable first.** `OPMappableImpl` starts `InitializeAsync` before asking
+for a platform type. The current base implementation self-binds synchronously.
+An override can still be running during discovery. Await `Ready` for portable
+initialization. When `BestPlatformContext` is set, the base constructor calls
+the selected type's public `IOnePagePortableContext` constructor with this same
+portable instance. With no selection, the component can run headlessly.
+
+Load the platform assembly before constructing the first component you want
+to present. In a MAUI builder extension, `RuntimeHelpers.RunClassConstructor`
+on a representative type handle can load the assembly without creating a view.
+A unique matching platform type can then be inferred. Register any application
+policy on the static `Framework.PreviewType` event before construction. Check
+the requesting contract and respect prior handling before supplying a choice.
 
 Do not construct a second Impl during portable-first attachment. The platform
 must retain the supplied instance. Reaffirming the same peer is benign; replacing
@@ -126,7 +144,7 @@ a project reference does not prove the platform assembly has loaded. Keep
 discoverable component classes public. A preview may supply an absent platform
 choice; it must be installed before the construction that needs it.
 
-Current preview input is an IOnePageMappable instance. Candidate arrays preserve
+Portable-first construction passes an IOnePageMappable instance to preview. Candidate arrays preserve
 the discovery result; BestPortableContext and BestPlatformContext express choices.
 A closed concrete member declaration is authoritative for that class; an interface
 declaration anchors its implementers. Without member authority, discovery examines

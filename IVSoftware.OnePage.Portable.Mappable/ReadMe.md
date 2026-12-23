@@ -20,7 +20,7 @@
 
 # IVSoftware.OnePage.Portable.Mappable
 
-Prepared package version: `1.0.0-beta.6`. Depends on Interface `1.0.0-beta.9`.
+Prepared package version: `1.0.0-beta.6`. Depends on Interface `1.0.0-rc.0`.
 
 Build the behavior first, and let the native UI be its presentation.
 OnePage gives a component a portable home through `OPMappableImpl`, so identity,
@@ -80,11 +80,11 @@ component's `InitializeAsync` work, including the base self-binding step.
 
 ## Canonical snippets
 
-**IVSoftware.OnePage.Portable.Interface 1.0.0-beta.9** supplies the curated
-`tools/snippets/one-page.snippet` bundle: `opportable`, `opmaui`, `opxbvp`,
-`opbvp`, `opsvp`, `oplfx`, and `opregionendregion`. `opbvp` is the observable
-property scaffold with a backing field, equality guard, and `OnPropertyChanged()`.
-Mappable excludes its older `opportable` and `bvp` copies from the package.
+This package includes `snippets/opportable.snippet` and a helper bundle,
+`snippets/one-page.snippet`, with `opbvp`, `opsvp`, `oplfx` and `opregionendregion`.
+For MAUI, use `snippets/opmaui.snippet` and `snippets/opxbvp.snippet` from
+`IVSoftware.OnePage.Maui.Mappable`. The generated control uses its native
+property notification and binding helpers.
 
 Interface also provides `tools/Install-IVSSnippets.ps1` to discover locally
 restored IVSoftware snippets and install them into Visual Studio. See its README
@@ -105,11 +105,12 @@ The shared component contract derives from `IOnePageMappable`. Portable and
 platform context roles remain distinct; the native control does not implement the
 portable role just to share the component contract.
 
-`new OPStatusView()` supplies its portable peer. Constructing
-`new OPStatusViewImpl()` without a platform leaves it headless; construction
-alone does not discover or create a native peer. Use the separate preview
-discovery/arbitration API when selecting a platform type. Set the declared
-`OnePageId` before assigning `PXOP` to admit it to the intended model scope.
+`new OPStatusView()` creates a portable peer that retains the supplied control.
+`new OPStatusViewImpl()` can infer a unique platform peer from loaded types.
+Load the platform assembly before construction. A startup subscription to
+`Framework.PreviewType` can resolve an ambiguous choice. Without a selected
+platform type the portable component can still run headlessly.
+Set the declared `OnePageId` before assigning `PXOP` to join the model scope.
 
 Add component behavior in your own partial class. Keep identity, canonical-node
 admission and peer ownership with the existing foundation.

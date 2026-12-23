@@ -47,7 +47,7 @@
 - Correct startup timing by making the readiness task available throughout construction and signaling completion after InitializeAsync finishes.
 - Improve Genesis synchronization between component identities and scoped dual-key lookups as model nodes and bindings are admitted.
 - Keep composed lookup binding on the public dictionary owner after its inner initialization is ready.
-- Continue to use Interface 1.0.0-beta.9 and XBoundObject 2.1.3-beta.0; canonical snippets and the manual installer remain owned by Interface.
+- Portable.Mappable owns opportable and the portable helper snippets. Interface supplies the manual installer.
 - Beta releases provide no stable API guarantee. Build and test evidence is recorded separately.</PackageReleaseNotes>
 		<DebugType>embedded</DebugType>
 	</PropertyGroup>
@@ -83,7 +83,14 @@
 			Pack="true"
 			PackagePath="/" />
 
-		<!-- Interface owns the curated snippets and manual installer; historical copies stay unshipped. -->
+		<None
+			Include="snippets/opportable.snippet"
+			Pack="true"
+			PackagePath="snippets/" />
+		<None
+			Update="snippets/one-page.snippet"
+			Pack="true"
+			PackagePath="snippets/" />
 		<None
 			Include="../README/tenets-anyone.md"
 			Pack="true"
