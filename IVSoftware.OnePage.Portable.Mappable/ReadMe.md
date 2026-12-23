@@ -1,10 +1,19 @@
 # Build a OnePage component with OPMappableImpl
 
-Suppose your app needs a status view. Can you give it an identity, initialize
-it and test its behavior before you choose a UI platform?
+**[Install the Visual Studio code snippets](#install-the-snippets)**
 
-In Visual Studio, expand **`opportable`** with the name **`StatusView`**.
-You can now write this in a portable test or in the app itself.
+Picking up where the [OnePage Interface README](https://www.nuget.org/packages/IVSoftware.OnePage.Portable.Interface/1.0.0-rc.1#readme-body-tab)
+left off, we'll use Visual Studio code snippets to build a OnePage component
+that derives from `OPMappableImpl`.
+
+Start with **`opportable`**, the Visual Studio code snippet included in this
+package. It generates the shared interface and portable implementation.
+If you're building for .NET MAUI, the **`opmaui`** code snippet from
+`IVSoftware.OnePage.Maui.Mappable` generates the matching native control.
+
+For this example, type **`opportable`** in your portable project, press
+**Tab** twice and enter **`StatusView`** for the component name. You can
+now use the generated `OPStatusViewImpl` in a portable test or in your app.
 
 ```csharp
 var status = new OPStatusViewImpl();
