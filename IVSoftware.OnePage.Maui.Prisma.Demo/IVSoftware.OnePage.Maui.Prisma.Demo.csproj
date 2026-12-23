@@ -1,4 +1,4 @@
-﻿<Project
+<Project
 	Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFrameworks>net10.0-android</TargetFrameworks>
@@ -108,6 +108,8 @@
 		
 		
 		
+		
+		
 	</ItemGroup>
 
 	<PropertyGroup
@@ -130,6 +132,28 @@
 			Include="..\..\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface\IVSoftware.OnePage.Portable.Interface.csproj" />
 		<ProjectReference
 			Include="..\IVSoftware.OnePage.Portable.Mappable\IVSoftware.OnePage.Portable.Mappable.csproj" />
+		<ProjectReference
+			Include="..\..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj" />
+	</ItemGroup>
+
+	<ItemGroup
+		Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">
+		<PackageReference
+			Include="IVSoftware.OnePage.Portable.Interface"
+			Version="1.0.0-rc.1" />
+		<PackageReference
+			Include="IVSoftware.OnePage.Portable.Mappable"
+			Version="1.0.0-rc.0" />
+	</ItemGroup>
+
+	<ItemGroup
+		Condition="'$(Configuration)' == 'DebugNuGet'">
+		<PackageReference
+			Include="IVSoftware.OnePage.Portable.Interface"
+			Version="1.0.0-rc.1" />
+		<PackageReference
+			Include="IVSoftware.OnePage.Portable.Mappable"
+			Version="1.0.0-rc.0" />
 		<ProjectReference
 			Include="..\..\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable\IVSoftware.OnePage.Maui.Mappable.csproj" />
 	</ItemGroup>

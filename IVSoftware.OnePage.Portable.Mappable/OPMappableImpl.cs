@@ -41,16 +41,40 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
         {
-            // A headless Impl is valid when discovery finds no platform type.
             if (platformContext is not null)
             {
                 PlatformContext = platformContext;
             }
             Framework.FrameworkEventRaised += OnFrameworkEvent;
-            Ready = InitializeAsync();
+            var initialization = InitializeAsync();
+
+            if (PlatformContext is null)
+            {
+                var preview = PreviewTypeEventArgs.Raise(
+                    new FrameworkEventSender(this, FrameworkEvent.PreviewType),
+                    new PreviewTypeEventArgs(this));
+
+                if (preview.BestPlatformContext is { } platformType)
+                {
+                    if (platformType.GetConstructor([typeof(IOnePagePortableContext)]) is { } ctor)
+                    {
+                        PlatformContext = (IOnePagePlatformContext)ctor.Invoke([this]);
+                    }
+                    else
+                    {
+                        this.ThrowHard<MissingMethodException>(
+                            $"{platformType.FullName} requires a public constructor accepting IOnePagePortableContext.");
+                    }
+                }
+            }
+
+            initialization
+                .GetAwaiter()
+                .OnCompleted(() => _tcsReady.TrySetResult(new()));
         }
 
-        public Task Ready { get; }
+        public Task Ready => _tcsReady.Task;
+        private TaskCompletionSource<object> _tcsReady = new();
 
         protected virtual async Task InitializeAsync()
         {

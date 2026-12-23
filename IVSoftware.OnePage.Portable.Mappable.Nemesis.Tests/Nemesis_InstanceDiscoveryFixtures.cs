@@ -48,6 +48,7 @@ public static class Nemesis_InstanceDiscoveryFixtures
         public XElement PXOP { get; set; } = new("parent");
         public Type? DerivedOnePageInterface => GetType().GetDerivedIMappable();
         public IOnePageDualKeyLookup? DKL => null;
+        public Task Ready => Task.CompletedTask;
         public IOnePagePortableContext PortableContext => this as IOnePagePortableContext
             ?? throw new InvalidOperationException("Metadata-only request has no portable peer.");
         public IOnePagePlatformContext? PlatformContext { get; set; }

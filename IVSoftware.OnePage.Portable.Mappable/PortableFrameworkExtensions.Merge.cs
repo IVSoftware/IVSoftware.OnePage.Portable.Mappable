@@ -237,7 +237,9 @@ public static partial class PortableFrameworkExtensions
         {
             if (!dkl.TryGetValue(xop, out var opid))
             {
-                return CanUpgradeOPIDResult.LookupEntryMissing;
+                return IgnoresDualKeyLookup(bestOpid)
+                    ? CanUpgradeOPIDResult.AlreadyCurrent
+                    : CanUpgradeOPIDResult.LookupEntryMissing;
             }
 
             if (!Equals(opid, bestOpid))
@@ -250,34 +252,66 @@ public static partial class PortableFrameworkExtensions
     }
 
 
+    private static bool IgnoresDualKeyLookup(Enum opid)
+        => opid.GetType().IsDefined(typeof(DualKeyLookupIgnoreAttribute), inherit: false);
+
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
     public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, IOnePageDualKeyLookup? dkl)
     {
-        if(xop.ToOPID() is { } opidCurrent)
+        if (opidBest is null)
         {
-            if (opidBest?.IsAuto() == false)
-            {
-                // Upgrade to any opid that is !IsAuto();
-                xop
-                    .WithBoundOPID(opidBest)
-                    .SortAttributes<StdOnePageXAttributeName>();
-            }
+#if DEBUG
+            dkl?.ThrowHard<NotSupportedException>("An OPID upgrade requires a winning identity.");
+#endif
+            return;
         }
-        else
+
+        bool declared = !opidBest.IsAuto();
+        if (xop.ToOPID() is null || declared)
         {
-            // Initialize to any opid regardless of IsAuto();
+            // An automatic ID can initialize a node. Only a declaration can replace it.
             xop
                 .WithBoundOPID(opidBest)
                 .SortAttributes<StdOnePageXAttributeName>();
         }
 
-        if(dkl is not null)
+        if (declared && Equals(xop.ToOPID(), opidBest))
         {
-            if(opidBest is null)
+            // A setter can reorder attributes and raise notifications. Snapshot the
+            // participants, then check each live identity before assigning it.
+            var participants = xop.Attributes()
+                .OfType<XBoundAttribute>()
+                .Select(attribute => attribute.Tag)
+                .OfType<IOnePageMappable>()
+                .ToArray();
+
+            foreach (var participant in participants)
             {
-#if DEBUG
-                dkl.ThrowHard<NotSupportedException>("DKL does not allow removing keys.");
-#endif
+                if (participant.OnePageId.IsAuto())
+                {
+                    participant.OnePageId = opidBest;
+                }
+            }
+        }
+
+        if (dkl is not null)
+        {
+            // An ignored winner still owns the XOP. The lookup skips ignored writes,
+            // so explicitly withdraw the provisional mapping for this node after distribution.
+            if (IgnoresDualKeyLookup(opidBest))
+            {
+                if (Equals(xop.ToOPID(), opidBest) &&
+                    dkl.TryGetValue(xop, out var previous) && previous.IsAuto())
+                {
+                    dkl.Remove(xop);
+                }
+                return;
+            }
+
+            // Replace through the existing key so the lookup can retire the old pair.
+            if (dkl.TryGetValue(xop, out _) && !dkl.TryGetValue(opidBest, out _))
+            {
+                dkl[xop] = opidBest;
             }
             else
             {

@@ -1,5 +1,3 @@
-using IVSoftware.OnePage.Portable.Mappable.Staged;
-
 namespace IVSoftware.OnePage.Portable.Mappable;
 
 public static partial class Framework
@@ -8,12 +6,13 @@ public static partial class Framework
     /// Allocates the next value from the shared temporary identity sequence.
     /// </summary>
     /// <remarks>
-    /// The sequence is shared across enum types.
+    /// All enum types share one sequence. A OnePage test epoch temporarily supplies its own.
     /// </remarks>
     public static uint GetAutoIncrementUINT()
     {
-        return _autoIncrementIdValue++;
+        return OnePageTestableEpoch.NextId() ?? _autoIncrementIdValue++;
     }
 
-    private static uint _autoIncrementIdValue = 0x10000000;
+    internal const uint AutoIncrementSeed = 0x10000000;
+    private static uint _autoIncrementIdValue = AutoIncrementSeed;
 }

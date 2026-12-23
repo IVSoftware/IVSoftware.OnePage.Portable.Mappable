@@ -52,6 +52,7 @@ public sealed class Nemesis_LateralButton : Button, IOnePagePlatformContext, INe
         PlatformComponentCreated?.Invoke(this, e);
     }
     public IOnePageDualKeyLookup? DKL => PortableContext.DKL;
+    public Task Ready => PortableContext.Ready;
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Enum OnePageId
     {

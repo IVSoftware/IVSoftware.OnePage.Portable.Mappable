@@ -1,6 +1,6 @@
 # Gabriel's Mappable field guide
 
-Updated December 12, 2026. This is an agent working guide, also included in the
+Mappable 1.0.0-rc.0 with Interface 1.0.0-rc.1. This is an agent working guide, also included in the
 NuGet. It supplements developer instructions; it does not grant permission to
 edit protected declarations, change architecture, publish or change Git state.
 Source paths below are relative to this repository, not a promise that source
@@ -17,16 +17,18 @@ Locate the NuGet global-packages root with dotnet nuget locals global-packages -
 Within that root, inspect:
 - ivsoftware.onepage.portable.mappable/<version>/AGENT.README.md
 - ivsoftware.onepage.portable.mappable/<version>/snippets/opportable.snippet
-- ivsoftware.onepage.portable.mappable/<version>/snippets/bvp.snippet
+- ivsoftware.onepage.portable.mappable/<version>/snippets/one-page.snippet
+- ivsoftware.onepage.portable.interface/<selected-version>/tools/Install-IVSSnippets.ps1
 - ivsoftware.onepage.maui.mappable/<selected-version>/AGENT.README.md
 - ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opmaui.snippet
 - ivsoftware.onepage.maui.mappable/<selected-version>/snippets/opxbvp.snippet
 
-The portable package contains opportable and bvp, the portable bindable-variable
-property. The MAUI companion contains opmaui and opxbvp, the native bindable-property
-declaration template. All four are canonical;
-opplatform is retired. Do not invent a missing companion
-template or assume its version equals the portable package's version. If only
+Portable.Mappable owns opportable, opbvp, opsvp, oplfx and opregionendregion.
+Maui.Mappable owns opmaui and opxbvp. Interface retains the manual installer.
+The earlier Interface RC0 bundle contains a stale opmaui that forwards XBA.
+Verify the selected templates before expanding them.
+
+opplatform is retired. Do not invent a missing companion template. If only
 this guide was supplied, obtain the actual required template from the developer
 or their selected package/source checkout before expanding its boilerplate.
 NuGet packaging makes this guide available; it does not automatically load it
@@ -84,24 +86,95 @@ objects become addressable; it is not a serialized copy of the UI.
 
 ## Canonical scaffold, not a second implementation
 
-Use `IVSoftware.OnePage.Portable.Mappable/snippets/opportable.snippet` and the
-sibling MAUI Mappable project's `snippets/opmaui.snippet`. Use the same bare
+Use opportable from Portable.Mappable and opmaui from Maui.Mappable.
+Use the same bare
 component name in both. They supersede old generic scaffolds such as opplatform.
 Read specialized components for their behavior; do not copy their unrelated
 glyph, layout, input or navigation policy into a generic component.
 
-The portable template supplies a shared contract and two constructors. It leaves
+The portable template supplies a shared contract, two constructors and the
+InitializeAsync customization hook. The base hook owns self-binding and Ready
+exposes its completion. It leaves
 the application's component behavior in a partial class. Keep portable code free
 of MAUI types and platform dependencies. Put application configuration enums
 together in the app's existing Enums.cs.
 
+## Await portable initialization
+
+Use `await component.Ready` before startup work that requires the
+component's portable initialization and self-binding. The readiness task is
+available throughout `OPMappableImpl` construction; returning from the constructor
+alone does not establish completion of an asynchronous `InitializeAsync` override.
+
+Keep readiness with the actual owner. `OPDualKeyLookupImpl.Ready` includes
+waiting for its inner mappable and binding the outer dictionary. Await that
+public task when the dictionary's binding is required. Native handler, layout
+and rendering readiness remain with the platform lifecycle.
+
+## Trace a component from declaration to lookup
+
+Start with the packaged `IVSoftware.OnePage.Portable.Mappable.AgentSkill` enum.
+Read the attached guidance on peer discovery, binding promotion and Genesis.
+A portable-first component can acquire a platform peer while retaining its
+portable binding tag. Inspect both the tag and PlatformContext.
+
+Allocate the default identity once per instance. A declared identity wins over
+automatic IDs. Verify the bound OPID and each participant's OnePageId separately.
+Admission to Framework.Model enables indexing in the nearest eligible dual-key
+lookup. Check both directions and retire the superseded automatic entry.
+DualKeyLookupIgnore preserves identity while excluding the mapping. Treat the
+OPID as a key regardless of the element's position among siblings.
+
+## Staging code-style skills
+
+`IVSoftware.OnePage.Portable.Mappable.Agent.Staged.IVSCodeStyleAgentSkill`
+demonstrates its own `StagePendingInterfaceSkills` convention. While the released
+Interface lacks a skill, keep the typed lesson in the consuming package under
+the intended namespace plus `.Staged`.
+
+Use `ResolveStagedAmbiguity` when a failed build reports an ambiguous reference
+such as CS0104 involving `.Staged`. Check whether the upstream declaration has
+shipped and compare both contracts, behavior, enum values and guidance. Avoid
+masking the conflict with an alias. Once all supported consumers can use the
+canonical declaration, migrate references, retire the redundant definition and
+unused imports, and verify both source and NuGet builds. Otherwise preserve the
+staged declaration and report the compatibility gap.
+
+`NamedAssertionArguments` is demonstrated by `TestClass_Genesis` in the Maui.Mappable
+repository. Group checks by the action they verify. Give each argument its own
+indented line and align the closing delimiter with the assertion.
+
+```csharp
+Assert.AreEqual(
+    expected: 0,
+    actual: modifications,
+    message: "An identical mapping must not request replacement."
+);
+```
+
 ## Follow the two construction paths
 
-Platform first: the native constructor creates `new OPNameImpl(this)`, then
-retains that exact portable object and completes reciprocal attachment.
-Portable first: the base resolves the component's contracts and declaration
-metadata, raises preview arbitration, and invokes the chosen platform type's
-public constructor accepting `IOnePagePortableContext`.
+Start with `IVSoftware.OnePage.Portable.Mappable.AgentSkill.PlatformPeerDiscovery`.
+For the difference between attaching a peer and changing the Tag of an XML binding,
+see `AgentSkill.BindingPromotion`. Read both enum fields through `AgentSkillAttribute`
+to get the guidance from the DLL.
+
+**Platform first.** The native constructor creates `new OPNameImpl(this)`.
+The portable component retains the supplied peer and skips discovery.
+
+**Portable first.** `OPMappableImpl` starts `InitializeAsync` before asking
+for a platform type. The current base implementation self-binds synchronously.
+An override can still be running during discovery. Await `Ready` for portable
+initialization. When `BestPlatformContext` is set, the base constructor calls
+the selected type's public `IOnePagePortableContext` constructor with this same
+portable instance. With no selection, the component can run headlessly.
+
+Load the platform assembly before constructing the first component you want
+to present. In a MAUI builder extension, `RuntimeHelpers.RunClassConstructor`
+on a representative type handle can load the assembly without creating a view.
+A unique matching platform type can then be inferred. Register any application
+policy on the static `Framework.PreviewType` event before construction. Check
+the requesting contract and respect prior handling before supplying a choice.
 
 Do not construct a second Impl during portable-first attachment. The platform
 must retain the supplied instance. Reaffirming the same peer is benign; replacing
@@ -114,7 +187,7 @@ a project reference does not prove the platform assembly has loaded. Keep
 discoverable component classes public. A preview may supply an absent platform
 choice; it must be installed before the construction that needs it.
 
-Current preview input is an IOnePageMappable instance. Candidate arrays preserve
+Portable-first construction passes an IOnePageMappable instance to preview. Candidate arrays preserve
 the discovery result; BestPortableContext and BestPlatformContext express choices.
 A closed concrete member declaration is authoritative for that class; an interface
 declaration anchors its implementers. Without member authority, discovery examines
@@ -182,9 +255,41 @@ underlying DualKeyLookup. OnePage supplies its OPID vocabulary and integration.
 Reuse those owners instead of writing another enum walker or object registry.
 
 `Framework.Model` is one stable public XElement root. Configuration can populate
-it without replacing it. `XOP` is a component node; `XBA` is its retained bound
-attribute. Its tag can expose the platform lateral while that lateral forwards
+it without replacing it. `XOP` is a component node; `ReverseLookupXBA()` finds its
+bound attribute. Interface beta.9 removed the XBA property from IOnePageMappable.
+The bound attribute's tag can expose the platform lateral while that lateral forwards
 back to the same portable owner. XML text does not preserve that live tag.
+
+### Naming and identity during Genesis
+
+**An OPID is a key, never an index.** See `AgentSkill.OpidIsAKey`. Preserve the
+physical ordering chosen by the model owner. Assign custom automatic keys before admission
+with `WithCustomAutoId<T>()` and check the live owner against `XOP.ToOPID()`.
+Decks admitted as 42 then 7 should stay in that order.
+
+Use `AgentSkill.AutomaticAttributeNaming` when binding a component to an XOP.
+Use `AgentSkill.GenesisIdentityArbitration` to trace which OPID wins and check
+whether each bound component reports it. Inspect the live participants as well
+as the XML in both join orders. See `AgentSkill.GenesisBeforeAdmission` for
+how a self-bound XOP can distribute identity while detached, before the receiving
+deck indexes it.
+
+See `AgentSkill.IdentityWithoutIndexing` for reusable identities. An enum marked
+`[DualKeyLookupIgnore]` can supply the winning OPID to multiple components in
+one deck. Genesis still distributes the ID. Direct admission leaves the lookup
+untouched. When an ignored winner replaces an indexed automatic ID, remove
+the provisional pair by XOP and verify that neither direction resolves it.
+
+For deterministic Genesis scenarios, mark the test `[DoNotParallelize]` and use
+`using var te = this.OnePageTestableEpoch();`. Keep the typed handle. Its
+`te.ResetEpoch();` restarts GUIDs, timestamps and the shared OnePage ID sequence
+at their initial values. The first automatic ID is `0x10000000`. A plain
+`TestableEpoch()` controls only GUIDs and timestamps.
+
+Reset leaves the model intact. Before reusing IDs, retire the previous fixture
+and its lookups. If the test owns the entire model, clear its contents with
+`Framework.Model.RemoveAll();` and rebuild the fixture after reset. Disposal
+resumes ordinary ID allocation where it left off.
 
 ### Self-binding by composition
 
@@ -296,6 +401,69 @@ These source paths are optional inspection anchors, not files bundled into this
 package. Use the model above when the developer supplies this guide alone;
 check the selected companion's contracts before calling its APIs.
 
+## OnePageSkill.GlyphResolution
+
+When a control shows a fallback initial or a missing glyph, start with
+the declaration that supplies the item.
+
+0. **Is a glyph expected?** Check for an explicit `Glyph`. Otherwise, trace
+   the effective configuration to the item's actual enum type and member.
+   A stack's `OnePageId` identifies the stack. Its configuration supplies
+   the button members. If the wrong enum is active, follow
+   [`OnePageSkill.BindableConfiguration`](#onepageskillbindableconfiguration).
+   Inspect the member for the attribute the control reads. For example,
+   `OPButton` looks for `OnePageGlyphAttribute`. If no glyph is supplied
+   and the fallback is expected, stop here.
+
+1. **Is GlyphProvider referenced?** Check the restored dependency graph for
+   `IVSoftware.GlyphProvider.Portable`. A transitive reference can supply it.
+2. **Is the TTF a MauiFont?** Check the app's evaluated `MauiFont` items and
+   the built output. A wildcard such as `Resources\Fonts\*.ttf` skips nested
+   folders. Include the file once.
+3. **Is the font registered at startup?** Follow the actual builder extension
+   selected by `UseOnePage()` and the app's `ConfigureFonts` callback. Check
+   the filename and alias against the glyph enum's CSS font name. For example,
+   `fonts.AddFont("onepage-icons.ttf", "onepage-icons");` registers the alias
+   for `StdOnePageIcons`. One registration on the active path is enough.
+
+If those checks pass, inspect the assembly that declares the glyph enum.
+It must embed the matching `config.json`. Compare the resolved code point
+with the catalog, then verify the icon on the native control. If the button
+itself is missing, first check subcomponent discovery and stack membership.
+
+## OnePageSkill.BindableConfiguration
+
+Keep `IOnePageConfigurable` focused on `Configure(Type)`, `Configure<T>()`,
+`Configure(Enum)` and `ConfigurationChanged`. Opt in separately to
+`IOnePageBindableConfiguration` when the platform needs writable state.
+Its properties report current values. A later read cannot reconstruct the
+state at the time of an earlier notification.
+
+1. **Identify the owner.** ClickableStack configures its buttons. DeckHost
+   configures the available views. Deck selects a hot view through
+   `SetOnePageHot(Enum)`. Selection alone needs no configuration binding.
+2. **Match the XAML value.** Use `Configuration` (`Type?`) with `x:Type` for
+   the enum type and `Preset` (`Enum?`) with `x:Static` for an enum member.
+   Keep intentional internal setters such as `StackConfig` intact.
+3. **Trace both peers.** Check the actual assemblies used by the app.
+   The MAUI control declares `ConfigurationProperty` and `PresetProperty`.
+   Its wrappers forward through the existing `PortableContext` to the
+   portable owner. Both peers opt in. Keep a single owner for state and
+   configuration changes.
+4. **Exercise each path separately.** Follow each setter to the operation
+   it applies. Check initial XAML assignment, a binding update, a repeat
+   assignment and direct `Configure` calls. Verify the resulting presentation,
+   readback and notifications. A declared property alone proves no behavior.
+
+For a ClickableStack with bindable configuration, supply the enum type
+directly in XAML.
+
+```xml
+<op:OPClickableStack
+    x:Name="DemoStack"
+    Configuration="{x:Type bc:DemoStackConfig}" />
+```
+
 ## Keep PCI with its owner
 
 The portable peer retains one authority provider per property. Preserve the
@@ -338,12 +506,35 @@ ticket; that is not standing permission for other protected implementation edits
 Use direct executable test runners, canonical installed dependencies, unsigned
 Debug verification and visible warnings under the canonical First Principles.
 
-## Optional OnePage workspace imports
+## Clipboard helpers and verification permission
 
-Agreed December 20, 2026. Whenever encountering a OnePage `.csproj`, guard
-optional workspace imports such as `OnePage.Source.prop` with an `Exists(...)`
-condition using the exact existing `Project` path. Check forwarding `.props`
-files as well, and retain any existing condition by adding `And Exists(...)`.
+`IVSoftware.WinOS.MSTest.Extensions` supplies `ToClipboard`, `ToClipboardAssert`
+and `ToClipboardExpected` for authoring test limits. The assertions and reviewed
+expected values supply regression coverage; clipboard contents are an authoring
+aid. Calls retained in test code can still write to the clipboard during a run.
+Ask the user for clipboard access before those verifications and explain that
+existing clipboard contents may be overwritten. Preserve execution guards and
+resolve permission explicitly instead of omitting the handwritten tests or
+weakening their assertions. Review generated limits before accepting a baseline.
+
+## Workspace dependency selection and optional imports
+
+CloneMaster/V2 supersedes the legacy `OnePage.Source.prop(s)` dependency-selection
+scheme. Its migration removes those imports. Reference choices now live directly
+in the projects' Debug, Release and DebugNuGet item groups: Debug prefers available
+source, Release retains package pins, and DebugNuGet preserves the developer's
+selected mixture. Do not recreate the old umbrella import to select dependencies.
+
+Mappable's optional `$(SolutionDir)verification/source-consumer.props` import is
+a separate consumer-build hook. It lets a consuming solution isolate generated
+outputs and supply its build policy. DebugNuGet dependency selection does not
+replace that purpose; retain its existing condition and `Exists` guard.
+
+Agreed December 20, 2026: any remaining optional workspace import must have an
+`Exists(...)` condition using the exact existing `Project` path. Check forwarding
+`.props` files as well, and retain any existing condition by adding `And Exists(...)`.
+This is a safety rule for remaining imports, not a reason to restore the retired
+source-selection scheme.
 
 Standalone repositories must evaluate without sibling umbrella files. Preserve
 the current NuGet/source reference conditions, dependency versions, and explicit

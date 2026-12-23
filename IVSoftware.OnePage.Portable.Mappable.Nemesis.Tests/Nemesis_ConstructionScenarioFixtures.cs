@@ -55,6 +55,7 @@ public sealed class NemesisPlatformLateral : IOnePagePlatformContext, INemesisPl
         set => _portable.PXOP = value;
     }
     public IOnePageDualKeyLookup? DKL => _portable.DKL;
+    public Task Ready => _portable.Ready;
     public OPMappableImpl PortableContext => _portable;
     IOnePagePortableContext IOnePageMappable.PortableContext => _portable;
     public IOnePagePlatformContext PlatformContext => this;

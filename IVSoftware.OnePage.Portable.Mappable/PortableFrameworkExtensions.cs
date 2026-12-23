@@ -556,21 +556,44 @@ public static partial class PortableFrameworkExtensions
         return @this;
     }
 
+    /// <summary>
+    /// Assigns an explicit temporary key to a node and its bound owners before admission.
+    /// </summary>
+    /// <remarks>
+    /// An OPID is a key, never an index. Keep the numeric spelling even for Create at zero.
+    /// </remarks>
     public static XElement WithCustomAutoId<T>(
         this XElement @this,
         uint id)
-        where T: Enum
+        where T : Enum
     {
-        if(@this.Attribute(StdOnePageXAttributeName.opid) is XBoundAttribute xba)
-        {
-            var @enum = (T)Enum.ToObject(typeof(T), id);
-            xba.Tag = @enum;
-            // Cannot use ToFullKey() because of Create.
-            xba.Value = $"[{typeof(T).Name}.{id}]";
-        }
-        else
+        if (@this.Attribute(StdOnePageXAttributeName.opid) is not XBoundAttribute xba)
         {
             @this.ThrowSoft<NotSupportedException>("Expecting an 'opid' attribute.");
+            return @this;
+        }
+
+        var custom = (T)Enum.ToObject(typeof(T), id);
+        var owners = @this.Attributes().OfType<XBoundAttribute>()
+            .Select(attribute => attribute.Tag)
+            .OfType<IOnePageMappable>()
+            .Where(owner => ReferenceEquals(owner.XOP, @this))
+            .ToArray();
+
+        if ((xba.Tag is Enum current && !Equals(current, custom) && !current.IsAuto()) ||
+            owners.Any(owner => !Equals(owner.OnePageId, custom) && !owner.OnePageId.IsAuto()))
+        {
+            @this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
+            return @this;
+        }
+
+        // Bind first so the public setter sees the chosen key instead of a competing auto alias.
+        if (!Equals(xba.Tag, custom)) xba.Tag = custom;
+        var text = $"[{typeof(T).Name}.{id}]";
+        if (xba.Value != text) xba.Value = text;
+        foreach (var owner in owners)
+        {
+            if (!Equals(owner.OnePageId, custom)) owner.OnePageId = custom;
         }
         return @this;
     }

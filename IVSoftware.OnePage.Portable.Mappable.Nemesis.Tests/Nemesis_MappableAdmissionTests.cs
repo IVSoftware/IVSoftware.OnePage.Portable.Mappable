@@ -33,7 +33,7 @@ public sealed class Nemesis_MappableAdmissionTests
     {
         var existing = new NemesisPlatformLateral().PortableContext;
         Enum existingId = existing.OnePageId;
-        existing.XOP.WithBoundOPID(existingId);
+        Assert.AreSame(existingId, existing.XOP.ToOPID());
         var provisional = existing.XOP;
         var payload = new object();
         provisional.SetBoundAttributeValue(payload, "collaborator");
@@ -72,8 +72,12 @@ public sealed class Nemesis_MappableAdmissionTests
         Assert.AreSame(parent, freshNode.Parent);
 
         string actual = parent.ToString(SaveOptions.DisableFormatting).Replace(canonicalId.Value, "[auto]");
-        // Current construction owns an xop and its retained platform binding before admission.
-        string expected = "<parent><xop opid=\"[auto]\" npl=\"[NemesisPlatformLateral]\" collaborator=\"[Object]\"><child value=\"kept\" /></xop><xop opid=\"[NemesisAdmissionIdentity.New]\" npl=\"[NemesisPlatformLateral]\" /></parent>";
+        // The XML value records the original type. Tag identifies the live peer.
+        Assert.AreSame(existing.PlatformContext, binding.Tag);
+        var freshBinding = fresh.ReverseLookupXBA();
+        Assert.IsNotNull(freshBinding);
+        Assert.AreSame(fresh.PlatformContext, freshBinding.Tag);
+        string expected = "<parent><xop opid=\"[auto]\" npl=\"[NemesisPlatformLateralImpl]\" collaborator=\"[Object]\"><child value=\"kept\" /></xop><xop opid=\"[NemesisAdmissionIdentity.New]\" npl=\"[NemesisPlatformLateralImpl]\" /></parent>";
         Assert.AreEqual(expected, actual);
 
         void Observe(object? sender, PropertyChangedEventArgs args)
@@ -90,6 +94,10 @@ public sealed class Nemesis_MappableAdmissionTests
         var parent = new XElement("parent");
         var provisional = component.XOP;
         var identity = component.OnePageId;
+        // Construction binds an automatic ID. Remove only its XML binding for the rejection case.
+        Assert.AreSame(identity, provisional.ToOPID());
+        provisional.Attribute("opid")!.Remove();
+        Assert.IsNull(provisional.ToOPID());
         string provisionalBefore = provisional.ToString(SaveOptions.DisableFormatting);
         string before = parent.ToString(SaveOptions.DisableFormatting);
         int policies = 0, notifications = 0;

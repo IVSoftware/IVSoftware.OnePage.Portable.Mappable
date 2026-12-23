@@ -1,4 +1,11 @@
-# Canonical snippet verification
+# Historical Mappable snippet verification
+
+Retired for the beta.5 publication path on December 20, 2026. Interface beta.9
+owns the curated snippet bundle and installer. This bench describes the older
+Mappable-owned files and expects their former packaging declarations; preserve
+it as historical evidence rather than using it as current release verification.
+
+## Earlier verification procedure
 
 Run `./verification/snippets/verify.ps1 -Compile` from the Portable Mappable
 repository. The script uses the actual packaged opportable/opmaui files, with a

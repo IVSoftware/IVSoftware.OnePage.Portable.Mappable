@@ -1,134 +1,123 @@
-> [!WARNING]
-> ```text
->             VERSION 1.0.0 — BETA
->        MORE BETA VERSIONS ARE COMING
->
-> ALL METHODS AND PROPERTIES IN THIS PACKAGE --
->        EVEN THOSE BASED ON REAL CODE --
->           ARE ENTIRELY FICTIONAL.
->
->    REFERENCES TO PUBLISHED NUGET BUNDLES
->        IN THE REAL IVS ECOSYSTEM ARE
->            IMPERSONATED...POORLY.
->
->       THE FOLLOWING CODEBASE CONTAINS
->  COARSE WORKING ASSUMPTIONS AND DUE TO ITS BETA
->       NATURE IT SHOULD NOT BE ADOPTED
->                  BY ANYONE.
-> ```
+# Build a OnePage component with OPMappableImpl
 
+**[Install the Visual Studio code snippets](#install-the-snippets)**
 
-# IVSoftware.OnePage.Portable.Mappable
+Picking up where the [OnePage Interface README](https://www.nuget.org/packages/IVSoftware.OnePage.Portable.Interface/1.0.0-rc.1#readme-body-tab)
+left off, we'll use Visual Studio code snippets to build a OnePage component
+that derives from `OPMappableImpl`.
 
-Prepared package version: `1.0.0-beta.4`. Depends on Interface `1.0.0-beta.5`.
+Start with **`opportable`**, the Visual Studio code snippet included in this
+package. It generates the shared interface and portable implementation.
+If you're building for .NET MAUI, the **`opmaui`** code snippet from
+`IVSoftware.OnePage.Maui.Mappable` generates the matching native control.
 
-Enum-first discovery uses `new PreviewTypeEventArgs(opid)` and the existing
-PreviewType arbitration before construction. Typed `[OnePageType<T>]` declarations
-come from `Interface.Mappable.Attributes`; original `[OnePage<T>]` declarations
-remain supported. Unilateral names and plural requirements stay unresolved in
-this release; ordered-candidate metadata is compiled out.
+For this example, type **`opportable`** in your portable project, press
+**Tab** twice and enter **`StatusView`** for the component name. You can
+now use the generated `OPStatusViewImpl` in a portable test or in your app.
 
-`OPMappableImpl.DKL` has virtual public get/set accessors and retains an
-`IOnePageDualKeyLookup`. Assignments notify on change; an unset value keeps the
-existing lazy ancestor lookup. Scope owners can override or provision a retained
-provider. The opportable and bvp assets are refreshed from the authored bundles.
+```csharp
+var status = new OPStatusViewImpl();
+await status.Ready;
 
-Build the behavior first, and let the native UI be its presentation.
-OnePage gives a component a portable home through `OPMappableImpl`, so identity,
-model participation and shared behavior can be developed and tested without a
-platform control.
+Console.WriteLine(status.OnePageId);
+Console.WriteLine(status.XOP);
+```
+
+The first line of output identifies this instance. The second shows the XML
+element that connects it to other OnePage components. Its bound attributes
+hold live objects, so you can inspect the same component in the debugger.
+
+## What did the snippet generate?
+
+Here are the essential declarations from the expansion, with the partial class
+declarations combined and the customization hooks omitted.
+
+```csharp
+public enum OPStatusViewId { Create }
+
+public interface IOnePageStatusView : IOnePageMappable { }
+
+public partial class OPStatusViewImpl
+    : OPMappableImpl, IOnePageStatusView, IOnePagePortableContext
+{
+    public OPStatusViewImpl() : this(null) { }
+
+    public OPStatusViewImpl(IOnePagePlatformContext? platformContext)
+        : base(platformContext) { }
+
+    public override Enum DefaultOnePageId { get; } =
+        OPStatusViewId.Create.Auto();
+}
+```
+
+The initializer allocates an ID once. Reading the property again returns the
+same ID. Add your behavior in another partial class and expose what both sides
+need through `IOnePageStatusView`.
+
+OnePage lets you implement the interface yourself. **`OPMappableImpl`** supplies
+identity, self-binding, initialization and platform discovery when you want
+that foundation.
+
+## Await component initialization
+
+`Ready` tracks the portable component's initialization. If you override
+`InitializeAsync`, await the base implementation before using its bindings.
+Initialization can start during construction. The native view has its own
+layout and rendering lifecycle.
+
+## How does the platform find its partner?
+
+The portable implementation can run headlessly. When you add a MAUI view,
+expand `opmaui` from **IVSoftware.OnePage.Maui.Mappable** with the same name.
+The view keeps its native base class and your app keeps its binding context.
+
+- **Start from the view.** `new OPStatusView()` passes the control to the
+  portable constructor. That exact instance becomes its platform peer.
+- **Start from the portable component.** `new OPStatusViewImpl()` starts
+  self-binding and can infer a unique compatible peer from loaded assemblies.
+  The native constructor receives the existing portable instance.
+- **Choose explicitly.** Subscribe to the static `Framework.PreviewType`
+  event at startup to resolve a missing or ambiguous choice before construction.
+
+For portable-first construction, make sure the platform assembly is loaded
+before discovery. A MAUI builder extension can initialize one representative
+type without constructing a view.
+
+```csharp
+System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(
+    typeof(OPStatusView).TypeHandle);
+```
+
+Discovering a peer and joining the model are separate steps. A portable binding
+can still point to the implementation after a view attaches. Use
+`status.PlatformContext` to reach the peer.
+
+## Give the component a place in the model
+
+Assign a declared `OnePageId` before setting `PXOP` when the application owns
+the key. `Framework.Model` is the shared root. Genesis reconciles the identities
+of objects bound to the same node and distributes the winning ID to them.
+An OPID is a key, never an index.
+
+A scoped dual-key lookup lets you go from ID to element and back. Two scopes
+can each have their own `Settings`. Use `[DualKeyLookupIgnore]` when an enum
+member should keep its identity without occupying a lookup entry.
+
+## Install the snippets
+
+This package targets .NET Standard 2.0 and uses **OnePage.Portable.Interface
+1.0.0-rc.1**. Its five Visual Studio shortcuts are `opportable`, `opbvp`,
+`opsvp`, `oplfx` and `opregionendregion`.
+
+Run the Interface package's `tools/Install-IVSSnippets.ps1` to discover
+restored templates. For manual installation, open **Tools > Code Snippets
+Manager > Visual C# > Import** and select `snippets/opportable.snippet` and
+`snippets/one-page.snippet` in this restored package. Type a shortcut and
+press **Tab** twice.
 
 ## For coding agents
 
-Consume OnePage through the selected published NuGet packages from nuget.org.
-Download/restore the actual packages and reference them; reuse a verified
-canonical installation when available. Do not transcribe or recreate the
-library's implementation or contracts from source listings, chats, screenshots
-or examples as a substitute for the NuGet dependency.
-
-Before generating OnePage components, read AGENT.README.md at the restored
-package root. It contains the agent development workflow and the locations of
-the canonical opportable/opmaui snippets. Expand those shipped templates for
-your application's components and keep the library itself as a dependency.
-A consuming repository does not need its own AGENTS.md to find this guidance.
-
-
-## Why OnePage?
-
-- **Portable forward.** The portable peer owns behavior; an optional native lateral
-  presents it. A component can also run headless.
-- **Declarative enums.** Enum identities and their metadata describe components
-  and relationships in ordinary, inspectable C# declarations.
-- **Live objects in an XML model.** XBoundObject binds enum values and object
-  instances to XElement through XBoundAttribute. Components meet through identity
-  and contracts in the model, rather than a chain of UI references.
-- **Native controls and application models remain yours.** A MAUI lateral keeps
-  its native base class, while your application's BindingContext remains separate
-  from the OnePage portable peer.
-
-`Framework.Model` is the stable shared model root. A component's `XOP` is its
-model node. The XML is an inspectable graph with live bindings: saving XML text
-alone does not serialize or reconstruct those runtime object instances.
-
-## Canonical snippets
-
-This package includes `snippets/opportable.snippet`. Its matching MAUI template,
-`snippets/opmaui.snippet`, ships in **IVSoftware.OnePage.Maui.Mappable**.
-That package also includes `snippets/opxbvp.snippet` for a two-way bindable-property
-declaration. Portable Mappable also includes `snippets/bvp.snippet`, the canonical
-bindable-variable property with a backing field, equality guard, and
-`OnPropertyChanged()`. That makes four snippets across the two packages.
-Together they supersede the older generic lateral scaffolds, including
-`opplatform`, for new Mappable components.
-
-Interface beta.4 provides `tools/Install-IVSSnippets.ps1` to discover locally
-restored IVSoftware snippets and install them into Visual Studio. See its README
-for preview, version selection and overwrite options.
-
-For manual installation, use **Tools > Code Snippets Manager > Visual C# > Import**.
-Find the files under the restored packages, normally beneath
-`%USERPROFILE%\.nuget\packages`. Type the shortcut and press **Tab** twice.
-
-Expand `opportable` in your portable project. For `name = StatusView`, it supplies
-the shared `IOnePageStatusView` contract and the portable `OPStatusViewImpl`.
-Expand `opmaui` with the same name in your MAUI project to supply `OPStatusView`.
-Import your portable component namespace in the platform file when the two
-projects use different namespaces.
-
-The shared component contract derives from `IOnePageMappable`. Portable and
-platform context roles remain distinct; the native control does not implement the
-portable role just to share the component contract.
-
-Either side can start a pair: `new OPStatusViewImpl()` can discover the native
-peer, or `new OPStatusView()` can supply its portable peer. Without a discovered
-platform candidate the portable object remains valid. Set its declared
-`OnePageId` before assigning `PXOP` to admit it to the intended model scope.
-
-Add component behavior in your own partial class. Keep identity, canonical-node
-admission and peer ownership with the existing foundation.
-
-## Current namespaces and lateral selection
-
-Shared contracts, declaration attributes and provenance live under
-`IVSoftware.OnePage.Portable.Interface.Mappable`, including its `.Attributes`
-and `.PCI` namespaces. `OPMappableImpl`, `Framework` and preview event arguments
-belong to `IVSoftware.OnePage.Portable.Mappable` and its implementation namespaces.
-
-The canonical `StdOnePageXAttributeName` and `StdOnePageXElementName` enums now
-come from `IVSoftware.OnePage.Portable.Interface.Enums`. Legacy enum families
-remain available in `Interface.Mappable.Enums`.
-
-Discovery inspects declarations and implemented component contracts using Common's
-type inventory. A unique candidate can fill each role; ambiguity remains visible
-for the application's `Framework.PreviewType` arbitration. A platform assembly
-must be loaded to participate. Discovery, construction and model admission are
-separate operations.
-
-Prefer the shared component interface as `T` when calling
-`AsTolerantPlatformContext<T>` or `AsInsistentPlatformContext<T>`; that return
-type can represent either lateral. The tolerant helper returns the supplied
-endpoint when no platform peer is available. The insistent helper rejects an
-unresolved platform peer. No InterfaceOnly marker or custom analyzer is packaged.
-
-See the packaged `AGENT.README.md` for the implementation field guide and
-`RELEASE-NOTES.md` for the prepared beta.4 changes.
+Start with `AGENT.README.md` at the package root and the typed guidance on
+`IVSoftware.OnePage.Portable.Mappable.AgentSkill`. Use the installed templates
+and published NuGet contracts for component generation. Keep application
+behavior portable and native presentation in the platform project.

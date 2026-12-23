@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
 	<!-- This standalone package owns its build settings; Quatch's recovery overrides belong to its apps. -->
 	<PropertyGroup>
 		<ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
@@ -30,7 +30,7 @@
 		<PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Mappable.git</PackageProjectUrl>
 		<BaseVersion>1.0.0</BaseVersion>
 		<VersionPrefix>$(BaseVersion)</VersionPrefix>
-		<VersionSuffix>beta.4</VersionSuffix>
+		<VersionSuffix>rc.0</VersionSuffix>
 		<GeneratePackageOnBuild
 			Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">true</GeneratePackageOnBuild>
 		<Authors>Thomas C. Gregor</Authors>
@@ -41,15 +41,11 @@
 		<PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-		<PackageReleaseNotes>1.0.0-beta.4
-
-- Depend on IVSoftware.OnePage.Portable.Interface 1.0.0-beta.5 and consume the renamed OnePageType declarations.
-- Make OPMappableImpl.DKL virtual and publicly settable, retaining an IOnePageDualKeyLookup backing field and lazy ancestor discovery.
-- Add PreviewTypeEventArgs(Enum opid), sharing discovery with the existing instance-based constructor and preserving PreviewType arbitration before component creation.
-- Preserve original OnePageAttribute&lt;T&gt; declarations; conflicting declarations use ThrowHard.
-- Refresh opportable from the authored bundle, including its contract literal and OP credential declarations; include the authored bvp snippet alongside it.
-- Retain the InterfaceOnly analyzer removal, canonical XML-name enums and packaged snippet guidance.
-- Beta releases provide no stable API guarantee. Build and test evidence is recorded separately.</PackageReleaseNotes>
+		<PackageReleaseNotes>1.0.0-rc.0
+- Generate a portable component with opportable and await its Ready task.
+- Retain a supplied platform peer or infer one from loaded assemblies after portable self-binding.
+- Distribute the winning OPID across bound participants and retire superseded automatic lookup entries.
+- Use Interface 1.0.0-rc.1 and the five portable Visual Studio shortcuts included here.</PackageReleaseNotes>
 		<DebugType>embedded</DebugType>
 	</PropertyGroup>
 
@@ -70,7 +66,7 @@
 
 	<ItemGroup>
 		<None
-			Remove="ReadMe.md;snippets/opportable.snippet;snippets/bvp.snippet" />
+			Remove="ReadMe.md;snippets/opportable.snippet;snippets/one-page.snippet;snippets/bvp.snippet" />
 		<None
 			Include="ReadMe.md"
 			Pack="true"
@@ -83,12 +79,13 @@
 			Include="../RELEASE-NOTES.md"
 			Pack="true"
 			PackagePath="/" />
+
 		<None
 			Include="snippets/opportable.snippet"
 			Pack="true"
 			PackagePath="snippets/" />
 		<None
-			Include="snippets/bvp.snippet"
+			Include="snippets/one-page.snippet"
 			Pack="true"
 			PackagePath="snippets/" />
 		<None
@@ -183,7 +180,7 @@
 		Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
-			Version="1.0.0-beta.8" />
+			Version="1.0.0-rc.1" />
 		<PackageReference
 			Include="IVSoftware.Portable.Common"
 			Version="1.1.2" />
@@ -208,7 +205,7 @@
 		Condition="'$(Configuration)' == 'DebugNuGet'">
 		<PackageReference
 			Include="IVSoftware.OnePage.Portable.Interface"
-			Version="1.0.0-beta.8" />
+			Version="1.0.0-rc.1" />
 		<PackageReference
 			Include="IVSoftware.Portable.Common"
 			Version="1.1.2" />

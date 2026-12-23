@@ -1,0 +1,98 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>OnePage observable property</Title>
+      <Description>OnePage observable property</Description>
+      <Author>IVSoftware,LLC</Author>
+      <Shortcut>opbvp</Shortcut>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal>
+          <ID>type</ID>
+          <Default>Type</Default>
+        </Literal>
+        <Literal>
+          <ID>name</ID>
+          <Default>Name</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="CSharp"><![CDATA[public $type$ $name$
+            {
+                get => _$name$;
+		        set
+                {
+                    if(!Equals( _$name$, value))
+                    {
+                            _$name$ = value;
+                        OnPropertyChanged();
+                    }
+                }
+            }
+            $type$ _$name$ = default;
+            $end$]]></Code>
+    </Snippet>
+  </CodeSnippet>
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>OnePage lazy property</Title>
+      <Description>OnePage lazy property</Description>
+      <Author>IVSoftware,LLC</Author>
+      <Shortcut>opsvp</Shortcut>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal>
+          <ID>type</ID>
+          <Default>Type</Default>
+        </Literal>
+        <Literal>
+          <ID>name</ID>
+          <Default>Name</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="CSharp"><![CDATA[public $type$ $name$
+        {
+            get
+            {
+                if(_$name$ is null)
+                {
+                     _$name$ = new $type$();
+                }
+                return _$name$;
+            }
+        }
+        $type$? _$name$ = null;
+        $end$]]></Code>
+    </Snippet>
+  </CodeSnippet>
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>OnePage local functions region</Title>
+      <Description>OnePage local functions region</Description>
+      <Author>IVSoftware,LLC</Author>
+      <Shortcut>oplfx</Shortcut>
+    </Header>
+    <Snippet>
+      <Code Language="CSharp"><![CDATA[#region L o c a l F x$end$#endregion L o c a l F x]]></Code>
+    </Snippet>
+  </CodeSnippet>
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>Begin and End Region with Description on both</Title>
+      <Description />
+      <Author>IVSoftware,LLC</Author>
+      <Shortcut>opregionendregion</Shortcut>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal>
+          <ID>desc</ID>
+          <Default>Description</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="CSharp"><![CDATA[#region $desc$$end$#endregion $desc$]]></Code>
+    </Snippet>
+  </CodeSnippet>
+</CodeSnippets>
