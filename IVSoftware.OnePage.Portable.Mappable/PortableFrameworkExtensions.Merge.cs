@@ -256,7 +256,7 @@ public static partial class PortableFrameworkExtensions
         if (opidBest is null)
         {
 #if DEBUG
-            dkl?.ThrowHard<NotSupportedException>("DKL does not allow removing keys.");
+            dkl?.ThrowHard<NotSupportedException>("An OPID upgrade requires a winning identity.");
 #endif
             return;
         }
@@ -291,7 +291,15 @@ public static partial class PortableFrameworkExtensions
 
         if (dkl is not null)
         {
-            dkl[opidBest] = xop;
+            // Replace through the existing key so the lookup can retire the old pair.
+            if (dkl.TryGetValue(xop, out _) && !dkl.TryGetValue(opidBest, out _))
+            {
+                dkl[xop] = opidBest;
+            }
+            else
+            {
+                dkl[opidBest] = xop;
+            }
         }
     }
 

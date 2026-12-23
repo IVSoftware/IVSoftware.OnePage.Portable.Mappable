@@ -2,7 +2,6 @@ using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
-using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;
 using IVSoftware.Portable.Xml.Linq;
 using System.ComponentModel;
@@ -91,15 +90,23 @@ public class OPDualKeyLookupImpl
         }
     }
 
+    /// <summary>
+    /// Withdraws a mapped node from both indexes while preserving its bound OPID.
+    /// </summary>
     public bool Remove(XElement key)
     {
-        this.ThrowHard<NotSupportedException>();
-        return false;
+        if (this[key] is null) return false;
+        this[key] = null!;
+        return true;
     }
 
+    /// <summary>
+    /// Withdraws a mapped OPID from both indexes while preserving the node and its identity.
+    /// </summary>
     public bool Remove(Enum key)
     {
-        this.ThrowHard<NotSupportedException>();
-        return false;
+        if (this[key] is null) return false;
+        this[key] = null!;
+        return true;
     }
 }
