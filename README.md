@@ -1,6 +1,6 @@
 # IVSoftware.OnePage.Portable.Mappable
 
-Prepared package version: `1.0.0-beta.6`.
+Prepared package version: `1.0.0-rc.0`.
 
 OnePage starts with portable behavior. Declarative enums identify components and
 describe their relationships; XBoundObject binds the live object instances to an
@@ -12,7 +12,7 @@ An optional platform lateral retains its native inheritance, and the application
 keeps its own BindingContext. Portable-only operation remains useful before a UI
 exists.
 
-**New in beta.6:** await a component's portable initialization with
+**Portable initialization** — await a component's portable initialization with
 `await component.Ready` before continuing startup work that depends on it.
 Genesis also improves synchronization between component identities and scoped
 lookups. See [awaiting initialization](IVSoftware.OnePage.Portable.Mappable/ReadMe.md#await-component-initialization)
@@ -79,7 +79,7 @@ the Codex sandbox, so this run does not establish a full-suite pass. See
 [the cutover validation](verification/MAPPABLE-INTERFACE-BETA5-VALIDATION.md).
 Signed Release/package generation and platform app runtime remain separate.
 
-[Release notes](RELEASE-NOTES.md) describe the prepared beta.6 changes. Local source
+[Release notes](RELEASE-NOTES.md) describe the prepared rc.0 changes. Local source
 and verification do not establish NuGet publication.
 
 The older [OnePage tenets](README/tenets-anyone.md) and

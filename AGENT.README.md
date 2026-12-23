@@ -1,6 +1,6 @@
 # Gabriel's Mappable field guide
 
-Updated December 20, 2026. This is an agent working guide, also included in the
+Mappable 1.0.0-rc.0 with Interface 1.0.0-rc.1. This is an agent working guide, also included in the
 NuGet. It supplements developer instructions; it does not grant permission to
 edit protected declarations, change architecture, publish or change Git state.
 Source paths below are relative to this repository, not a promise that source
@@ -101,7 +101,7 @@ together in the app's existing Enums.cs.
 
 ## Await portable initialization
 
-For beta.6, use `await component.Ready` before startup work that requires the
+Use `await component.Ready` before startup work that requires the
 component's portable initialization and self-binding. The readiness task is
 available throughout `OPMappableImpl` construction; returning from the constructor
 alone does not establish completion of an asynchronous `InitializeAsync` override.
@@ -110,6 +110,20 @@ Keep readiness with the actual owner. `OPDualKeyLookupImpl.Ready` includes
 waiting for its inner mappable and binding the outer dictionary. Await that
 public task when the dictionary's binding is required. Native handler, layout
 and rendering readiness remain with the platform lifecycle.
+
+## Trace a component from declaration to lookup
+
+Start with the packaged `IVSoftware.OnePage.Portable.Mappable.AgentSkill` enum.
+Read the attached guidance on peer discovery, binding promotion and Genesis.
+A portable-first component can acquire a platform peer while retaining its
+portable binding tag. Inspect both the tag and PlatformContext.
+
+Allocate the default identity once per instance. A declared identity wins over
+automatic IDs. Verify the bound OPID and each participant's OnePageId separately.
+Admission to Framework.Model enables indexing in the nearest eligible dual-key
+lookup. Check both directions and retire the superseded automatic entry.
+DualKeyLookupIgnore preserves identity while excluding the mapping. Treat the
+OPID as a key regardless of the element's position among siblings.
 
 ## Staging code-style skills
 

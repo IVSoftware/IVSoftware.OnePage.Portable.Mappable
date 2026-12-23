@@ -30,7 +30,7 @@
 		<PackageProjectUrl>https://github.com/IVSoftware/IVSoftware.OnePage.Portable.Mappable.git</PackageProjectUrl>
 		<BaseVersion>1.0.0</BaseVersion>
 		<VersionPrefix>$(BaseVersion)</VersionPrefix>
-		<VersionSuffix>beta.6</VersionSuffix>
+		<VersionSuffix>rc.0</VersionSuffix>
 		<GeneratePackageOnBuild
 			Condition="'$(Configuration)' != 'Debug' And '$(Configuration)' != 'DebugNuGet'">true</GeneratePackageOnBuild>
 		<Authors>Thomas C. Gregor</Authors>
@@ -41,14 +41,11 @@
 		<PackageIcon>ivs-nuget-logo.8.png</PackageIcon>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-		<PackageReleaseNotes>1.0.0-beta.6
-
-- Await OPMappableImpl initialization through Ready before continuing startup work that depends on the initialized component.
-- Correct startup timing by making the readiness task available throughout construction and signaling completion after InitializeAsync finishes.
-- Improve Genesis synchronization between component identities and scoped dual-key lookups as model nodes and bindings are admitted.
-- Keep composed lookup binding on the public dictionary owner after its inner initialization is ready.
-- Portable.Mappable owns opportable and the portable helper snippets. Interface supplies the manual installer.
-- Beta releases provide no stable API guarantee. Build and test evidence is recorded separately.</PackageReleaseNotes>
+		<PackageReleaseNotes>1.0.0-rc.0
+- Generate a portable component with opportable and await its Ready task.
+- Retain a supplied platform peer or infer one from loaded assemblies after portable self-binding.
+- Distribute the winning OPID across bound participants and retire superseded automatic lookup entries.
+- Use Interface 1.0.0-rc.1 and the five portable Visual Studio shortcuts included here.</PackageReleaseNotes>
 		<DebugType>embedded</DebugType>
 	</PropertyGroup>
 
@@ -69,7 +66,7 @@
 
 	<ItemGroup>
 		<None
-			Remove="ReadMe.md;snippets/opportable.snippet;snippets/bvp.snippet" />
+			Remove="ReadMe.md;snippets/opportable.snippet;snippets/one-page.snippet;snippets/bvp.snippet" />
 		<None
 			Include="ReadMe.md"
 			Pack="true"
@@ -88,7 +85,7 @@
 			Pack="true"
 			PackagePath="snippets/" />
 		<None
-			Update="snippets/one-page.snippet"
+			Include="snippets/one-page.snippet"
 			Pack="true"
 			PackagePath="snippets/" />
 		<None
