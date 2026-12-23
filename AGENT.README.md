@@ -255,6 +255,12 @@ as the XML in both join orders. See `AgentSkill.GenesisBeforeAdmission` for
 how a self-bound XOP can distribute identity while detached, before the receiving
 deck indexes it.
 
+See `AgentSkill.IdentityWithoutIndexing` for reusable identities. An enum marked
+`[DualKeyLookupIgnore]` can supply the winning OPID to multiple components in
+one deck. Genesis still distributes the ID. Direct admission leaves the lookup
+untouched. When an ignored winner replaces an indexed automatic ID, remove
+the provisional pair by XOP and verify that neither direction resolves it.
+
 For deterministic Genesis scenarios, mark the test `[DoNotParallelize]` and use
 `using var te = this.OnePageTestableEpoch();`. Keep the typed handle. Its
 `te.ResetEpoch();` restarts GUIDs, timestamps and the shared OnePage ID sequence

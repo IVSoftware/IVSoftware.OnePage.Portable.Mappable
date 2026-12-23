@@ -57,6 +57,16 @@ public enum AgentSkill
     [AgentSkillAttribute<AgentSkill>(AgentSkill.GenesisBeforeAdmission,
         "Use the self-bound XOP of a component to exercise Genesis before admission. A plain XElement lacks the component bootstrap subscription.",
         "When a declared peer joins that detached XOP, check the winning OPID on the node and both participants while the receiving lookup is still empty.",
-        "Add the same XOP to the attached deck. Verify the winning ID resolves to that exact node and the superseded automatic ID has no entry.")]
-    GenesisBeforeAdmission
+        "Add the same XOP to the attached deck. For an indexable winner, verify the ID resolves to that exact node. The superseded automatic ID has no entry.")]
+    GenesisBeforeAdmission,
+
+    /// <summary>
+    /// Explains how reusable OnePage identities participate in Genesis without claiming a lookup entry.
+    /// </summary>
+    [AgentSkillAttribute<AgentSkill>(AgentSkill.IdentityWithoutIndexing,
+        "DualKeyLookupIgnore on an enum excludes its values from lookup indexing. Genesis still arbitrates and distributes the winning OPID.",
+        "Verify two components can share a declared value such as ApplyCancel.Apply in one deck. Each retains its own XOP and bound OPID.",
+        "When an ignored declaration supersedes an indexed automatic ID, withdraw the temporary mapping by XOP. An ignored write alone leaves the old key behind.",
+        "Check both lookup directions and the live component identities. Direct admission is silent. Only the superseded mapping produces a removal.")]
+    IdentityWithoutIndexing
 }

@@ -237,7 +237,9 @@ public static partial class PortableFrameworkExtensions
         {
             if (!dkl.TryGetValue(xop, out var opid))
             {
-                return CanUpgradeOPIDResult.LookupEntryMissing;
+                return IgnoresDualKeyLookup(bestOpid)
+                    ? CanUpgradeOPIDResult.AlreadyCurrent
+                    : CanUpgradeOPIDResult.LookupEntryMissing;
             }
 
             if (!Equals(opid, bestOpid))
@@ -249,6 +251,9 @@ public static partial class PortableFrameworkExtensions
         return CanUpgradeOPIDResult.AlreadyCurrent;
     }
 
+
+    private static bool IgnoresDualKeyLookup(Enum opid)
+        => opid.GetType().IsDefined(typeof(DualKeyLookupIgnoreAttribute), inherit: false);
 
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
     public static void ExecuteUpgradeOPID(this XElement xop, Enum opidBest, IOnePageDualKeyLookup? dkl)
@@ -291,6 +296,18 @@ public static partial class PortableFrameworkExtensions
 
         if (dkl is not null)
         {
+            // An ignored winner still owns the XOP. The lookup skips ignored writes,
+            // so explicitly withdraw the provisional mapping for this node after distribution.
+            if (IgnoresDualKeyLookup(opidBest))
+            {
+                if (Equals(xop.ToOPID(), opidBest) &&
+                    dkl.TryGetValue(xop, out var previous) && previous.IsAuto())
+                {
+                    dkl.Remove(xop);
+                }
+                return;
+            }
+
             // Replace through the existing key so the lookup can retire the old pair.
             if (dkl.TryGetValue(xop, out _) && !dkl.TryGetValue(opidBest, out _))
             {
