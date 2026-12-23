@@ -68,5 +68,14 @@ public enum AgentSkill
         "Verify two components can share a declared value such as ApplyCancel.Apply in one deck. Each retains its own XOP and bound OPID.",
         "When an ignored declaration supersedes an indexed automatic ID, withdraw the temporary mapping by XOP. An ignored write alone leaves the old key behind.",
         "Check both lookup directions and the live component identities. Direct admission is silent. Only the superseded mapping produces a removal.")]
-    IdentityWithoutIndexing
+    IdentityWithoutIndexing,
+
+    /// <summary>
+    /// An OPID is a key, never an index.
+    /// </summary>
+    [AgentSkillAttribute<AgentSkill>(AgentSkill.OpidIsAKey,
+        "An OPID is a key, never an index. Preserve the physical order chosen by the model owner.",
+        "Resolve components by their typed identity in the appropriate scope. IDs may be sparse or assigned out of order.",
+        "Exercise deck IDs 42 and 7 in that order. Verify each deck reports the same value through OnePageId and XOP.ToOPID() without sorting or renumbering.")]
+    OpidIsAKey
 }

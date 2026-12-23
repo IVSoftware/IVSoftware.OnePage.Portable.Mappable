@@ -248,6 +248,11 @@ back to the same portable owner. XML text does not preserve that live tag.
 
 ### Naming and identity during Genesis
 
+**An OPID is a key, never an index.** See `AgentSkill.OpidIsAKey`. Preserve the
+physical ordering chosen by the model owner. Assign custom automatic keys before admission
+with `WithCustomAutoId<T>()` and check the live owner against `XOP.ToOPID()`.
+Decks admitted as 42 then 7 should stay in that order.
+
 Use `AgentSkill.AutomaticAttributeNaming` when binding a component to an XOP.
 Use `AgentSkill.GenesisIdentityArbitration` to trace which OPID wins and check
 whether each bound component reports it. Inspect the live participants as well

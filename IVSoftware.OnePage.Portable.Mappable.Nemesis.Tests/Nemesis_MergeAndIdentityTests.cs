@@ -23,6 +23,108 @@ namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 public sealed class Nemesis_MergeAndIdentityTests
 {
     [TestMethod]
+    public async Task CustomDeckIdsFollowTheirOwnersRegardlessOfAdmissionOrder()
+    {
+        using var te = this.OnePageTestableEpoch();
+        var model = new XElement("model");
+        var first = new OPDualKeyLookupImpl();
+        var second = new OPDualKeyLookupImpl();
+        await Task.WhenAll(first.Ready, second.Ready);
+
+        // Zero has a named enum member but the XML must retain its numeric spelling.
+        SetAndVerify(first, 0);
+        SetAndVerify(first, 42);
+        SetAndVerify(second, 7);
+        model.Add(first.XOP, second.XOP);
+
+        CollectionAssert.AreEqual(
+            expected: new XElement[] { first.XOP, second.XOP },
+            actual: model.Elements().ToArray(),
+            message: "Physical order belongs to the model owner."
+        );
+        CollectionAssert.AreEqual(
+            expected: new Enum[] { (OPDualKeyLookupID)42, (OPDualKeyLookupID)7 },
+            actual: model.Elements().Select(node => node.ToOPID()).ToArray()
+        );
+
+        static void SetAndVerify(OPDualKeyLookupImpl owner, uint id)
+        {
+            var node = owner.XOP;
+            var binding = node.Attribute("opid");
+            Assert.IsNotNull(binding);
+            int notifications = 0;
+            owner.PropertyChanged += Observe;
+            try
+            {
+                node.WithCustomAutoId<OPDualKeyLookupID>(id);
+                Assert.AreEqual(
+                    expected: (Enum)(OPDualKeyLookupID)id,
+                    actual: owner.OnePageId,
+                    message: "The live deck must adopt the custom OPID."
+                );
+                Assert.AreEqual(
+                    expected: owner.OnePageId,
+                    actual: node.ToOPID()
+                );
+                Assert.AreEqual(
+                    expected: $"[OPDualKeyLookupID.{id}]",
+                    actual: binding.Value
+                );
+
+                node.WithCustomAutoId<OPDualKeyLookupID>(id);
+                Assert.AreSame(
+                    expected: binding,
+                    actual: node.Attribute("opid")
+                );
+                Assert.AreEqual(
+                    expected: 1,
+                    actual: notifications,
+                    message: "Reaffirming the same ID must not repeat the notification."
+                );
+            }
+            finally
+            {
+                owner.PropertyChanged -= Observe;
+            }
+
+            void Observe(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+            {
+                if (e.PropertyName == nameof(owner.OnePageId)) notifications++;
+            }
+        }
+    }
+
+    [TestMethod]
+    public async Task CustomAutoIdPreservesAnExistingDeclaration()
+    {
+        var owner = new OPDualKeyLookupImpl();
+        await owner.Ready;
+        owner.OnePageId = MergeId.Root;
+        var node = owner.XOP;
+        var before = Snapshot(node);
+        var binding = node.Attribute("opid");
+
+        Assert.ThrowsExactly<EUDContractException>(() => node.WithCustomAutoId<OPDualKeyLookupID>(42));
+
+        Assert.AreEqual(
+            expected: (Enum)MergeId.Root,
+            actual: owner.OnePageId
+        );
+        Assert.AreEqual(
+            expected: owner.OnePageId,
+            actual: node.ToOPID()
+        );
+        Assert.AreSame(
+            expected: binding,
+            actual: node.Attribute("opid")
+        );
+        Assert.AreEqual(
+            expected: before,
+            actual: Snapshot(node)
+        );
+    }
+
+    [TestMethod]
     public void FluentIdentityBindingPreservesAliasRulesAndTheOriginalAttribute()
     {
         XElement? absent = null;
