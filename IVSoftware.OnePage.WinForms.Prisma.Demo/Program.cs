@@ -1,4 +1,5 @@
-using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
+using IVSoftware.OnePage.WinForms;
+
 namespace IVSoftware.OnePage.WinForms.Prisma.Demo
 {
     internal static class Program
@@ -12,6 +13,8 @@ namespace IVSoftware.OnePage.WinForms.Prisma.Demo
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+            Application.UseOnePage();
+
             using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             using var form = new Form1 { Icon = icon };
             Application.Run(form);
