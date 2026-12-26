@@ -329,21 +329,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         #endregion G E N E S I S
 
-
-        /// <summary>
-        /// Adds an enum declaration hierarchy to the canonical model.
-        /// </summary>
-        public static XElement AddDeck<TDeck>() where TDeck : struct
-        {
-            // Build the declaration hierarchy and normalize its enum identity attributes to OPIDs.
-            XElement
-                deck =
-                    typeof(TDeck).BuildNestedEnum()
-                        .RenameIdAttributes();
-            Model.Add(deck);
-            return deck;
-        }
-
         private static readonly object _eventHandlerGate = new();
         private static readonly Dictionary<Type, EventHandler> _dedicatedEventHandlers = new();
 
