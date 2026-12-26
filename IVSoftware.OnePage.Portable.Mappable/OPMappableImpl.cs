@@ -51,7 +51,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             if (PlatformContext is null)
             {
                 var preview = PreviewTypeEventArgs.Raise(
-                    new FrameworkEventSender(this, FrameworkEvent.PreviewType),
+                    new FrameworkEventSender(this, StdFrameworkEventId.PreviewType),
                     new PreviewTypeEventArgs(this));
 
                 if (preview.BestPlatformContext is { } platformType)
@@ -91,7 +91,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             {
                 switch (fes.EventId)
                 {
-                    case FrameworkEvent.BackNavigate:
+                    case StdFrameworkEventId.BackNavigate:
                         OnBackNavigate(fes.Sender, e);
                         break;
                 }

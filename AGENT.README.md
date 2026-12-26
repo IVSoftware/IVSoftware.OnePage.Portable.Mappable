@@ -545,3 +545,23 @@ See the [canonical invariant](D:/Codex/IVSoftware/Quatch/Gabriel.Reference/FIRST
 and [core field guide](D:/Codex/IVSoftware/Quatch/Gabriel.Reference/AGENT.README.md)
 for the XML pattern and verification boundaries. This guidance does not authorize
 Git changes, publication, or unrelated project changes.
+
+## Enum-identified events and automatic model admission
+
+FrameworkEventSender.EventId accepts any Enum, including application-owned enums.
+RaiseEvent broadcasts the envelope and shared arguments synchronously. Subscribers
+interpret their own enum identities; the framework maintains no dispatch registry.
+Framework PreviewType and BeforeAttachToModel are ordinary broadcast subscribers
+that recognize their standard StdFrameworkEventId members.
+
+Framework.BeforeAttachToModel is a static CancelEventHandler. Its sender is the
+normal FrameworkEventSender envelope, whose Sender is the portable component and
+whose EventId is StdFrameworkEventId.BeforeAttachToModel. BeforeAttachToModelEventArgs
+provides Component and proposed Parent. Set Cancel to veto admission normally.
+TryAttachToModel uses the existing PXOP assignment contract after subscribers run;
+it preserves existing parentage and permits a later retry after cancellation.
+
+The MAUI deck, host and NavSearchBar request admission when loaded. The adapter
+infers the nearest mapped logical ancestor, or the canonical root for a top-level
+component. Subscribe before loading; construction does not auto-admit the node.
+Portable-only callers can explicitly request admission without a MAUI dependency.

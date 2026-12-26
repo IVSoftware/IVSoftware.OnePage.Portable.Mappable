@@ -104,7 +104,7 @@ public sealed class Nemesis_InstanceDiscoveryTests
     {
         var request = new Nemesis_AmbiguousRequest();
         var resolved = new PreviewTypeEventArgs(request);
-        var sender = new FrameworkEventSender(request, FrameworkEvent.PreviewType);
+        var sender = new FrameworkEventSender(request, StdFrameworkEventId.PreviewType);
         var trace = new List<string>();
         Framework.PreviewType += Preview;
         Framework.FrameworkEventRaised += Broadcast;

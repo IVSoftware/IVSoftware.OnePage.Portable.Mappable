@@ -28,7 +28,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
         {
             _model.Changing += OnXObjectChanging;
             _model.Changed += OnXObjectChanged;
-            RegisterEventHandler((typeof(PreviewTypeEventArgs), OnPreviewType));
+            FrameworkEventRaised += OnPreviewType;
+            FrameworkEventRaised += OnBeforeAttachToModel;
             XBoundAttribute.ObjectBound += OnObjectBound;
             XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
         }
@@ -254,7 +255,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
 
             foreach (var xop in affectedXops)
             {
-                RaiseEvent(xop.AsFrameworkEventSender((Enum)FrameworkEvent.XElementChanged), eventArgs);
+                RaiseEvent(xop.AsFrameworkEventSender((Enum)StdFrameworkEventId.XElementChanged), eventArgs);
             }
         }
 
@@ -329,36 +330,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
         #endregion G E N E S I S
 
-        private static readonly object _eventHandlerGate = new();
-        private static readonly Dictionary<Type, EventHandler> _dedicatedEventHandlers = new();
-
         /// <summary>
-        /// Registers one process-lifetime handler for an exact event-argument type.
-        /// </summary>
-        /// <remarks>
-        /// - The first registration for a type owns its dedicated handler; later registrations leave it unchanged.
-        /// - The handler runs before FrameworkEventRaised, outside the registry lock.
-        /// - Feature owners register here without adding dedicated events to the Framework public contract.
-        /// </remarks>
-        public static void RegisterEventHandler((Type ArgumentType, EventHandler Handler) registration)
-        {
-            var (argumentType, handler) = registration;
-            if (argumentType is null || !typeof(EventArgs).IsAssignableFrom(argumentType) || handler is null)
-            {
-                throw new ArgumentException("A registration requires an EventArgs type and a handler.", nameof(registration));
-            }
-
-            lock (_eventHandlerGate)
-            {
-                if (!_dedicatedEventHandlers.ContainsKey(argumentType))
-                {
-                    _dedicatedEventHandlers.Add(argumentType, handler);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Receives application-wide broadcasts raised through the framework.
+        /// Broadcasts envelopes without interpreting their enum identity or payload.
         /// </summary>
         public static event EventHandler? FrameworkEventRaised;
 
@@ -366,17 +339,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Broadcasts arguments synchronously and returns the same instance after subscribers run.
         /// </summary>
         /// <remarks>
-        /// The dedicated handler can update the arguments before general subscribers receive them.
+        /// Subscribers interpret their own event identities and may update the shared arguments.
         /// </remarks>
         public static T RaiseEvent<T>(FrameworkEventSender? sender, T args, [CallerMemberName] string? caller = null) where T : EventArgs
         {
-            EventHandler? handler;
-            lock (_eventHandlerGate)
-            {
-                _dedicatedEventHandlers.TryGetValue(args.GetType(), out handler);
-            }
-
-            handler?.Invoke(sender, args);
             FrameworkEventRaised?.Invoke(sender, args);
             return args;
         }
@@ -395,7 +361,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     RaiseEvent(
                         new FrameworkEventSender(
                             nameof(Framework), 
-                            FrameworkEvent.PropertyChanged), 
+                            StdFrameworkEventId.PropertyChanged),
                         new PropertyChangedEventArgs(nameof(FrameworkState)));
                 }
             }

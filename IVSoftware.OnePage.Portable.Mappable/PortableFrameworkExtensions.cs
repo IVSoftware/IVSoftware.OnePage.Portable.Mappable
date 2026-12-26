@@ -493,7 +493,7 @@ public static partial class PortableFrameworkExtensions
     public static FrameworkEventSender AsFrameworkEventSender(this object? sender, Enum eventId)
         => new(sender, eventId);
 
-    public static FrameworkEventSender AsFrameworkEventSender(this object? sender, FrameworkEvent eventId)
+    public static FrameworkEventSender AsFrameworkEventSender(this object? sender, StdFrameworkEventId eventId)
         => sender.AsFrameworkEventSender((Enum)eventId);
 
     public static void RenameAttribute(

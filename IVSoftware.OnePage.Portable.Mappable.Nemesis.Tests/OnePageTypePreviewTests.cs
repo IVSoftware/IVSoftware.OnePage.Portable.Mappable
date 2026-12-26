@@ -103,7 +103,7 @@ public class OnePageTypePreviewTests
     public void AnUndeclaredIdentityCanBeResolvedByTheExistingPreviewHook()
     {
         var resolved = new PreviewTypeEventArgs(DeclaredId.Ordinary);
-        var envelope = new FrameworkEventSender(this, FrameworkEvent.PreviewType);
+        var envelope = new FrameworkEventSender(this, StdFrameworkEventId.PreviewType);
         var trace = new List<string>();
         int before = Nemesis_Metadata.Constructions;
         Assert.IsEmpty(resolved.PortableContexts);

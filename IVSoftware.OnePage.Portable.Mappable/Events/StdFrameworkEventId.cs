@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace IVSoftware.OnePage.Portable.Mappable.Events
 {
-    public enum FrameworkEvent
+    /// <summary>
+    /// Names standard framework events alongside application-owned enum identities.
+    /// </summary>
+    public enum StdFrameworkEventId
     {
         BackNavigate,
         PropertyChanged,
         XElementChanged,
         PreviewType,
         InitializingXBA,
+        BeforeAttachToModel,
     }
 }
