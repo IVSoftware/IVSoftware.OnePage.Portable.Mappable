@@ -16,7 +16,7 @@
 
 	<ItemGroup>
 		<ProjectReference
-			Include="..\..\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views\IVSoftware.OnePage.WinForms.Views.csproj" />
+			Include="..\..\IVSoftware.OnePage.WinForms.Prisma\IVSoftware.OnePage.WinForms\IVSoftware.OnePage.WinForms.csproj" />
 	</ItemGroup>
 
 	<!-- Selected source overrides also reach consumers of transitive package contracts. -->
