@@ -36,6 +36,16 @@ namespace IVSoftware.OnePage.Portable.Mappable.Agent.Staged
             "If the canonical declaration is compatible and available to all supported consumers, switch references and retire the redundant staged declaration and unused imports.",
             "Avoid aliases that hide unfinished migration. If compatibility or availability is uncertain, keep the staged declaration and report the gap.",
             "Verify both source and NuGet consumers after migration.")]
-        ResolveStagedAmbiguity
+        ResolveStagedAmbiguity,
+
+        /// <summary>
+        /// Keeps operation-specific sequencing encapsulated in its owning member.
+        /// </summary>
+        [AgentSkill<IVSCodeStyleAgentSkill>(IVSCodeStyleAgentSkill.LocalMethodEncapsulation,
+            "Keep helpers for one constructor, method or accessor inside that owning member instead of adding separately callable class methods.",
+            "Place local methods in the lfx Local Methods region (#region L o c a l F x), after the main execution path.",
+            "Name each local method with local followed by PascalCase, such as localGetDeckHost.",
+            "Preserve ownership, ordering and the public surface. Do not expose initialization or admission steps as independent operations.")]
+        LocalMethodEncapsulation
     }
 }
