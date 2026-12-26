@@ -10,6 +10,6 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         XElementChanged,
         PreviewType,
         InitializingXBA,
-        BeforeAttachToModel,
+        BeforeAddToModel,
     }
 }

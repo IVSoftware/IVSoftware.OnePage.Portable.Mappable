@@ -546,22 +546,29 @@ and [core field guide](D:/Codex/IVSoftware/Quatch/Gabriel.Reference/AGENT.README
 for the XML pattern and verification boundaries. This guidance does not authorize
 Git changes, publication, or unrelated project changes.
 
-## Enum-identified events and automatic model admission
+## Enum-identified events and constructor-time host admission
 
 FrameworkEventSender.EventId accepts any Enum, including application-owned enums.
 RaiseEvent broadcasts the envelope and shared arguments synchronously. Subscribers
 interpret their own enum identities; the framework maintains no dispatch registry.
-Framework PreviewType and BeforeAttachToModel are ordinary broadcast subscribers
-that recognize their standard StdFrameworkEventId members.
+PreviewType is an ordinary broadcast subscriber recognizing its standard identity.
 
-Framework.BeforeAttachToModel is a static CancelEventHandler. Its sender is the
-normal FrameworkEventSender envelope, whose Sender is the portable component and
-whose EventId is StdFrameworkEventId.BeforeAttachToModel. BeforeAttachToModelEventArgs
-provides Component and proposed Parent. Set Cancel to veto admission normally.
-TryAttachToModel uses the existing PXOP assignment contract after subscribers run;
-it preserves existing parentage and permits a later retry after cancellation.
+OPDeckHostImpl completes reciprocal peer attachment before requesting admission
+during construction through Framework.RaiseEvent. The platform PortableContext
+setter must already retain this host before any admission or model callback runs.
+The envelope carries the portable host and StdFrameworkEventId.BeforeAddToModel;
+the payload is a fresh System.ComponentModel.CancelEventArgs. Subscribe to
+Framework.FrameworkEventRaised before constructing a host, and set Cancel to
+leave that candidate detached. There is no separate static admission event or
+specialized admission argument type.
 
-The MAUI deck, host and NavSearchBar request admission when loaded. The adapter
-infers the nearest mapped logical ancestor, or the canonical root for a top-level
-component. Subscribe before loading; construction does not auto-admit the node.
-Portable-only callers can explicitly request admission without a MAUI dependency.
+After subscribers return, an uncancelled host checks the canonical model for an
+existing host. DeckHostPolicy.SingleHostPerModel reports a hard EUDContractException
+through Common's policy stream if another host is present. Otherwise, the original
+detached XOP is added exactly once. The check runs after the event so reentrant
+construction cannot admit two hosts. Cancellation is a normal outcome.
+
+The MAUI host has no Loaded admission fallback. Deck and NavSearchBar children
+still infer their nearest mapped logical ancestor when loaded; that containment
+does not raise the host admission event or revive a cancelled host. Portable host
+construction follows the same admission contract without a native view.

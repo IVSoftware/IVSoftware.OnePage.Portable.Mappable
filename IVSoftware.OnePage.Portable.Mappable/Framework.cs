@@ -29,7 +29,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
             _model.Changing += OnXObjectChanging;
             _model.Changed += OnXObjectChanged;
             FrameworkEventRaised += OnPreviewType;
-            FrameworkEventRaised += OnBeforeAttachToModel;
             XBoundAttribute.ObjectBound += OnObjectBound;
             XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
         }

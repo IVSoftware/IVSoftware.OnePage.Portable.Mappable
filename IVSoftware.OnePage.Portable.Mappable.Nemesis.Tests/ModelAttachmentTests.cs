@@ -1,6 +1,5 @@
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using System.ComponentModel;
-using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable.Nemesis.Tests;
 
@@ -29,52 +28,6 @@ public sealed class ModelAttachmentTests
     }
 
     [TestMethod]
-    public void CancellationUsesIdentifiedStaticEventAndCanBeRetried()
-    {
-        var component = new Component();
-        var parent = new XElement("parent");
-        var calls = 0;
-        BeforeAttachToModelEventArgs? observed = null;
-        Framework.BeforeAttachToModel += Cancel;
-        Framework.FrameworkEventRaised += Broadcast;
-        try
-        {
-            Assert.IsFalse(Framework.TryAttachToModel(component, parent));
-            Assert.IsNull(component.XOP.Parent);
-            Assert.AreEqual(1, calls);
-        }
-        finally
-        {
-            Framework.BeforeAttachToModel -= Cancel;
-            Framework.FrameworkEventRaised -= Broadcast;
-        }
-        Assert.IsTrue(Framework.TryAttachToModel(component, parent));
-        Assert.AreSame(parent, component.XOP.Parent);
-        Assert.IsTrue(Framework.TryAttachToModel(component, parent));
-        Assert.IsFalse(Framework.TryAttachToModel(component, new XElement("other")));
-        Assert.AreSame(parent, component.XOP.Parent);
-
-        void Cancel(object? sender, CancelEventArgs args)
-        {
-            var envelope = (FrameworkEventSender)sender!;
-            Assert.AreEqual(StdFrameworkEventId.BeforeAttachToModel, envelope.EventId);
-            Assert.AreSame(component, envelope.Sender);
-            observed = (BeforeAttachToModelEventArgs)args;
-            Assert.AreSame(parent, observed.Parent);
-            Assert.AreSame(component, observed.Component);
-            Assert.IsNull(component.XOP.Parent);
-            args.Cancel = true;
-            calls++;
-        }
-        void Broadcast(object? sender, EventArgs args)
-        {
-            if (sender is not FrameworkEventSender { EventId: StdFrameworkEventId.BeforeAttachToModel }) return;
-            Assert.AreSame(observed, args);
-            Assert.IsTrue(((CancelEventArgs)args).Cancel);
-        }
-    }
-
-    [TestMethod]
     public void PreviewPayloadDoesNotSelectPreviewEventUnderAnotherIdentity()
     {
         var called = false;
@@ -89,5 +42,4 @@ public sealed class ModelAttachmentTests
         void Observe(object? sender, PreviewTypeEventArgs args) => called = true;
     }
 
-    private sealed class Component : OPMappableImpl { }
 }
