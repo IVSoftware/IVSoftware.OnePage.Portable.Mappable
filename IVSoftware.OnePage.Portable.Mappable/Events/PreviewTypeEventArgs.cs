@@ -14,8 +14,14 @@ using static IVSoftware.Portable.Common.Common;
 namespace IVSoftware.OnePage.Portable.Mappable.Events
 {
     /// <summary>
-    /// Self-raising event that initiates discovery of minimally-derived concrete types.
+    /// Discovers portable and platform candidates for PreviewType arbitration.
     /// </summary>
+    [OnePageSkill("Disambiguating OnePage discovery",
+        "Declarative discovery proposes. PreviewType arbitrates.",
+        "A usable OnePageType declaration on the OPID preloads PreviewTypeEventArgs and ends inference. For instance discovery without one, start from the most-derived IOnePageMappable interfaces.",
+        "Disambiguate at design time by declaring the specialized interface that identifies the intended component. A base contract also admits implementations of its derived contracts.",
+        "Inspect PortableContexts and PlatformContexts independently. A unique candidate preloads the corresponding BestPortableContext or BestPlatformContext.",
+        "On first realization of a declared destination, the deck raises PreviewType even when discovery found a unique match. Subscribe to Framework.PreviewType before realization to override a proposal or supply a missing choice. The deck checks the result against the declared contract.")]
     public class PreviewTypeEventArgs : HandledEventArgs
     {
         /// <summary>
@@ -66,7 +72,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
                         BestDerivedOnePageInterface = typeFromMember;
                         DerivedOnePageInterfaces = [typeFromMember];
 
-                        // Discover concrete implementations of this exact contract.
+                        // A specialized implementation also satisfies its base contract.
                         concreteCandidates =
                             TypeCache.Values
                             .Where(candidate =>
