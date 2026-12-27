@@ -34,6 +34,9 @@ or their selected package/source checkout before expanding its boilerplate.
 NuGet packaging makes this guide available; it does not automatically load it
 into an agent's instructions. The package README points here.
 
+For the **Factory Getter** convention (`svp` and `svph`), read the
+`OnePageSkill` on `IVSoftware.OnePage.Portable.Mappable.OPMappableImpl.XOP`.
+
 ## Intermediate OnePage staging
 
 Agreed December 14, 2026: keep established OnePage NuGet dependencies as

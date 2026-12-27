@@ -165,6 +165,12 @@ namespace IVSoftware.OnePage.Portable.Mappable
         Enum? _defaultOnePageId = null;
 
 
+        [OnePageSkill("Factory Getter",
+            "Encapsulation defines a Factory Getter. Callers read one property to obtain a ready-to-use object without knowing how to construct or configure it.",
+            "Keep setup such as CreateTable inline in the getter. For longer setup, use local functions inside the getter's L o c a l F x region (oplfx). Retain the instance only after setup succeeds.",
+            "On first access XOP creates the XElement, subscribes bootstrapGenesis to Changed and retains the configured element for subsequent reads.",
+            "Lazy initialization describes timing. The containing owner determines scope and lifetime.",
+            "Use svp for getter-only ownership. Use svph to accept replacements and raise OnPropertyChanged on change. A supplied instance can bypass the factory and must satisfy the owner's setup contract.")]
         public XElement XOP
         {
             get
