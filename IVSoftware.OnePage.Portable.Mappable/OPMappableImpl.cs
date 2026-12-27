@@ -7,7 +7,6 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using IVSoftware.OnePage.Portable.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Mappable.Events;
 using IVSoftware.OnePage.Portable.Mappable.PCI;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable.Common.Attributes;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Disposable;

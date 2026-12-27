@@ -4,7 +4,6 @@ using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Policies;
 using IVSoftware.OnePage.Portable.Mappable.Collections;
 using IVSoftware.OnePage.Portable.Mappable.Enums;
-using IVSoftware.OnePage.Portable.Mappable.Staged;
 using IVSoftware.Portable;
 using IVSoftware.Portable.Common.Exceptions;
 using IVSoftware.Portable.Xml.Linq;

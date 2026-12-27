@@ -130,8 +130,8 @@ OPID as a key regardless of the element's position among siblings.
 
 ## Staging code-style skills
 
-`IVSoftware.OnePage.Portable.Mappable.Agent.Staged.IVSCodeStyleAgentSkill`
-demonstrates its own `StagePendingInterfaceSkills` convention. While the released
+`IVSoftware.OnePage.Portable.Mappable.Agent.IVSCodeStyleAgentSkill`
+in Portable.Interface documents the `StagePendingInterfaceSkills` convention. While the released
 Interface lacks a skill, keep the typed lesson in the consuming package under
 the intended namespace plus `.Staged`.
 
