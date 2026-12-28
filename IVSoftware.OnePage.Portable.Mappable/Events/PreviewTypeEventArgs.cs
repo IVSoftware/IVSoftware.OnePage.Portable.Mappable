@@ -34,7 +34,10 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
         /// </summary>
         public PreviewTypeEventArgs(Enum opid) : this(null, opid) { }
 
-        private PreviewTypeEventArgs(IOnePageMappable? opm, Enum? opid)
+        /// <summary>Use a contract supplied by record metadata with the same discovery and arbitration path.</summary>
+        public PreviewTypeEventArgs(Enum opid, Type declaration) : this(null, opid, declaration) { }
+
+        private PreviewTypeEventArgs(IOnePageMappable? opm, Enum? opid, Type? declaration = null)
         {
             _opm = opm;
             _opid = opid;
@@ -48,7 +51,7 @@ namespace IVSoftware.OnePage.Portable.Mappable.Events
                 Type[] concreteCandidates;
 
                 // Short-circuit on an authoritative member declaration.
-                if ((opid ?? opm!.OnePageId).GetOnePageTypeFromAttribute() is { } typeFromMember &&
+                if ((declaration ?? (opid ?? opm!.OnePageId).GetOnePageTypeFromAttribute()) is { } typeFromMember &&
                     !typeFromMember.ContainsGenericParameters &&
                     (typeFromMember.IsInterface ||
                         (typeFromMember.IsClass && !typeFromMember.IsAbstract)))
