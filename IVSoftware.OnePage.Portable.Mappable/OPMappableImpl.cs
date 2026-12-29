@@ -490,6 +490,12 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Replays pending portable notifications once, after the platform peer is attached.
         /// </summary>
+        [AgentSkill(
+            "LFX Encapsulation",
+            "LFX is shorthand for Local Function Encapsulation.",
+            "When practical, encapsulate supporting implementation details within the lexical scope of their sole consumer.",
+            "Use the oplfx snippet to organize these local functions.",
+            "Methods, constructors and property accessors are all candidates.")]
         protected virtual void OnPlatformContextChanged()
         {
             if (PlatformContext is null || _offlineQueue is not { } offlineQueue)
