@@ -75,6 +75,14 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public Task Ready => _tcsReady.Task;
         private TaskCompletionSource<object> _tcsReady = new();
 
+        [OnePageSkill(
+            "EUD self-provisioning through ObjectBound",
+            "An OPMappableImpl self-binds to its XOP during initialization.",
+            "The XOP need not belong to Framework.Model for self-binding to raise the static XBoundAttribute.ObjectBound event.",
+            "The sender is the XElement. The event args supply the XBoundAttribute whose Tag identifies the bound participant.",
+            "Subscribe early enough to observe the intended participant's construction.",
+            "An application can leverage this opportunity to establish model membership for components declared in XAML without an established model connection.",
+            "Object binding and model membership are distinct lifecycle events.")]
         protected virtual async Task InitializeAsync()
         {
             this.WithSelfBind();
