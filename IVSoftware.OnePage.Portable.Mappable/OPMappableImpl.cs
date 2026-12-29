@@ -43,6 +43,9 @@ namespace IVSoftware.OnePage.Portable.Mappable
             if (platformContext is not null)
             {
                 PlatformContext = platformContext;
+                // C R I T I C A L
+                // Make it possible to access XOP *immediately*
+                PlatformContext.PortableContext = this;
             }
             Framework.FrameworkEventRaised += OnFrameworkEvent;
             var initialization = InitializeAsync();
