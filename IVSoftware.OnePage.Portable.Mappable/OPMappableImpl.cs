@@ -48,6 +48,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 PlatformContext.PortableContext = this;
             }
             Framework.FrameworkEventRaised += OnFrameworkEvent;
+            this.WithSelfBind();
             var initialization = InitializeAsync();
 
             if (PlatformContext is null)
@@ -88,7 +89,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
             "Object binding and model membership are distinct lifecycle events.")]
         protected virtual async Task InitializeAsync()
         {
-            this.WithSelfBind();
             await Task.CompletedTask;
         }
 

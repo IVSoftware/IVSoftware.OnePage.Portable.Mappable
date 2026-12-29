@@ -92,15 +92,23 @@ public static partial class PortableFrameworkExtensions
     /// label. A generic arity suffix prevents terminal Impl removal from Type.Name.
     /// Labels can collide or be empty; this helper performs no XML-name validation.
     /// </remarks>
-    public static string ToLowerCaseNameFromUpperCaseCharacters(this Type @this, bool stripOnePage = false, bool stripImpl = true)
+    public static string ToLowerCaseNameFromUpperCaseCharacters(
+        this Type @this, 
+        bool stripOnePage = false, 
+        bool stripImpl = true)
     {
         var name = @this.Name;
-        if (stripOnePage && name.StartsWith("onepage", StringComparison.OrdinalIgnoreCase)) name = name.Substring(7);
-        if (stripImpl && name.EndsWith("impl", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
-        return string.Join(
+        if (stripOnePage && name.StartsWith("onepage", StringComparison.OrdinalIgnoreCase))
+            name = name.Substring(7);
+        if (stripImpl && name.EndsWith("impl", StringComparison.OrdinalIgnoreCase))
+            name = name.Substring(0, name.Length - 4);
+
+        var result = string.Join(
             string.Empty,
             name.Where(_ => char.IsUpper(_)))
-        .ToLower();
+            .ToLower();
+
+        return string.IsNullOrEmpty(result) ? @this.Name.ToLower() : result;
     }
 
     /// <summary>
