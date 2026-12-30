@@ -1,3 +1,4 @@
+using IVSoftware.OnePage.Portable.Interface.Framework;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
@@ -25,12 +26,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// </summary>
         static Framework()
         {
-            _model.Changing += OnXObjectChanging;
-            _model.Changed += OnXObjectChanged;
+            Model.Changing += OnXObjectChanging;
+            Model.Changed += OnXObjectChanged;
             FrameworkEventRaised += OnPreviewType;
             XBoundAttribute.ObjectBound += OnObjectBound;
             XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
         }
+        public static IOnePageTabManager Tabs { get; private set; }
 
         /// <summary>
         /// Normalizes newly bound lookups and arbitrates the binding XOP's identity.
@@ -115,9 +117,20 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Retains the canonical root for the application process lifetime.
         /// </summary>
-        public static XElement Model => _model;
+        public static XElement Model
+        {
+            get
+            {
+                if (_model is null)
+                {
+                    _model = new(nameof(StdOnePageXElementName.model));
+                    Tabs = new OPTabManagerImpl();
+                }
+                return _model;
+            }
+        }
 
-        private static readonly XElement _model = new(nameof(StdOnePageXElementName.model));
+        private static XElement _model = null!;
 
         #region G E N E S I S
 

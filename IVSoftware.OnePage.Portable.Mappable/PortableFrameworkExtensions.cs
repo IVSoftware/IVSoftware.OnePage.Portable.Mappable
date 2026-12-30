@@ -366,12 +366,12 @@ public static partial class PortableFrameworkExtensions
     }
 
     /// <summary>
-    /// Reports recognition of the named-zero auto-ID convention.
+    /// Reports a conventional Create-zero ID when the enum has no explicit auto-ID policy.
     /// </summary>
     public static event EventHandler<AutoIdDetectionEventArgs>? AutoIdDetection;
 
     /// <summary>
-    /// Recognizes numeric auto IDs and conventional Create-zero identities.
+    /// Honors the enum's explicit auto-ID policy before applying numeric and Create-zero conventions.
     /// </summary>
     public static bool IsAuto(this object value)
     {
@@ -381,6 +381,13 @@ public static partial class PortableFrameworkExtensions
         }
 
         var enumType = opid.GetType();
+#if (DEBUG && !DEBUGNUGET) || USE_STAGED
+        // Remove this guard when the pinned Interface package includes AutoAttribute.
+        if (enumType.GetCustomAttribute<AutoAttribute>(inherit: false) is { } policy)
+        {
+            return policy.IsAuto;
+        }
+#endif
         var memberName = opid.ToString();
 
         if (Equals(opid, Enum.ToObject(enumType, 0)) &&

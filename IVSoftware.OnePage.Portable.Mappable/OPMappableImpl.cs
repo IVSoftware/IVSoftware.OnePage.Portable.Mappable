@@ -188,7 +188,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 if(_xop is null)
                 {
                     _xop = new XElement(nameof(StdOnePageXElementName.xop));
-                    _xop.Changed += bootstrapGenesis;
+                    _xop.Changed += BootstrapGenesis;
                 }
                 return _xop;
             }
@@ -217,7 +217,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             }
         }
 
-        private void bootstrapGenesis(object sender, XObjectChangeEventArgs e)
+        protected virtual void BootstrapGenesis(object sender, XObjectChangeEventArgs e)
         {
             switch (e.ObjectChange)
             {
@@ -276,7 +276,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     if (OnParentChanged(value, EventArgs.Empty))
                     {
-                        _xop.Changed -= bootstrapGenesis;
+                        _xop.Changed -= BootstrapGenesis;
                         OnPropertyChanged();
                     }
                 }
