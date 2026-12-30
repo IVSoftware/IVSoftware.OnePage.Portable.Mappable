@@ -43,13 +43,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
             : this(platformContext, selfBind: true) { }
 
-        protected OPMappableImpl(IOnePagePlatformContext? platformContext, bool selfBind, XElement? lateral = null, bool indexInTab = true)
+        protected OPMappableImpl(IOnePagePlatformContext? platformContext, bool selfBind, XElement? lateral = null)
         {
             // A lateral shares the retained node before either peer can observe XOP.
             _xop = lateral!;
             // Capture the tab before a platform setter can read XOP or change tabs.
             // Lookup owners construct their own scopes. Host admission is cancellable.
-            if (selfBind && indexInTab && this is not (IOnePageTabManager or IOnePageTab or IOnePageDeck or IOnePageTabPresentation))
+            if (selfBind && this is not (IOnePageTabManager or IOnePageTab or IOnePageDeck or IOnePageTabPresentation))
             {
                 var tabs = Framework.Tabs;
                 _dkl = tabs.DKL[tabs.ActiveTab];
