@@ -64,7 +64,6 @@ public partial class OPTabManagerImpl : IOnePageTabManager
         }
         else
         {
-            // CreateTab owns activation and property change notifications.
             result = localCreateTab();
         }
         return result;
