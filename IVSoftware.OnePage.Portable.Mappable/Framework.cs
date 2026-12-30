@@ -60,7 +60,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     if (ModelChangeAuthorityHost.Authority == ModelChangeAuthority.ObjectBound)
                     {
                         // TODO Next XBoundObject have IDualKeyLookup expose Keys + EnumKeys
-                        if (xba.WithPreferredContext(out var resultContext).Tag is IDualKeyLookup unk && xba.Tag is not IOnePageDualKeyLookup)
+                        if (xba.Tag is IDualKeyLookup unk && xba.Tag is not IOnePageDualKeyLookup)
                         {
                             var replacement = new Collections.OPDualKeyLookupImpl();
                             foreach (var key in unk.EnumKeys) replacement[key] = unk[key];
