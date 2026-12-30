@@ -1,4 +1,6 @@
 using IVSoftware.OnePage.Portable.Interface.Clickables;
+using IVSoftware.OnePage.Portable.Interface.Deck;
+using IVSoftware.OnePage.Portable.Interface.Framework;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
@@ -39,7 +41,17 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// Retains the supplied platform peer or discovers one during construction.
         /// </summary>
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
+            : this(platformContext, selfBind: true) { }
+
+        private protected OPMappableImpl(IOnePagePlatformContext? platformContext, bool selfBind)
         {
+            // Capture the tab before a platform setter can read XOP or change tabs.
+            // Lookup owners construct their own scopes. Host admission is cancellable.
+            if (selfBind && this is not (IOnePageTabManager or IOnePageTab or IOnePageDeck or IOnePageDeckHost))
+            {
+                var tabs = Framework.Tabs;
+                _dkl = tabs.DKL[tabs.ActiveTab];
+            }
             if (platformContext is not null)
             {
                 PlatformContext = platformContext;
@@ -48,7 +60,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 PlatformContext.PortableContext = this;
             }
             Framework.FrameworkEventRaised += OnFrameworkEvent;
-            this.WithSelfBind();
+            if (selfBind) this.WithSelfBind();
             var initialization = InitializeAsync();
 
             if (PlatformContext is null)
@@ -101,6 +113,12 @@ namespace IVSoftware.OnePage.Portable.Mappable
             {
                 switch (fes.EventId)
                 {
+                    // A whole subtree can join a live deck through XML without a PXOP setter.
+                    case StdFrameworkEventId.XElementChanged
+                        when e is XObjectChangeEventArgs { ObjectChange: XObjectChange.Add }
+                            && _dkl is not null && ReferenceEquals(fes.Sender, _xop):
+                        AdoptLookup(_xop, _xop.AncestorOfType<IOnePageDualKeyLookup>());
+                        break;
                     case StdFrameworkEventId.BackNavigate:
                         OnBackNavigate(fes.Sender, e);
                         break;
@@ -137,15 +155,27 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 }
                 else if (_onePageId is null || _onePageId.IsAuto())
                 {
-                    XOP
-                        .WithBoundOPID(value)
-                        .SortAttributes<StdOnePageXAttributeName>();
-
-                    if (Equals(XOP.ToOPID(), value))
+                    var lookup = DKL;
+                    var original = XOP;
+                    if (!value.IsAuto() && !PortableFrameworkExtensions.IgnoresDualKeyLookup(value) &&
+                        lookup is not null && lookup.TryGetValue(value, out var canonical) &&
+                        !ReferenceEquals(original, canonical))
                     {
-                        _onePageId = value;
-                        OnPropertyChanged();
+                        // XAML may supply the declaration after the platform peer has attached.
+                        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
+                        {
+                            if (!ReferenceEquals(original.MergeTo(canonical), canonical)) return;
+                            _xop = canonical;
+                            lookup.Remove(original);
+                        }
                     }
+                    XOP.WithBoundOPID(value);
+                    if (!Equals(XOP.ToOPID(), value)) return;
+
+                    _onePageId = value;
+                    XOP.ExecuteUpgradeOPID(value, lookup);
+                    if (!ReferenceEquals(original, XOP)) OnPropertyChanged(nameof(XOP));
+                    OnPropertyChanged();
                 }
                 else
                 {
@@ -178,17 +208,27 @@ namespace IVSoftware.OnePage.Portable.Mappable
         [OnePageSkill("Factory Getter",
             "Encapsulation defines a Factory Getter. Callers read one property to obtain a ready-to-use object without knowing how to construct or configure it.",
             "Keep setup such as CreateTable inline in the getter. For longer setup, use local functions inside the getter's L o c a l F x region (oplfx). Retain the instance only after setup succeeds.",
-            "On first access XOP creates the XElement, subscribes bootstrapGenesis to Changed and retains the configured element for subsequent reads.",
+            "On first access XOP retains the canonical lookup node or registers a new detached XElement.",
             "Lazy initialization describes timing. The containing owner determines scope and lifetime.",
             "Use svp for getter-only ownership. Use svph to accept replacements and raise OnPropertyChanged on change. A supplied instance can bypass the factory and must satisfy the owner's setup contract.")]
         public XElement XOP
         {
             get
             {
-                if(_xop is null)
+                if (_xop is null)
                 {
-                    _xop = new XElement(nameof(StdOnePageXElementName.xop));
-                    _xop.Changed += BootstrapGenesis;
+                    var id = OnePageId;
+                    if (_dkl is not null && !PortableFrameworkExtensions.IgnoresDualKeyLookup(id) &&
+                        _dkl.TryGetValue(id, out var existing))
+                    {
+                        _xop = existing;
+                        _xop.WithBoundOPID(id);
+                    }
+                    else
+                    {
+                        _xop = new XElement(nameof(StdOnePageXElementName.xop));
+                        _xop.ExecuteUpgradeOPID(id, _dkl);
+                    }
                 }
                 return _xop;
             }
@@ -214,32 +254,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     this.ThrowPolicyException(EUDContractPolicy.ImmutableViolation);
                     return;
                 }
-            }
-        }
-
-        protected virtual void BootstrapGenesis(object sender, XObjectChangeEventArgs e)
-        {
-            switch (e.ObjectChange)
-            {
-                case XObjectChange.Add:
-                    XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
-                    if (xop is not null)
-                    {
-                        using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
-                        {
-                            if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.Bootstrap)
-                            {
-                                var dkl = xop.AncestorOfType<IOnePageDualKeyLookup>();
-                                if (xop.CanUpgradeOPID(out var opid, dkl).ToBoolean(out CanUpgradeOPIDResult result))
-                                {
-                                    xop.ExecuteUpgradeOPID(opid!, dkl);
-                                }
-                            }
-                        }
-                    }
-                    break;
-                default:
-                    break;
             }
         }
 
@@ -276,7 +290,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 {
                     if (OnParentChanged(value, EventArgs.Empty))
                     {
-                        _xop.Changed -= BootstrapGenesis;
                         OnPropertyChanged();
                     }
                 }
@@ -361,6 +374,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 throw new ArgumentNullException(nameof(requestedParent));
             }
 
+            var original = XOP;
             if (
                 requestedParent
                 .Elements()
@@ -386,6 +400,8 @@ namespace IVSoftware.OnePage.Portable.Mappable
                 requestedParent.Add(XOP);
             }
 
+            AdoptLookup(original, XOP.AncestorOfType<IOnePageDualKeyLookup>() ?? _dkl);
+
             // The SDK provider owns auditing; assigned interface implementations need not derive from it.
             (DKL as DualKeyLookup)?.StartOrRestartDLKAuditWDT();
 
@@ -393,7 +409,21 @@ namespace IVSoftware.OnePage.Portable.Mappable
         }
 
         /// <summary>
-        /// Retains an assigned provider or lazily discovers an inherited OnePage lookup.
+        /// Reconcile a detached registration with the actual node and scope after admission.
+        /// </summary>
+        private void AdoptLookup(XElement original, IOnePageDualKeyLookup? owner)
+        {
+            if (_dkl is null || owner is null ||
+                (ReferenceEquals(original, XOP) && ReferenceEquals(owner, _dkl))) return;
+
+            _dkl.Remove(original);
+            DKL = owner;
+            if (XOP.CanUpgradeOPID(out var best, owner).ToBoolean(out CanUpgradeOPIDResult _))
+                XOP.ExecuteUpgradeOPID(best!, owner);
+        }
+
+        /// <summary>
+        /// Retains the construction tab's lookup until admission establishes a local owner.
         /// </summary>
         /// <remarks>
         /// Overrides may establish a local lookup scope. Clearing the stored value

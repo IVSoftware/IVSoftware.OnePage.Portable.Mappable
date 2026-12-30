@@ -81,16 +81,12 @@
         { }
 
         /// <summary>
-        /// Customization hook - defer, cancel, or customize self-binding of XBoundAttribute.
+        /// Customize initialization after the base constructor has self-bound this instance.
         /// </summary>
         /// <remarks>
-        /// - Provides "substantial compliance" with the intent of getting clear
-        ///   of the constructor.
-        /// - When an OPMappableImpl subclass implements IOnePageMappable by
-        ///   composition, it is especially important to be clear of the constructor
-        ///   before accessing XOP. Reciprocal peer attachment may still be underway.
-        /// - The base implementation owns self-binding and XOP provisioning.
-        /// - Technically, initialization can begin while construction is still underway.
+        /// - Ordinary components resolve their XOP in the construction tab's DKL before this hook.
+        /// - XAML may still supply a declared OnePageId. Read XOP from the owner after promotion.
+        /// - Platform attachment and XML parent admission can still be in progress.
         /// - Remove this override when no additional initialization is required.
         /// </remarks>
         protected override async Task InitializeAsync()

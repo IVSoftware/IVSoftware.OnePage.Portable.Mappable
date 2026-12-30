@@ -64,7 +64,7 @@ public class OPDualKeyLookupImpl
         /// <summary>
         /// Leave the XOP available for the dictionary to bind itself.
         /// </summary>
-        protected override Task InitializeAsync() => Task.CompletedTask;
+        public _base_() : base(null, selfBind: false) { }
 
         /// <summary>
         /// Provides a stable default identity allocated once per instance.

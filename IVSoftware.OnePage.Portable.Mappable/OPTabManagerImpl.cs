@@ -1,8 +1,5 @@
 using IVSoftware.OnePage.Portable.Interface.Framework;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
-using IVSoftware.OnePage.Portable.Interface.Mappable.Enums;
-using IVSoftware.OnePage.Portable.Mappable.Enums;
-using IVSoftware.Portable.Xml.Linq.XBoundObject;
 using System.Collections.ObjectModel;
 using System.Xml.Linq;
 
@@ -10,32 +7,6 @@ namespace IVSoftware.OnePage.Portable.Mappable;
 
 public partial class OPTabManagerImpl : IOnePageTabManager
 {
-    protected override void BootstrapGenesis(object sender, XObjectChangeEventArgs e)
-    {
-        switch (e.ObjectChange)
-        {
-            case XObjectChange.Add:
-                XElement? xop = sender as XElement ?? (sender as XAttribute)?.Parent;
-                if (xop is not null)
-                {
-                    using (Framework.ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
-                    {
-                        if (Framework.ModelChangeAuthorityHost.Authority == ModelChangeAuthority.Bootstrap)
-                        {
-                            Framework.Model.SetBoundAttributeValue(
-                                this,
-                                nameof(StdOnePageXAttributeName.optm),
-                                text: $"[{OnePageId.ToFullKey()}]");
-                        }
-                        ActivateTab(0);
-                    }
-                }
-                break;
-            default:
-                break;
-        }
-    }
-
     /// <summary>
     /// Identifies the active tab, or -1 while the manager is empty.
     /// </summary>

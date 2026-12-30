@@ -96,11 +96,21 @@ Read specialized components for their behavior; do not copy their unrelated
 glyph, layout, input or navigation policy into a generic component.
 
 The portable template supplies a shared contract, two constructors and the
-InitializeAsync customization hook. The base hook owns self-binding and Ready
-exposes its completion. It leaves
+InitializeAsync customization hook. The base constructor self-binds before
+calling that hook. Ready covers the hook's completion. The template leaves
 the application's component behavior in a partial class. Keep portable code free
 of MAUI types and platform dependencies. Put application configuration enums
 together in the app's existing Enums.cs.
+
+## Resolve identity before parent admission
+
+Framework creates the tab manager and selects tab zero during static initialization.
+Ordinary components capture the selected tab's DKL at construction. Self-binding
+uses the canonical XOP for the identity or registers the new detached XOP.
+A later XAML OnePageId assignment can adopt an existing declaration. Read XOP
+from the component after promotion. The original automatic lookup pair retires.
+DualKeyLookupIgnore identities stay unindexed. A deck retains its own XOP-bound
+lookup, and PXOP admission into that scope transfers the component's registration.
 
 ## Await portable initialization
 

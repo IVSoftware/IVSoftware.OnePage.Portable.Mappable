@@ -254,7 +254,7 @@ public static partial class PortableFrameworkExtensions
     }
 
 
-    private static bool IgnoresDualKeyLookup(Enum opid)
+    internal static bool IgnoresDualKeyLookup(Enum opid)
         => opid.GetType().IsDefined(typeof(DualKeyLookupIgnoreAttribute), inherit: false);
 
     [Agent(AgentGuidance.ExplicitlyNotApproved)]

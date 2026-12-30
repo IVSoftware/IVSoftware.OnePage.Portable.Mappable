@@ -81,8 +81,12 @@ that foundation.
 
 ## Await component initialization
 
-`Ready` tracks the portable component's initialization. If you override
-`InitializeAsync`, await the base implementation before using its bindings.
+The base constructor self-binds before calling `InitializeAsync`. Ordinary
+components resolve their XOP through the selected tab's lookup even before
+XML parent admission. Read XOP again after XAML assigns a declared identity,
+since the component may have adopted an existing declaration.
+
+`Ready` tracks portable initialization. Await the base hook in an override.
 Initialization can start during construction. The native view has its own
 layout and rendering lifecycle.
 

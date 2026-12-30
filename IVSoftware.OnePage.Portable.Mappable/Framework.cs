@@ -31,8 +31,16 @@ namespace IVSoftware.OnePage.Portable.Mappable
             FrameworkEventRaised += OnPreviewType;
             XBoundAttribute.ObjectBound += OnObjectBound;
             XBoundAttribute.BoundObjectChanged += OnBoundObjectChanged;
+
+            Tabs = new OPTabManagerImpl();
+            Tabs.ActivateTab(0);
+            using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
+            {
+                Model.SetBoundAttributeValue(Tabs, nameof(StdOnePageXAttributeName.optm),
+                    text: $"[{Tabs.OnePageId.ToFullKey()}]");
+            }
         }
-        public static IOnePageTabManager Tabs { get; private set; }
+        public static IOnePageTabManager Tabs { get; }
 
         /// <summary>
         /// Normalizes newly bound lookups and arbitrates the binding XOP's identity.
@@ -117,20 +125,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Retains the canonical root for the application process lifetime.
         /// </summary>
-        public static XElement Model
-        {
-            get
-            {
-                if (_model is null)
-                {
-                    _model = new(nameof(StdOnePageXElementName.model));
-                    Tabs = new OPTabManagerImpl();
-                }
-                return _model;
-            }
-        }
-
-        private static XElement _model = null!;
+        public static XElement Model { get; } = new(nameof(StdOnePageXElementName.model));
 
         #region G E N E S I S
 
