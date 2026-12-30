@@ -31,13 +31,13 @@ public partial class OPTabManagerImpl
     /// <summary>
     /// Discovers the platform peer through the shared construction pipeline.
     /// </summary>
-    public OPTabManagerImpl() : this(null) { }
+    internal OPTabManagerImpl() : this(null) { }
 
     /// <summary>
     /// Retains the supplied platform peer without discovering another.
     /// </summary>
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
-    public OPTabManagerImpl(IOnePagePlatformContext? platformContext)
+    private OPTabManagerImpl(IOnePagePlatformContext? platformContext)
         : base(platformContext)
     { }
 

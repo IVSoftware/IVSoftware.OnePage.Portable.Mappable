@@ -2,6 +2,8 @@ using IVSoftware.OnePage.Portable.Interface.Framework;
 using IVSoftware.OnePage.Portable.Interface.Mappable;
 using System.Collections.ObjectModel;
 using System.Xml.Linq;
+using IVSoftware.OnePage.Portable.Interface.Deck;
+using IVSoftware.Portable.Xml.Linq.XBoundObject;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -12,6 +14,17 @@ public partial class OPTabManagerImpl : IOnePageTabManager
     /// </summary>
     public int ActiveTab => _activeTab;
     private int _activeTab = -1;
+
+    public IOnePageTabPresentation? Presentation => XOP.To<IOnePageTabPresentation>();
+
+    public IOnePageDeck? Deck => _tabs.TryGetValue(ActiveTab, out var tab)
+        ? tab.To<IOnePageDeck>() : null;
+
+    // The retained tab nodes are authoritative. OPIDs need not equal their tab indexes.
+    public IReadOnlyDictionary<Enum, IOnePageDeck> Decks => _tabs.Values
+        .Select(tab => tab.To<IOnePageDeck>())
+        .OfType<IOnePageDeck>()
+        .ToDictionary(deck => deck.OnePageId);
 
     /// <summary>
     /// Selects an existing tab or creates and activates a new tab when index >= Count.
@@ -31,6 +44,7 @@ public partial class OPTabManagerImpl : IOnePageTabManager
             {
                 _activeTab = result;
                 OnPropertyChanged(nameof(ActiveTab));
+                OnPropertyChanged(nameof(Deck));
             }
         }
         else
@@ -55,6 +69,7 @@ public partial class OPTabManagerImpl : IOnePageTabManager
             OnPropertyChanged(nameof(DKL));
             OnPropertyChanged(nameof(Count));
             OnPropertyChanged(nameof(ActiveTab));
+            OnPropertyChanged(nameof(Deck));
             return index;
         }
         #endregion L o c a l F x

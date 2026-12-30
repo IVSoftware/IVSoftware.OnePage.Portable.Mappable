@@ -43,11 +43,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
             : this(platformContext, selfBind: true) { }
 
-        private protected OPMappableImpl(IOnePagePlatformContext? platformContext, bool selfBind)
+        protected OPMappableImpl(IOnePagePlatformContext? platformContext, bool selfBind, XElement? lateral = null, bool indexInTab = true)
         {
+            // A lateral shares the retained node before either peer can observe XOP.
+            _xop = lateral!;
             // Capture the tab before a platform setter can read XOP or change tabs.
             // Lookup owners construct their own scopes. Host admission is cancellable.
-            if (selfBind && this is not (IOnePageTabManager or IOnePageTab or IOnePageDeck or IOnePageDeckHost))
+            if (selfBind && indexInTab && this is not (IOnePageTabManager or IOnePageTab or IOnePageDeck or IOnePageTabPresentation))
             {
                 var tabs = Framework.Tabs;
                 _dkl = tabs.DKL[tabs.ActiveTab];
@@ -63,7 +65,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             if (selfBind) this.WithSelfBind();
             var initialization = InitializeAsync();
 
-            if (PlatformContext is null)
+            if (selfBind && PlatformContext is null)
             {
                 var preview = PreviewTypeEventArgs.Raise(
                     new FrameworkEventSender(this, StdFrameworkEventId.PreviewType),
@@ -255,6 +257,13 @@ namespace IVSoftware.OnePage.Portable.Mappable
                     return;
                 }
             }
+        }
+
+        /// <summary>Release a proposed lateral when admission was cancelled or superseded.</summary>
+        protected void ReleaseLateral()
+        {
+            _xop = null!;
+            Framework.FrameworkEventRaised -= OnFrameworkEvent;
         }
 
         XElement _xop = null!;

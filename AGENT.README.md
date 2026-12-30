@@ -109,8 +109,8 @@ Ordinary components capture the selected tab's DKL at construction. Self-binding
 uses the canonical XOP for the identity or registers the new detached XOP.
 A later XAML OnePageId assignment can adopt an existing declaration. Read XOP
 from the component after promotion. The original automatic lookup pair retires.
-DualKeyLookupIgnore identities stay unindexed. A deck retains its own XOP-bound
-lookup, and PXOP admission into that scope transfers the component's registration.
+DualKeyLookupIgnore identities stay unindexed. A deck specializes the existing tab XOP and retains its DKL.
+Presentation services bind laterally to Framework.Tabs.XOP.
 
 ## Await portable initialization
 
@@ -371,8 +371,8 @@ Visited and handling state through the existing pipeline. Where an existing
 stack ItemClickedCommand handles input locally, keep that first-refusal path
 and allow unhandled input to continue to ancestor owners.
 
-The demo composes DeckHost.XOP beneath Framework.Model and NavSearchBar.XOP
-beneath DeckHost.Deck.XOP. Enum attributes declare drawer edges, glyphs and
+The demo admits Framework.Tabs.XOP beneath Framework.Model and NavSearchBar.XOP
+beneath the selected tab. Enum attributes declare drawer edges, glyphs and
 templates. The portable handler selects configurations with
 MenuDrawer.Present<TEnum>() and interprets the selected enum identity.
 A native item template renders those choices; its caption is not the identity.
@@ -407,7 +407,7 @@ Source witnesses, relative to the active OnePage source family:
 - IVSoftware.OnePage.Portable.Demo/IVSoftware.OnePage.Portable.Demo/NavSearchBar/Enums.cs
 - IVSoftware.OnePage.Portable.Clickables/IVSoftware.OnePage.Portable.Clickables/OPClickableSinkImpl.cs
 - IVSoftware.OnePage.Portable.Clickables/IVSoftware.OnePage.Portable.Clickables/OPClickableImpl.cs
-- IVSoftware.OnePage.Portable.Deck/IVSoftware.OnePage.Portable.Deck/OPDeckHostImpl.Services.cs
+- IVSoftware.OnePage.Portable.Deck/IVSoftware.OnePage.Portable.Deck/OPTabPresentationImpl.Services.cs
 - IVSoftware.OnePage.Maui.NavSearchBar/IVSoftware.OnePage.Maui.NavSearchBar.Demo/MainPage.xaml.cs
 
 These source paths are optional inspection anchors, not files bundled into this
@@ -566,22 +566,9 @@ RaiseEvent broadcasts the envelope and shared arguments synchronously. Subscribe
 interpret their own enum identities; the framework maintains no dispatch registry.
 PreviewType is an ordinary broadcast subscriber recognizing its standard identity.
 
-OPDeckHostImpl completes reciprocal peer attachment before requesting admission
-during construction through Framework.RaiseEvent. The platform PortableContext
-setter must already retain this host before any admission or model callback runs.
-The envelope carries the portable host and StdFrameworkEventId.BeforeAddToModel;
-the payload is a fresh System.ComponentModel.CancelEventArgs. Subscribe to
-Framework.FrameworkEventRaised before constructing a host, and set Cancel to
-leave that candidate detached. There is no separate static admission event or
-specialized admission argument type.
-
-After subscribers return, an uncancelled host checks the canonical model for an
-existing host. DeckHostPolicy.SingleHostPerModel reports a hard EUDContractException
-through Common's policy stream if another host is present. Otherwise, the original
-detached XOP is added exactly once. The check runs after the event so reentrant
-construction cannot admit two hosts. Cancellation is a normal outcome.
-
-The MAUI host has no Loaded admission fallback. Deck and NavSearchBar children
-still infer their nearest mapped logical ancestor when loaded; that containment
-does not raise the host admission event or revive a cancelled host. Portable host
-construction follows the same admission contract without a native view.
+OPTabPresentationImpl completes peer attachment before broadcasting
+StdFrameworkEventId.BeforeAddToModel with a fresh CancelEventArgs. Cancellation
+leaves the manager unmodified. Admission checks for competing presentations
+after subscribers return, then binds to the manager and admits its XOP once.
+The underlying tabs and lookup pairs survive presentation removal.
+Headless construction follows the same admission contract without a native view.
