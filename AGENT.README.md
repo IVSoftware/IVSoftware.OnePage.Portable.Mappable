@@ -104,20 +104,47 @@ together in the app's existing Enums.cs.
 
 ## Resolve identity before parent admission
 
-Framework creates the tab manager and selects tab zero during static initialization.
-Ordinary components capture the selected tab's DKL at construction. Self-binding
-uses the canonical XOP for the identity or registers the new detached XOP.
-A later XAML OnePageId assignment can adopt an existing declaration. Read XOP
-from the component after promotion. The original automatic lookup pair retires.
-DualKeyLookupIgnore identities stay unindexed. A deck specializes the existing tab XOP and retains its DKL.
-Presentation services bind laterally to Framework.Tabs.XOP.
+Framework installs its hooks, creates the tab manager, activates tab zero and
+binds the manager to the stable Framework.Model root. Each tab owns a retained
+XOP and DKL. A deck joins its tab laterally. Optional presentation services
+join the manager XOP. A tab index selects a scope. A deck OPID identifies a deck.
+
+### Low-impedance ad hoc provisioning
+
+Even without `UseOnePage<T>`, construct an ordinary self-binding component
+in the intended tab. Give it a deterministic `DefaultOnePageId` when it must
+be addressable during construction. See the NavSearchBar demo's
+`OPNSBMonitorImpl` and `NSBOnePageId.NSBMonitor`. The component captures
+`Framework.Tabs.DKL[Framework.Tabs.ActiveTab]` before a platform setter can
+read XOP or switch tabs. Choose a parent when the application needs placement.
+Reserve `ObjectBound` for bespoke intervention during binding.
+
+Treat detachment, headlessness, indexing and model admission separately.
+A detached component can already be indexed. A headless declaration can
+reserve an OPID without a realized component. Check the DKL for identity,
+the bound participants for realization and the ancestor chain for membership.
+
+### Construction-order independence
+
+Within one tab, an indexed OPID resolves to one canonical XOP.
+
+- Declaration first. The component reuses the registered XOP. A later XAML
+  OnePageId assignment can promote an automatic identity and retire its pair.
+- Component first. Deck configuration reconciles the declaration with the
+  retained XOP before transferring mappings and selecting the default view.
+
+If an incoming provisional node encounters an attached canonical counterpart,
+preserve the attached node and its parent. Re-read the component's XOP after
+adoption. Verify reference identity and both directions of the lookup.
+Respect MergeTo's existing transfer policy. Its special handling of
+`OfflineDualKeyLookup` does not establish general transfer between arbitrary
+independent lookups.
 
 ## Await portable initialization
 
-Use `await component.Ready` before startup work that requires the
-component's portable initialization and self-binding. The readiness task is
-available throughout `OPMappableImpl` construction; returning from the constructor
-alone does not establish completion of an asynchronous `InitializeAsync` override.
+For ordinary OPMappableImpl construction, self-binding precedes InitializeAsync.
+Use `await component.Ready` when work depends on completion of the portable
+initialization hook. An asynchronous override may still be running at return.
 
 Keep readiness with the actual owner. `OPDualKeyLookupImpl.Ready` includes
 waiting for its inner mappable and binding the outer dictionary. Await that
@@ -127,14 +154,14 @@ and rendering readiness remain with the platform lifecycle.
 ## Trace a component from declaration to lookup
 
 Start with the packaged `IVSoftware.OnePage.Portable.Mappable.AgentSkill` enum.
-Read the attached guidance on peer discovery, binding promotion and Genesis.
+Read the attached guidance on peer discovery, binding promotion and OPID arbitration.
 A portable-first component can acquire a platform peer while retaining its
 portable binding tag. Inspect both the tag and PlatformContext.
 
 Allocate the default identity once per instance. A declared identity wins over
 automatic IDs. Verify the bound OPID and each participant's OnePageId separately.
-Admission to Framework.Model enables indexing in the nearest eligible dual-key
-lookup. Check both directions and retire the superseded automatic entry.
+Admission can establish a different local lookup owner. Check both directions
+and retire the superseded automatic entry.
 DualKeyLookupIgnore preserves identity while excluding the mapping. Treat the
 OPID as a key regardless of the element's position among siblings.
 
@@ -273,7 +300,7 @@ bound attribute. Interface beta.9 removed the XBA property from IOnePageMappable
 The bound attribute's tag can expose the platform lateral while that lateral forwards
 back to the same portable owner. XML text does not preserve that live tag.
 
-### Naming and identity during Genesis
+### Naming and OPID arbitration
 
 **An OPID is a key, never an index.** See `AgentSkill.OpidIsAKey`. Preserve the
 physical ordering chosen by the model owner. Assign custom automatic keys before admission
@@ -281,28 +308,27 @@ with `WithCustomAutoId<T>()` and check the live owner against `XOP.ToOPID()`.
 Decks admitted as 42 then 7 should stay in that order.
 
 Use `AgentSkill.AutomaticAttributeNaming` when binding a component to an XOP.
-Use `AgentSkill.GenesisIdentityArbitration` to trace which OPID wins and check
-whether each bound component reports it. Inspect the live participants as well
-as the XML in both join orders. See `AgentSkill.GenesisBeforeAdmission` for
-how a self-bound XOP can distribute identity while detached, before the receiving
-deck indexes it.
+If stripping Impl and collecting initials yields an empty name, use the
+original type name in lowercase. The type Impl yields impl.
 
-See `AgentSkill.IdentityWithoutIndexing` for reusable identities. An enum marked
-`[DualKeyLookupIgnore]` can supply the winning OPID to multiple components in
-one deck. Genesis still distributes the ID. Direct admission leaves the lookup
-untouched. When an ignored winner replaces an indexed automatic ID, remove
-the provisional pair by XOP and verify that neither direction resolves it.
+Use `AgentSkill.GenesisIdentityArbitration` for OPID precedence. One distinct
+declared identity wins over automatic IDs. Distinct declarations conflict.
+Check each participant's OnePageId and XOP.ToOPID() in both construction orders.
 
-For deterministic Genesis scenarios, mark the test `[DoNotParallelize]` and use
+See `AgentSkill.IdentityWithoutIndexing` for the explicit exemption.
+An enum marked `[DualKeyLookupIgnore]` can supply the winning OPID to multiple
+components in one tab. Each can retain its own XOP. When an ignored winner
+replaces an indexed automatic ID, withdraw the provisional mapping by XOP.
+
+For deterministic identity scenarios, mark the test `[DoNotParallelize]` and use
 `using var te = this.OnePageTestableEpoch();`. Keep the typed handle. Its
 `te.ResetEpoch();` restarts GUIDs, timestamps and the shared OnePage ID sequence
 at their initial values. The first automatic ID is `0x10000000`. A plain
 `TestableEpoch()` controls only GUIDs and timestamps.
 
-Reset leaves the model intact. Before reusing IDs, retire the previous fixture
-and its lookups. If the test owns the entire model, clear its contents with
-`Framework.Model.RemoveAll();` and rebuild the fixture after reset. Disposal
-resumes ordinary ID allocation where it left off.
+Reset leaves the model intact. Retire fixture-owned entries before reusing IDs.
+Preserve the manager binding and retained tab lookups. Clearing the XML root
+alone cannot reset the static manager or its indexes.
 
 ### Self-binding by composition
 
@@ -371,8 +397,8 @@ Visited and handling state through the existing pipeline. Where an existing
 stack ItemClickedCommand handles input locally, keep that first-refusal path
 and allow unhandled input to continue to ancestor owners.
 
-The demo admits Framework.Tabs.XOP beneath Framework.Model and NavSearchBar.XOP
-beneath the selected tab. Enum attributes declare drawer edges, glyphs and
+The demo uses non-generic UseOnePage() for MAUI setup and AttachOnePage() after
+InitializeComponent. Framework.Tabs supplies the existing lookup scope. Enum attributes declare drawer edges, glyphs and
 templates. The portable handler selects configurations with
 MenuDrawer.Present<TEnum>() and interprets the selected enum identity.
 A native item template renders those choices; its caption is not the identity.
@@ -383,7 +409,7 @@ Useful patterns to carry forward:
   normally before another result owner takes over. Its simulated collection is
   a factory getter. Simulation is not evidence of a real database operation.
 - Busy state follows an owned using scope around GetBusyToken(). The portable
-  deck host retains one configured DisposableHost and publishes first-use and
+  tab presentation retains one configured DisposableHost and publishes first-use and
   final-release transitions; overlapping work does not need competing IsBusy
   assignments. MAUI projects the existing portable state.
 - Border feedback uses disposable tokens or a timed operation on the host
@@ -452,8 +478,8 @@ Keep `IOnePageConfigurable` focused on `Configure(Type)`, `Configure<T>()`,
 Its properties report current values. A later read cannot reconstruct the
 state at the time of an earlier notification.
 
-1. **Identify the owner.** ClickableStack configures its buttons. DeckHost
-   configures the available views. Deck selects a hot view through
+1. **Identify the owner.** ClickableStack configures its buttons. The deck
+   configures its declarations and selects a hot view through
    `SetOnePageHot(Enum)`. Selection alone needs no configuration binding.
 2. **Match the XAML value.** Use `Configuration` (`Type?`) with `x:Type` for
    the enum type and `Preset` (`Enum?`) with `x:Static` for an enum member.
@@ -494,7 +520,7 @@ that sequence.
 ## Source anchors and proof
 
 - `IVSoftware.OnePage.Portable.Mappable/OPMappableImpl.cs`: construction,
-  identity, canonical admission, offline replay and peer attachment.
+  identity, lookup capture, canonical adoption and peer attachment.
 - `IVSoftware.OnePage.Portable.Mappable/OPMappableImpl.Synchronization.cs`:
   declared property exchange and retained synchronization tokens.
 - `IVSoftware.OnePage.Portable.Mappable/Events/PreviewTypeEventArgs.cs`:

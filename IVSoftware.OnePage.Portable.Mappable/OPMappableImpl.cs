@@ -43,6 +43,15 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public OPMappableImpl(IOnePagePlatformContext? platformContext)
             : this(platformContext, selfBind: true) { }
 
+        [OnePageSkill("Identity resolution before admission",
+            "Ordinary self-binding components capture the active tab's DKL before a platform setter can read XOP or change tabs.",
+            "A supplied platform peer receives its PortableContext immediately. Self-binding precedes InitializeAsync. Await Ready for portable initialization work.",
+            "An indexed XOP can still be detached. A headless declaration can reserve an OPID before a component exists. Decide parentage separately.",
+            "Construction-order independence applies within one lookup scope. If the declaration arrives first, the component adopts its XOP. If the component arrives first, the deck reconciles the declaration with the retained XOP.")]
+        [OnePageSkill("EUD self-provisioning through ObjectBound",
+            "Use a deterministic DefaultOnePageId when identity must be known at construction. A later XAML OnePageId assignment can change which XOP the component retains.",
+            "For bespoke placement, subscribe to XBoundAttribute.ObjectBound before construction. The sender is the XElement and the bound attribute's Tag identifies the participant.",
+            "Self-binding can raise this event outside Framework.Model. Use it when the application must intervene in placement. Ordinary DKL registration is automatic.")]
         protected OPMappableImpl(IOnePagePlatformContext? platformContext, bool selfBind, XElement? lateral = null)
         {
             // A lateral shares the retained node before either peer can observe XOP.
@@ -93,14 +102,6 @@ namespace IVSoftware.OnePage.Portable.Mappable
         public Task Ready => _tcsReady.Task;
         private TaskCompletionSource<object> _tcsReady = new();
 
-        [OnePageSkill(
-            "EUD self-provisioning through ObjectBound",
-            "An OPMappableImpl self-binds to its XOP during initialization.",
-            "The XOP need not belong to Framework.Model for self-binding to raise the static XBoundAttribute.ObjectBound event.",
-            "The sender is the XElement. The event args supply the XBoundAttribute whose Tag identifies the bound participant.",
-            "Subscribe early enough to observe the intended participant's construction.",
-            "An application can leverage this opportunity to establish model membership for components declared in XAML without an established model connection.",
-            "Object binding and model membership are distinct lifecycle events.")]
         protected virtual async Task InitializeAsync()
         {
             await Task.CompletedTask;
@@ -210,7 +211,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
         [OnePageSkill("Factory Getter",
             "Encapsulation defines a Factory Getter. Callers read one property to obtain a ready-to-use object without knowing how to construct or configure it.",
             "Keep setup such as CreateTable inline in the getter. For longer setup, use local functions inside the getter's L o c a l F x region (oplfx). Retain the instance only after setup succeeds.",
-            "On first access XOP retains the canonical lookup node or registers a new detached XElement.",
+            "On first access an ordinary component reuses the XOP indexed by its OPID in the captured tab or creates a detached XOP. Only eligible identities are indexed.",
             "Lazy initialization describes timing. The containing owner determines scope and lifetime.",
             "Use svp for getter-only ownership. Use svph to accept replacements and raise OnPropertyChanged on change. A supplied instance can bypass the factory and must satisfy the owner's setup contract.")]
         public XElement XOP
@@ -376,6 +377,10 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Adopts the requested parent and reports whether canonical-node admission succeeded.
         /// </summary>
+        [OnePageSkill("Canonical XOP adoption and lateral participation",
+            "When the requested parent already has the canonical child for this OPID, preserve that child's identity and parent. Merge eligible bindings into it and let the incoming component adopt it.",
+            "Re-read the component's XOP after adoption. Verify reference equality, both lookup directions and retirement of the provisional pair.",
+            "Preserve existing merge policy. Do not assume every independent lookup can transfer its entries.")]
         protected virtual bool OnParentChanged(XElement requestedParent, EventArgs e)
         {
             if (requestedParent is null)

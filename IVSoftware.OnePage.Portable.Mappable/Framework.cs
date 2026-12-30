@@ -24,6 +24,11 @@ namespace IVSoftware.OnePage.Portable.Mappable
         /// <summary>
         /// Connects the canonical model and process-lifetime binding hooks once.
         /// </summary>
+        [OnePageSkill("Deterministic bootstrap and tab ownership",
+            "Framework installs the model and binding hooks, creates the tab manager, activates tab zero and binds the manager to Framework.Model as optm.",
+            "Each tab retains its own XOP and DKL. Framework.Tabs.DKL[index] exposes that lookup before a deck or presentation is needed.",
+            "Ad hoc provisioning is low impedance even without UseOnePage<T>. Construct an ordinary mappable in the intended tab and give it a deterministic OnePageId.",
+            "A deck binds laterally to its tab. Optional presentation services bind laterally to the manager. A tab index and a deck OPID serve different purposes.")]
         static Framework()
         {
             Model.Changing += OnXObjectChanging;
