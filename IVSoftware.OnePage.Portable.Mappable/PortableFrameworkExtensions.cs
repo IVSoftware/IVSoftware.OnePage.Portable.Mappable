@@ -116,19 +116,31 @@ public static partial class PortableFrameworkExtensions
     /// </summary>
     public static Enum? ToOPID(this XElement xel, out XBoundAttribute? xba, bool @throw = false)
     {
-        xba = xel?.Attribute(nameof(StdOnePageXAttributeName.opid)) as XBoundAttribute;
-        if (xba?.Tag is Enum opid)
+        xba = null;
+        switch (xel?.Attribute(nameof(StdOnePageXAttributeName.opid)))
         {
-            return opid;
+            case XBoundAttribute valid:
+                xba = valid;
+                if (xba.Tag is Enum opid)
+                {
+                    return opid;
+                }
+                break;
+            case XAttribute attr:
+                xel.ThrowHard<InvalidCastException>("The opid is expected to be an enum.");
+                break;
+            case null:
+                {   /* G T K */
+                    // Perfectly legal.
+                }
+                return null;
         }
-        else
+
+        if (@throw)
         {
-            if (@throw)
-            {
-                xel.ThrowPolicyException(EUDContractPolicy.IdError);
-            }
-            return null;
+            xel.ThrowPolicyException(EUDContractPolicy.IdError);
         }
+        return null;
     }
 
     /// <summary>

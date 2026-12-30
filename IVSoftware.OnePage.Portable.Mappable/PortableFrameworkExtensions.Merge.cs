@@ -182,7 +182,10 @@ public static partial class PortableFrameworkExtensions
     [Agent(AgentGuidance.ExplicitlyNotApproved)]
     public static CanUpgradeOPIDResult CanUpgradeOPID(this XElement xop, out Enum? bestOpid, IOnePageDualKeyLookup? dkl)
     {
-        var currentOPID = xop.ToOPID();
+        var currentOPID = bestOpid = xop.ToOPID();
+        if (currentOPID is null)
+        {   /* G T K */
+        }
 
         var mappables = xop
             .Attributes()

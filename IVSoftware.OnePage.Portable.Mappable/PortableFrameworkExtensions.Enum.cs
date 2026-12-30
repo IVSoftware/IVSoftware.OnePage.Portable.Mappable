@@ -1,6 +1,7 @@
 using IVSoftware.OnePage.Portable.Interface.Mappable.Attributes;
 using IVSoftware.OnePage.Portable.Interface.Mappable.Common;
 using System.Reflection;
+using System.Xml.Linq;
 
 namespace IVSoftware.OnePage.Portable.Mappable;
 
@@ -135,5 +136,16 @@ public static partial class PortableFrameworkExtensions
                 isFound = true;
         }
         return onWrap(type);
+    }
+
+    /// <summary>
+    /// Retrieves the enum value from the attribute named after the
+    /// lowercase enum type, or null if absent or unparseable.
+    /// </summary>
+    public static TEnum? Attribute<TEnum>(this XElement @this)
+        where TEnum : struct, Enum
+    {
+        var value = @this.Attribute(typeof(TEnum).Name.ToLowerInvariant())?.Value;
+        return Enum.TryParse<TEnum>(value, out var member) ? member : null;
     }
 }
