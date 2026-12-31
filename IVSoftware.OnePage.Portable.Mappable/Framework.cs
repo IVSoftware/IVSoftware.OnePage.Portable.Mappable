@@ -42,7 +42,7 @@ namespace IVSoftware.OnePage.Portable.Mappable
             using (ModelChangeAuthorityHost.RequestAuthority(ModelChangeAuthority.Bootstrap))
             {
                 Model.SetBoundAttributeValue(Tabs, nameof(StdOnePageXAttributeName.optm),
-                    text: $"[{Tabs.OnePageId.ToFullKey()}]");
+                    text: "[OPTabManager]");
             }
         }
         public static IOnePageTabManager Tabs { get; }
